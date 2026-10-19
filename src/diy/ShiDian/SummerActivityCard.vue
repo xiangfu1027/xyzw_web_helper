@@ -1176,7 +1176,7 @@ const oneKeyBattleInternal = async (tokenId, towerTypeValue) => {
     try {
       const towersInfo = await logCommand(
         'shidian',
-        '一键战斗-获取活动详情',
+        '批量战斗',
         tokenId,
         tokenStore.gameTokens.find(t => t.id === tokenId)?.name || '',
         'towers_getinfo',
@@ -1199,7 +1199,7 @@ const oneKeyBattleInternal = async (tokenId, towerTypeValue) => {
     try {
       towersInfo = await logCommand(
         'shidian',
-        '一键战斗-获取塔数据(周四)',
+        '批量战斗',
         tokenId,
         tokenStore.gameTokens.find(t => t.id === tokenId)?.name || '',
         'towers_getinfo',
@@ -1278,7 +1278,7 @@ const oneKeyBattleInternal = async (tokenId, towerTypeValue) => {
     console.log("正在获取当前阵容信息...");
     const fightResult = await logCommand(
       'shidian',
-      '一键战斗-开始关卡',
+      '批量战斗',
       tokenId,
       tokenStore.gameTokens.find(t => t.id === tokenId)?.name || '',
       'fight_startlevel',
@@ -1318,7 +1318,7 @@ const oneKeyBattleInternal = async (tokenId, towerTypeValue) => {
         try {
           await logCommand(
             'shidian',
-            `一键战斗-开始塔-${bossNumber}`,
+            '批量战斗',
             tokenId,
             tokenStore.gameTokens.find(t => t.id === tokenId)?.name || '',
             'towers_start',
@@ -1337,7 +1337,7 @@ const oneKeyBattleInternal = async (tokenId, towerTypeValue) => {
             try {
               await logCommand(
                 'shidian',
-                `一键战斗-开始塔-${bossNumber}(重试)`,
+                '批量战斗',
                 tokenId,
                 tokenStore.gameTokens.find(t => t.id === tokenId)?.name || '',
                 'towers_start',
@@ -1454,7 +1454,7 @@ const oneKeyBattleInternal = async (tokenId, towerTypeValue) => {
     console.log("正在获取当前阵容信息...");
     const fightResult = await logCommand(
       'shidian',
-      '一键战斗-获取阵容信息',
+      '批量战斗',
       tokenId,
       tokenStore.gameTokens.find(t => t.id === tokenId)?.name || '',
       'fight_startlevel',
@@ -1476,7 +1476,7 @@ const oneKeyBattleInternal = async (tokenId, towerTypeValue) => {
     try {
       const towersInfo = await logCommand(
         'shidian',
-        '一键战斗-获取活动次数',
+        '批量战斗',
         tokenId,
         tokenStore.gameTokens.find(t => t.id === tokenId)?.name || '',
         'towers_getinfo',
@@ -1511,7 +1511,7 @@ const oneKeyBattleInternal = async (tokenId, towerTypeValue) => {
       try {
         await logCommand(
           'shidian',
-          '一键战斗-开始塔',
+          '批量战斗',
           tokenId,
           tokenStore.gameTokens.find(t => t.id === tokenId)?.name || '',
           'towers_start',
@@ -1530,7 +1530,7 @@ const oneKeyBattleInternal = async (tokenId, towerTypeValue) => {
           try {
             await logCommand(
               'shidian',
-              '一键战斗-开始塔(重试)',
+              '批量战斗',
               tokenId,
               tokenStore.gameTokens.find(t => t.id === tokenId)?.name || '',
               'towers_start',
