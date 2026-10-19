@@ -16,9 +16,9 @@
         <CustomizedCard mode="container">
           <CustomizedCard
             mode="execution-range"
-            name="活动日期"
+            name="活动id"
             v-model:inputValue="activityDate"
-            placeholder="如260918，默认前一个周五"
+            placeholder="如2609181，默认前一个周五+1"
           />
           <CustomizedCard
             mode="execution-range"
@@ -130,7 +130,7 @@ const formatDate = (date) => {
 // 解析 YYMMDD 日期
 const parseActivityDate = (value) => {
   const str = String(value || '').trim()
-  if (!/^\d{6}$/.test(str)) return null
+  if (!/^\d{6,7}$/.test(str)) return null
   const year = 2000 + parseInt(str.slice(0, 2), 10)
   const month = parseInt(str.slice(2, 4), 10)
   const day = parseInt(str.slice(4, 6), 10)
@@ -161,16 +161,18 @@ watch(cookieExchangeParam, (val) => {
   localStorage.setItem('four_saints_cookie_exchange', val)
 })
 
-// 活动参数：活动日期（6位）即活动ID的日期基准
-// actId = 活动日期 + "1"，activityId = 活动日期 + "5"，goodsId = 活动日期 + "41"，
+// 活动参数：活动id即actId，其他参数基于活动id计算
+// actId = 活动id（直接使用输入值），activityId = 活动日期 + "5"，goodsId = 活动日期 + "41"，
 // lotteryMissionId = 活动日期 + "105"（抽奖任务奖励）
 // exchangeActivityId = 活动日期 + "3"，兑换 goodsId = 活动日期 + "3" + "0" + Y
 const activityParams = computed(() => {
   const base = parseActivityDate(activityDate.value)
   if (!base) return null
   const baseStr = formatDate(base)
+  // actId 直接使用输入的活动id值
+  const actId = Number(activityDate.value)
   return {
-    actId: Number(`${baseStr}1`),
+    actId: actId,
     activityId: Number(`${baseStr}5`),
     goodsId: Number(`${baseStr}41`),
     lotteryMissionId: Number(`${baseStr}105`),
@@ -198,7 +200,7 @@ const addLog = (operation, status, logMessage, token = null) => {
 const runBatchTask = async (operation, taskFn) => {
   const params = activityParams.value
   if (!params) {
-    message.warning('活动日期格式不正确，请输入6位日期，如260918')
+    message.warning('活动日期格式不正确，请输入6-7位日期，如260918')
     return
   }
 

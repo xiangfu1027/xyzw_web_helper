@@ -568,6 +568,9 @@ export function registerDefaultCommands(reg) {
     .register("nmext_getinfo")
     .register("nmext_drawturntable", { itemId: 0 })
     .register("saltroad_outcheer")
+    .register("celebrate_sign")
+    .register("celebrate_claimpersonal", { idList: [1] })
+    .register("celebrate_share", { id: 1 })
   registry.commands.set(
     "fight_startareaarena",
     (ack = 0, seq = 0, params = {}) => {
@@ -1428,6 +1431,9 @@ export class XyzwWebSocketClient {
       nmext_getinforesp: "nmext_getinfo",
       nmext_drawturntableresp: "nmext_drawturntable",
       saltroad_outcheerresp: "saltroad_outcheer",
+      celebrate_signresp: "celebrate_sign",
+      celebrate_claimpersonalresp: "celebrate_claimpersonal",
+      celebrate_shareresp: "celebrate_share",
 
       // 同步响应映射（优先级低）
 

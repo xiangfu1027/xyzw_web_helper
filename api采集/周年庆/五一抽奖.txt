@@ -1,0 +1,163 @@
+======================================================================
+咸鱼之王API调用记录
+======================================================================
+导出时间: 2026/10/16 14:30:40
+游戏版本: 未知
+页面URL: aiking://app/D:/Program%20Files/ai/ai-king-manager/resources/app-renderer.asar/dist/index.html?fileName=group-1791287687667.00-%E9%94%A6%E8%A1%A3-%E2%98%81%EF%B8%8F%E9%BB%AF%E6%B6%A993.bin&fromManager=true&viewId=game-window-1792132119555-337slakqh
+记录数量: 1
+用户代理: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) ai-king-manager/2.0.2 Chrome/150.0.7871.129 Electron/43.2.0 Safari/537.36
+注：_raw.body字段的二进制数据已被过滤
+
+API调用记录详情:
+======================================================================
+
+记录 #1:
+----------------------------------------
+时间: 2026/10/16 14:30:35
+服务: ActivityService
+方法: mayDayLottery
+参数: [{"times":10}]
+结果:
+{
+  "_raw": {
+    "seq": 52,
+    "ack": 0,
+    "time": 1792132235897,
+    "resp": 50,
+    "cmd": "activity_maydaylotteryresp",
+    "body": {
+      "role": {
+        "items": {
+          "1003": {
+            "quantity": 2854490
+          },
+          "1006": {
+            "quantity": 532235
+          },
+          "1011": {
+            "quantity": 1170
+          },
+          "1016": {
+            "quantity": 9698
+          },
+          "2002": {
+            "quantity": 318
+          },
+          "3001": {
+            "quantity": 92
+          },
+          "40009": {
+            "quantity": 2
+          }
+        },
+        "pack": {
+          "2610164": {
+            "5292": 10
+          }
+        }
+      },
+      "reward": [
+        {
+          "type": 3,
+          "itemId": 2002,
+          "value": 10,
+          "ext": 0
+        },
+        {
+          "type": 3,
+          "itemId": 1016,
+          "value": 150,
+          "ext": 0
+        },
+        {
+          "type": 3,
+          "itemId": 3001,
+          "value": 20,
+          "ext": 0
+        },
+        {
+          "type": 3,
+          "itemId": 1011,
+          "value": 30,
+          "ext": 0
+        },
+        {
+          "type": 3,
+          "itemId": 3001,
+          "value": 20,
+          "ext": 0
+        },
+        {
+          "type": 3,
+          "itemId": 1016,
+          "value": 200,
+          "ext": 0
+        },
+        {
+          "type": 3,
+          "itemId": 1006,
+          "value": 500,
+          "ext": 0
+        },
+        {
+          "type": 3,
+          "itemId": 1016,
+          "value": 150,
+          "ext": 0
+        },
+        {
+          "type": 3,
+          "itemId": 1003,
+          "value": 200,
+          "ext": 0
+        },
+        {
+          "type": 3,
+          "itemId": 3001,
+          "value": 50,
+          "ext": 0
+        }
+      ],
+      "lotteryPackIdList": [
+        8,
+        2,
+        18,
+        28,
+        18,
+        13,
+        3,
+        2,
+        4,
+        40
+      ],
+      "incFragProgress": 15,
+      "fragRatioList": [
+        1,
+        1,
+        1,
+        2,
+        1,
+        1,
+        1,
+        1,
+        3,
+        3
+      ],
+      "mayDayLotteryInfo": {
+        "lotteryNum": 10,
+        "fragProgress": 15
+      }
+    },
+    "_note": "body已使用rawData解码"
+  },
+  "_rawData": "[循环引用]",
+  "rtt": 43
+}
+异步: 是
+调用ID: call_1792132235758_glkbwcsqp
+
+
+======================================================================
+导出完成 - 由API调用记录工具 v2.4 生成
+注：_raw.body字段的二进制数据已被过滤
+======================================================================

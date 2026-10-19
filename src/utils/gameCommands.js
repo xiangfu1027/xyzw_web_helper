@@ -2643,20 +2643,67 @@ legacy_claimchargereward(ack = 0, seq = 0, params = {}) {
     }
   }
   
-  
     /**
-   * 活动兑换
+   * 使用五一福币
    */
-  activity_exchange(ack = 0, seq = 0, params = {}) {
+  activity_maydaylottery(ack = 0, seq = 0, params = {}) {
     return {
       ack,
       body: this.g_utils.bon.encode({
-        activityId:params.activityId,
-        goodsId:params.goodsId,
-        quantity:1,
+        times: params.times,
           ...params
       }),
-      cmd: "activity_exchange",
+      cmd: "activity_maydaylottery",
+      seq,
+      time: Date.now()
+    }
+  }
+  
+    /**
+   * 周年庆祝福
+   */
+  celebrate_sign(ack = 0, seq = 0, params = {}) {
+    return {
+      ack,
+      body: this.g_utils.bon.encode({
+                  ...params
+      }),
+      cmd: "celebrate_sign",
+      seq,
+      time: Date.now()
+    }
+  }
+  
+    /**
+   * 周年庆领奖
+   */
+  celebrate_claimpersonal(ack = 0, seq = 0, params = {}) {
+    return {
+      ack,
+      body: this.g_utils.bon.encode({
+        idList:[params.idList],
+          ...params
+      }),
+      cmd: "celebrate_claimpersonal",
+      seq,
+      time: Date.now()
+    }
+  }
+  
+  
+  
+  
+    /**
+   * 周年庆分享
+   */
+  celebrate_share(ack = 0, seq = 0, params = {}) {
+    return {
+      ack,
+      body: this.g_utils.bon.encode({
+        id:params.id,
+          ...params
+      }),
+      cmd: "celebrate_share",
       seq,
       time: Date.now()
     }

@@ -1258,8 +1258,23 @@ export const useTokenStore = defineStore("tokens", () => {
 
   // 盐罐之路助威
   const sendSaltroadOutcheer = (tokenId: string, params = {}) => {
-    return sendMessageWithPromise(tokenId, "saltroad_outcheer", params);
-  };
+  return sendMessageWithPromise(tokenId, "saltroad_outcheer", params);
+};
+
+// 周年庆签到
+const sendCelebrateSign = (tokenId: string, params = {}) => {
+  return sendMessageWithPromise(tokenId, "celebrate_sign", params);
+};
+
+// 周年庆领奖
+const sendCelebrateClaimpersonal = (tokenId: string, params = {}) => {
+  return sendMessageWithPromise(tokenId, "celebrate_claimpersonal", params);
+};
+
+// 周年庆分享
+const sendCelebrateShare = (tokenId: string, params = {}) => {
+  return sendMessageWithPromise(tokenId, "celebrate_share", params);
+};
 
   // 批量同意好友申请
   const sendFriendBatchAgree = (tokenId: string, params = {}) => {
@@ -2662,6 +2677,9 @@ export const useTokenStore = defineStore("tokens", () => {
     sendNmextGetInfo,
     sendNmextDrawTurntable,
     sendSaltroadOutcheer,
+sendCelebrateSign,
+sendCelebrateClaimpersonal,
+sendCelebrateShare,
     sendFriendBatchAgree,
 
     // 工具方法
