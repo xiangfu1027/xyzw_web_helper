@@ -48,20 +48,31 @@ export function createTasksBottle(deps) {
         type: "info",
       });
 
+      // 步骤1：停止计时（失败只记录日志，不中断流程）
       logWithPrefix({
         time: new Date().toLocaleTimeString(),
         message: `${token.name} 停止计时...`,
         type: "info",
       });
-      await tokenStore.sendMessageWithPromise(
-        tokenId,
-        "bottlehelper_stop",
-        {},
-        5000,
-      );
+      
+      try {
+        await tokenStore.sendMessageWithPromise(
+          tokenId,
+          "bottlehelper_stop",
+          {},
+          5000,
+        );
+      } catch (stopError) {
+        logWithPrefix({
+          time: new Date().toLocaleTimeString(),
+          message: `${token.name} 停止计时失败: ${stopError.message}，继续执行开始计时`,
+          type: "warning",
+        });
+      }
 
       await new Promise((r) => setTimeout(r, 500));
 
+      // 步骤2：开始计时
       logWithPrefix({
         time: new Date().toLocaleTimeString(),
         message: `${token.name} 开始计时...`,
@@ -140,21 +151,31 @@ export function createTasksBottle(deps) {
           type: "info",
         });
 
-        // Execute commands
+        // 步骤1：停止计时（失败只记录日志，不中断流程）
         addLog({
           time: new Date().toLocaleTimeString(),
           message: `${token.name} 停止计时...`,
           type: "info",
         });
-        await tokenStore.sendMessageWithPromise(
-          tokenId,
-          "bottlehelper_stop",
-          {},
-          5000,
-        );
+        
+        try {
+          await tokenStore.sendMessageWithPromise(
+            tokenId,
+            "bottlehelper_stop",
+            {},
+            5000,
+          );
+        } catch (stopError) {
+          addLog({
+            time: new Date().toLocaleTimeString(),
+            message: `${token.name} 停止计时失败: ${stopError.message}，继续执行开始计时`,
+            type: "warning",
+          });
+        }
 
         await new Promise((r) => setTimeout(r, 500));
 
+        // 步骤2：开始计时
         addLog({
           time: new Date().toLocaleTimeString(),
           message: `${token.name} 开始计时...`,

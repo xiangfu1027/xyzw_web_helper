@@ -32,7 +32,7 @@
           @update:input-value="handleFreeGoodsIdChange"
         />
 
-        <!-- 第二行：活动id + 输入框，道具id + 输入框 -->
+        <!-- 第二行：活动id + 输入框，金道具ID + 输入框 -->
         <CustomizedCard
           mode="name-input"
           name="活动id"
@@ -42,19 +42,33 @@
         />
         <CustomizedCard
           mode="name-input"
-          name="道具id"
+          name="金道具ID"
           :input-value="itemId"
-          placeholder="请输入道具id"
+          placeholder="请输入金道具ID"
           @update:input-value="handleItemIdChange"
         />
+        <CustomizedCard
+          mode="name-input"
+          name="抽奖道具ID"
+          :input-value="lotteryItemId"
+          placeholder="请输入抽奖道具ID"
+          @update:input-value="handleLotteryItemIdChange"
+        />
 
-        <!-- 第三行：累充五一道具id + 输入框 -->
+        <!-- 第三行：累充五一道具id + 输入框，兑换页 + 输入框 -->
         <CustomizedCard
           mode="name-input"
           name="累充五一道具id"
           :input-value="totalChargeItemId"
           placeholder="请输入累充五一道具id"
           @update:input-value="handleTotalChargeItemIdChange"
+        />
+        <CustomizedCard
+          mode="name-input"
+          name="兑换页"
+          :input-value="exchangePageId"
+          placeholder="默认为活动ID"
+          @update:input-value="handleExchangePageIdChange"
         />
 
         <!-- 第四行：BOSS 选择 -->
@@ -99,10 +113,13 @@
           @update:select-value="battleCount = $event"
         />
         <CustomizedCard
-          mode="button-placeholder"
-          button-text="批量使用道具"
+          mode="button-with-select"
+          button-text="批量使用金道具"
+          :select-value="exchangeGoodsIndex"
+          :select-options="exchangeGoodsOptions"
           :disabled="isRunning"
-          @button-click="batchUseItem()"
+          @button-click="batchExchangeGoods()"
+          @update:select-value="exchangeGoodsIndex = $event"
         />
         <CustomizedCard
           mode="button-placeholder"
@@ -152,7 +169,7 @@
       <OperationLogCard 
         page="shidian" 
         card-type="暑期活动"
-        :filter-operations="['批量领取免费道具', '批量领取累充道具', '周年祝福', '批量战斗']"
+        :filter-operations="['批量战斗', '批量使用金道具', '批量使用10福币', '批量使用单个福币', '批量使用兑换码', '批量领取免费道具', '批量领取累充道具', '周年祝福', '批量导出活动详情']"
       />
     </template>
   </MyCard>
@@ -225,9 +242,18 @@ const freeGoodsId = ref(localStorage.getItem("summerActivity_freeGoodsId") || ""
 const useFree = ref(false);
 const activityId = ref(localStorage.getItem("summerActivity_activityId") || "");
 const itemId = ref(localStorage.getItem("summerActivity_itemId") || "5264");
+const lotteryItemId = ref(localStorage.getItem("summerActivity_lotteryItemId") || "");
+const exchangePageId = ref(localStorage.getItem("summerActivity_exchangePageId") || "");
 const totalChargeItemId = ref(localStorage.getItem("summerActivity_totalChargeItemId") || "");
 const cdkCode = ref(localStorage.getItem("summerActivity_cdkCode") || "");
 const executionRange = ref(localStorage.getItem("summerActivity_executionRange") || "");
+
+// 批量使用道具下拉框
+const exchangeGoodsIndex = ref(1);
+const exchangeGoodsOptions = Array.from({ length: 48 }, (_, i) => ({
+  label: String(i + 1),
+  value: i + 1
+}));
 
 // 监听执行范围变化并保存到本地存储
 watch(executionRange, (newValue) => {
@@ -266,6 +292,16 @@ watch(activityId, (newValue) => {
 const handleItemIdChange = (value) => {
   itemId.value = value;
   localStorage.setItem("summerActivity_itemId", value);
+};
+
+const handleLotteryItemIdChange = (value) => {
+  lotteryItemId.value = value;
+  localStorage.setItem("summerActivity_lotteryItemId", value);
+};
+
+const handleExchangePageIdChange = (value) => {
+  exchangePageId.value = value;
+  localStorage.setItem("summerActivity_exchangePageId", value);
 };
 
 const handleTotalChargeItemIdChange = (value) => {
@@ -313,9 +349,10 @@ const setActivityIdsByDate = () => {
   // 如果已有手动设置的值，不覆盖
   const savedActivityId = localStorage.getItem("summerActivity_activityId");
   const savedFreeGoodsId = localStorage.getItem("summerActivity_freeGoodsId");
+  const savedExchangePageId = localStorage.getItem("summerActivity_exchangePageId");
   
-  if (savedActivityId && savedFreeGoodsId) {
-    console.log(`使用已保存的活动 ID: ${savedActivityId}，免费商品 ID: ${savedFreeGoodsId}`);
+  if (savedActivityId && savedFreeGoodsId && savedExchangePageId) {
+    console.log(`使用已保存的活动 ID: ${savedActivityId}，免费商品 ID: ${savedFreeGoodsId}，兑换页 ID: ${savedExchangePageId}`);
     return;
   }
   
@@ -330,9 +367,13 @@ const setActivityIdsByDate = () => {
   freeGoodsId.value = `${year}${month}${day}31`;
   localStorage.setItem("summerActivity_freeGoodsId", freeGoodsId.value);
   
+  exchangePageId.value = `${year}${month}${day}5`;
+  localStorage.setItem("summerActivity_exchangePageId", exchangePageId.value);
+  
   console.log(`前一个周五日期：${fridayDate}`);
   console.log(`自动设置活动 ID: ${activityId.value}`);
   console.log(`自动设置免费商品 ID: ${freeGoodsId.value}`);
+  console.log(`自动设置兑换页 ID: ${exchangePageId.value}`);
 };
 
 // 组件挂载时设置活动 ID 和免费商品 ID
@@ -1658,6 +1699,150 @@ const oneKeyBattleInternal = async (tokenId, towerTypeValue) => {
   }
 
   return true;
+};
+
+// 批量兑换商品
+const batchExchangeGoods = async () => {
+  if (!exchangePageId.value) {
+    message.warning("请先输入兑换页ID");
+    return;
+  }
+
+  if (isRunning.value) {
+    message.warning("操作正在进行中，请稍后再试");
+    return;
+  }
+
+  const sortedTokensList = [...tokenStore.gameTokens].sort((a, b) => {
+    const nameA = (a.name || '未命名').toLowerCase();
+    const nameB = (b.name || '未命名').toLowerCase();
+    return nameA.localeCompare(nameB);
+  });
+  
+  if (sortedTokensList.length === 0) {
+    message.warning("没有可用的Token");
+    return;
+  }
+  
+  const tokenIndices = connectionPool.parseTokenRange(executionRange.value);
+  const targetTokens = connectionPool.getTargetTokens(sortedTokensList, tokenIndices);
+  
+  if (targetTokens.length === 0) {
+    message.warning("执行范围内没有有效的Token");
+    return;
+  }
+  
+  const getTokenIndex = (token) => {
+    const index = sortedTokensList.findIndex(t => t.id === token.id);
+    return index + 1;
+  };
+  
+  const rangeText = executionRange.value ? `范围${executionRange.value}` : "全部";
+  message.info(`开始批量兑换商品（${rangeText}），共${targetTokens.length}个Token...`);
+  logOperation('shidian', '批量兑换商品', {
+    cardType: '暑期活动',
+    status: 'info',
+    message: `开始批量兑换商品，${rangeText}，共${targetTokens.length}个Token`
+  });
+
+  isRunning.value = true;
+  try {
+    const results = await connectionPool.batchOperate(
+      targetTokens,
+      async (token, globalIndex) => {
+        try {
+          const tokenIndex = getTokenIndex(token);
+          message.info(`序号 ${tokenIndex} ${token.name || token.id} 正在兑换商品...`);
+          
+          // 构建参数
+          const exchangeActivityId = Number(exchangePageId.value);
+          const exchangeGoodsId = Number(exchangePageId.value + String(exchangeGoodsIndex.value));
+          
+          await logCommand(
+            'shidian',
+            '批量兑换商品',
+            token.id,
+            token.name || '',
+            'activity_exchange',
+            { activityId: exchangeActivityId, goodsId: exchangeGoodsId, quantity: 1 },
+            tokenStore.sendActivityExchange(token.id, { activityId: exchangeActivityId, goodsId: exchangeGoodsId, quantity: 1 }),
+            true,
+            '暑期活动'
+          );
+          
+          logOperation('shidian', '批量兑换商品', {
+            cardType: '暑期活动',
+            tokenId: token.id,
+            tokenName: token.name,
+            status: 'success',
+            message: '兑换商品成功'
+          });
+          return { success: true, token: token };
+        } catch (error) {
+          console.error(`Token ${token.name} 兑换商品失败:`, error);
+          logOperation('shidian', '批量兑换商品', {
+            cardType: '暑期活动',
+            tokenId: token.id,
+            tokenName: token.name,
+            status: 'error',
+            message: `兑换商品失败: ${error.message || error}`
+          });
+          return { success: false, token: token, error: error.message || error };
+        }
+      },
+      {
+        batchSize: 20,
+        delayBetween: 500,
+        onProgress: (progress) => {
+          if (progress.type === 'batch-start') {
+            message.info(`正在处理第 ${progress.batchIndex} 组（${progress.batchSize}个Token）...`);
+          } else if (progress.type === 'token-start') {
+            const token = sortedTokensList.find(t => t.id === progress.tokenId);
+            const tokenIndex = token ? getTokenIndex(token) : progress.globalIndex;
+            message.info(`序号 ${tokenIndex} ${progress.tokenName} 正在获取连接...`);
+          } else if (progress.type === 'token-success') {
+            const token = sortedTokensList.find(t => t.id === progress.tokenId);
+            const tokenIndex = token ? getTokenIndex(token) : progress.globalIndex;
+            message.success(`序号 ${tokenIndex} ${progress.tokenName} 连接成功`);
+          } else if (progress.type === 'token-error') {
+            const token = sortedTokensList.find(t => t.id === progress.tokenId);
+            const tokenIndex = token ? getTokenIndex(token) : progress.globalIndex;
+            if (progress.status === 'warning') {
+              message.warning(`序号 ${tokenIndex} ${progress.tokenName} ${progress.message}`);
+            } else {
+              message.error(`序号 ${tokenIndex} ${progress.tokenName} ${progress.message}`);
+            }
+          }
+        }
+      }
+    );
+
+    const successCount = results.filter(r => r.success).length;
+    const failCount = results.filter(r => !r.success).length;
+    const failedTokens = results.filter(r => !r.success).map(r => r.token.name);
+
+    if (failCount > 0) {
+      const failedTokensStr = failedTokens.join('、');
+      message.success(`批量兑换商品完成：成功${successCount}个，失败${failCount}个。失败的Token：${failedTokensStr}`);
+    } else {
+      message.success(`批量兑换商品完成：成功${successCount}个，失败${failCount}个`);
+    }
+    logOperation('shidian', '批量兑换商品', {
+      cardType: '暑期活动',
+      status: 'success',
+      message: `【批量】批量兑换商品完成：成功${successCount}个，失败${failCount}个`
+    });
+  } catch (error) {
+    console.error("批量兑换商品失败:", error);
+    message.error(`批量兑换商品失败: ${error.message || error}`);
+    logOperation('shidian', '批量兑换商品', {
+      cardType: '暑期活动',
+      status: 'error',
+      message: `【批量】批量兑换商品失败: ${error.message || error}`
+    });
+  } finally {
+    isRunning.value = false;
+  }
 };
 
 // 批量使用道具
@@ -3643,9 +3828,33 @@ const batchUseFuCoin = async () => {
       async (token, globalIndex) => {
         try {
           const tokenIndex = getTokenIndex(token);
-          message.info(`序号 ${tokenIndex} ${token.name || token.id} 正在执行使用10福币...`);
+          message.info(`序号 ${tokenIndex} ${token.name || token.id} 正在获取抽奖道具数量...`);
           
-          for (let i = 0; i < 20; i++) {
+          // 获取角色信息，获取抽奖道具ID的数量
+          const roleInfo = await tokenStore.sendGetRoleInfo(token.id);
+          let lotteryItemCount = 0;
+          if (roleInfo && roleInfo.role && roleInfo.role.items && lotteryItemId.value) {
+            lotteryItemCount = roleInfo.role.items[lotteryItemId.value]?.quantity || 0;
+          }
+          
+          // 计算执行次数：抽奖道具数量 / 10 向下取整
+          const executeTimes = Math.floor(lotteryItemCount / 10);
+          
+          if (executeTimes === 0) {
+            message.warning(`序号 ${tokenIndex} ${token.name || token.id} 抽奖道具数量不足10个，跳过`);
+            logOperation('shidian', '批量使用10福币', {
+              cardType: '暑期活动',
+              tokenId: token.id,
+              tokenName: token.name,
+              status: 'warning',
+              message: `抽奖道具数量不足10个，跳过`
+            });
+            return { success: true, token: token };
+          }
+          
+          message.info(`序号 ${tokenIndex} ${token.name || token.id} 抽奖道具数量: ${lotteryItemCount}，执行${executeTimes}次使用10福币...`);
+          
+          for (let i = 0; i < executeTimes; i++) {
             await logCommand(
               'shidian',
               '批量使用10福币',
@@ -3665,7 +3874,7 @@ const batchUseFuCoin = async () => {
             tokenId: token.id,
             tokenName: token.name,
             status: 'success',
-            message: '使用10福币完成'
+            message: `使用10福币完成，执行${executeTimes}次`
           });
           return { success: true, token: token };
         } catch (error) {
@@ -3781,9 +3990,33 @@ const batchUseSingleFuCoin = async () => {
       async (token, globalIndex) => {
         try {
           const tokenIndex = getTokenIndex(token);
-          message.info(`序号 ${tokenIndex} ${token.name || token.id} 正在执行使用单个福币...`);
+          message.info(`序号 ${tokenIndex} ${token.name || token.id} 正在获取抽奖道具数量...`);
           
-          for (let i = 0; i < 10; i++) {
+          // 获取角色信息，获取抽奖道具ID的数量
+          const roleInfo = await tokenStore.sendGetRoleInfo(token.id);
+          let lotteryItemCount = 0;
+          if (roleInfo && roleInfo.role && roleInfo.role.items && lotteryItemId.value) {
+            lotteryItemCount = roleInfo.role.items[lotteryItemId.value]?.quantity || 0;
+          }
+          
+          // 执行次数：抽奖道具数量
+          const executeTimes = lotteryItemCount;
+          
+          if (executeTimes === 0) {
+            message.warning(`序号 ${tokenIndex} ${token.name || token.id} 抽奖道具数量为0，跳过`);
+            logOperation('shidian', '批量使用单个福币', {
+              cardType: '暑期活动',
+              tokenId: token.id,
+              tokenName: token.name,
+              status: 'warning',
+              message: `抽奖道具数量为0，跳过`
+            });
+            return { success: true, token: token };
+          }
+          
+          message.info(`序号 ${tokenIndex} ${token.name || token.id} 抽奖道具数量: ${lotteryItemCount}，执行${executeTimes}次使用单个福币...`);
+          
+          for (let i = 0; i < executeTimes; i++) {
             await logCommand(
               'shidian',
               '批量使用单个福币',
@@ -3803,7 +4036,7 @@ const batchUseSingleFuCoin = async () => {
             tokenId: token.id,
             tokenName: token.name,
             status: 'success',
-            message: '使用单个福币完成'
+            message: `使用单个福币完成，执行${executeTimes}次`
           });
           return { success: true, token: token };
         } catch (error) {
@@ -4366,7 +4599,7 @@ const anniversaryBlessing = async () => {
           }
 
           try {
-            // 1. 签到
+            // 1. 先执行签到
             message.info(`[序号${tokenIndex}] ${token.name || token.id} 正在签到...`);
             try {
               await tokenStore.sendCelebrateSign(token.id, {});
@@ -4386,41 +4619,134 @@ const anniversaryBlessing = async () => {
 
             await waitCommandDelay();
 
-            // 2. 领奖
-            message.info(`[序号${tokenIndex}] ${token.name || token.id} 正在领奖...`);
+            // 2. 获取活动信息
+            message.info(`[序号${tokenIndex}] ${token.name || token.id} 正在获取活动信息...`);
+            let celebrateInfo;
             try {
-              await tokenStore.sendCelebrateClaimpersonal(token.id, { idList: [dayIndex] });
+              celebrateInfo = await tokenStore.sendCelebrateGetcelebrateinfo(token.id, {});
               logOperation('shidian', '周年祝福', {
                 cardType: '暑期活动',
                 status: 'success',
-                message: `【序号${tokenIndex}】[${token.name || token.id}]领奖成功（idList: [${dayIndex}]）`
+                message: `【序号${tokenIndex}】[${token.name || token.id}]获取活动信息成功`
               });
             } catch (error) {
-              console.warn(`[序号${tokenIndex}] ${token.name || token.id} 领奖失败:`, error);
+              console.error(`[序号${tokenIndex}] ${token.name || token.id} 获取活动信息失败:`, error);
               logOperation('shidian', '周年祝福', {
                 cardType: '暑期活动',
-                status: 'warning',
-                message: `【序号${tokenIndex}】[${token.name || token.id}]领奖失败: ${error.message || error}，继续执行`
+                status: 'error',
+                message: `【序号${tokenIndex}】[${token.name || token.id}]获取活动信息失败: ${error.message || error}`
               });
+              return { success: false, token: token, error: '获取活动信息失败' };
             }
 
             await waitCommandDelay();
 
-            // 3. 分享
-            message.info(`[序号${tokenIndex}] ${token.name || token.id} 正在分享...`);
-            try {
-              await tokenStore.sendCelebrateShare(token.id, { id: dayIndex });
+            // 2. 解析 personalClaimMap，找到 claimCnt 为 0 的项
+            const personalClaimMap = celebrateInfo?.signCelebrate?.personalClaimMap || {};
+            const unclaimedIds = [];
+
+            for (const [idStr, claimData] of Object.entries(personalClaimMap)) {
+              if (claimData.claimCnt === 0) {
+                unclaimedIds.push(Number(idStr));
+              }
+            }
+
+            if (unclaimedIds.length === 0) {
               logOperation('shidian', '周年祝福', {
                 cardType: '暑期活动',
-                status: 'success',
-                message: `【序号${tokenIndex}】[${token.name || token.id}]分享成功（id: ${dayIndex}）`
+                status: 'info',
+                message: `【序号${tokenIndex}】[${token.name || token.id}]没有未领取的个人奖励`
               });
-            } catch (error) {
-              console.warn(`[序号${tokenIndex}] ${token.name || token.id} 分享失败:`, error);
+            } else {
               logOperation('shidian', '周年祝福', {
                 cardType: '暑期活动',
-                status: 'warning',
-                message: `【序号${tokenIndex}】[${token.name || token.id}]分享失败: ${error.message || error}，继续执行`
+                status: 'info',
+                message: `【序号${tokenIndex}】[${token.name || token.id}]找到 ${unclaimedIds.length} 个未领取的个人奖励: ${unclaimedIds.join(', ')}`
+              });
+
+              // 3. 对每个未领取的 id 依次执行领奖和分享
+            for (const id of unclaimedIds) {
+              // 3.1 领奖
+              message.info(`[序号${tokenIndex}] ${token.name || token.id} 正在领奖（id: ${id}）...`);
+              try {
+                await tokenStore.sendCelebrateClaimpersonal(token.id, { idList: [id] });
+                logOperation('shidian', '周年祝福', {
+                  cardType: '暑期活动',
+                  status: 'success',
+                  message: `【序号${tokenIndex}】[${token.name || token.id}]领奖成功（idList: [${id}]）`
+                });
+              } catch (error) {
+                console.warn(`[序号${tokenIndex}] ${token.name || token.id} 领奖失败:`, error);
+                logOperation('shidian', '周年祝福', {
+                  cardType: '暑期活动',
+                  status: 'warning',
+                  message: `【序号${tokenIndex}】[${token.name || token.id}]领奖失败（id: ${id}）: ${error.message || error}，继续执行`
+                });
+              }
+
+              await waitCommandDelay();
+
+              // 3.2 分享
+              message.info(`[序号${tokenIndex}] ${token.name || token.id} 正在分享（id: ${id}）...`);
+              try {
+                await tokenStore.sendCelebrateShare(token.id, { id: id });
+                logOperation('shidian', '周年祝福', {
+                  cardType: '暑期活动',
+                  status: 'success',
+                  message: `【序号${tokenIndex}】[${token.name || token.id}]分享成功（id: ${id}）`
+                });
+              } catch (error) {
+                console.warn(`[序号${tokenIndex}] ${token.name || token.id} 分享失败:`, error);
+                logOperation('shidian', '周年祝福', {
+                  cardType: '暑期活动',
+                  status: 'warning',
+                  message: `【序号${tokenIndex}】[${token.name || token.id}]分享失败（id: ${id}）: ${error.message || error}，继续执行`
+                });
+              }
+
+              await waitCommandDelay();
+            }
+            }
+
+            await waitCommandDelay();
+
+            // 4. 领取全服奖励（celebrate_claimfullserver）
+            const fullServerClaimMap = celebrateInfo?.signCelebrate?.fullServerClaimMap || null;
+            let fullServerClaimSuccess = false;
+
+            for (let id = 1; id <= 20; id++) {
+              // 如果有 fullServerClaimMap，跳过有时间戳的 id（已领取）
+              if (fullServerClaimMap && fullServerClaimMap[id]) {
+                continue;
+              }
+
+              try {
+                message.info(`[序号${tokenIndex}] ${token.name || token.id} 正在领取全服奖励（id: ${id}）...`);
+                await tokenStore.sendCelebrateClaimfullserver(token.id, { idList: [id] });
+                logOperation('shidian', '周年祝福', {
+                  cardType: '暑期活动',
+                  status: 'success',
+                  message: `【序号${tokenIndex}】[${token.name || token.id}]领取全服奖励成功（id: ${id}）`
+                });
+                fullServerClaimSuccess = true;
+              } catch (error) {
+                // 命令执行出错，停止循环
+                logOperation('shidian', '周年祝福', {
+                  cardType: '暑期活动',
+                  status: 'info',
+                  message: `【序号${tokenIndex}】[${token.name || token.id}]领取全服奖励结束（id: ${id}）: ${error.message || error}`
+                });
+                break;
+              }
+
+              await waitCommandDelay();
+            }
+
+            if (!fullServerClaimSuccess) {
+              logOperation('shidian', '周年祝福', {
+                cardType: '暑期活动',
+                status: 'info',
+                message: `【序号${tokenIndex}】[${token.name || token.id}]没有可领取的全服奖励`
               });
             }
 

@@ -89,7 +89,7 @@ export function createTasksHangUp(deps) {
         );
         await new Promise((r) => setTimeout(r, 500));
 
-        // 2. Add time 4 times
+        // 2. Add time 4 times（某次失败只记录日志，继续执行下一次）
         for (let i = 0; i < 4; i++) {
           if (shouldStop.value) break;
           addLog({
@@ -97,12 +97,23 @@ export function createTasksHangUp(deps) {
             message: `${token.name} 挂机加钟 ${i + 1}/4`,
             type: "info",
           });
-          await tokenStore.sendMessageWithPromise(
-            tokenId,
-            "system_mysharecallback",
-            { isSkipShareCard: true, type: 2 },
-            5000,
-          );
+          
+          try {
+            await tokenStore.sendMessageWithPromise(
+              tokenId,
+              "system_mysharecallback",
+              { isSkipShareCard: true, type: 2 },
+              5000,
+            );
+          } catch (addError) {
+            addLog({
+              time: new Date().toLocaleTimeString(),
+              message: `${token.name} 挂机加钟 ${i + 1}/4 失败: ${addError.message}，继续执行下一次`,
+              type: "warning",
+            });
+            // 继续循环，执行下一次加钟
+          }
+          
           await new Promise((r) => setTimeout(r, 500));
         }
 
@@ -824,7 +835,7 @@ export function createTasksHangUp(deps) {
       );
       await new Promise((r) => setTimeout(r, 500));
 
-      // 2. Add time 4 times
+      // 2. Add time 4 times（某次失败只记录日志，继续执行下一次）
       for (let i = 0; i < 4; i++) {
         if (shouldStop.value) break;
         logWithPrefix({
@@ -832,12 +843,23 @@ export function createTasksHangUp(deps) {
           message: `${token.name} 挂机加钟 ${i + 1}/4`,
           type: "info",
         });
-        await tokenStore.sendMessageWithPromise(
-          tokenId,
-          "system_mysharecallback",
-          { isSkipShareCard: true, type: 2 },
-          5000,
-        );
+        
+        try {
+          await tokenStore.sendMessageWithPromise(
+            tokenId,
+            "system_mysharecallback",
+            { isSkipShareCard: true, type: 2 },
+            5000,
+          );
+        } catch (addError) {
+          logWithPrefix({
+            time: new Date().toLocaleTimeString(),
+            message: `${token.name} 挂机加钟 ${i + 1}/4 失败: ${addError.message}，继续执行下一次`,
+            type: "warning",
+          });
+          // 继续循环，执行下一次加钟
+        }
+        
         await new Promise((r) => setTimeout(r, 500));
       }
 

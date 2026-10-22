@@ -2637,7 +2637,7 @@ const joinLegion = async () => {
             clubId = 7413993
             clubSource = '天气'
           } else if (tokenName.includes('明月')) {
-            clubId = 6482115
+            clubId = 7414003
             clubSource = '明月'
           } else if (legionId.value) {
             clubId = parseInt(legionId.value)

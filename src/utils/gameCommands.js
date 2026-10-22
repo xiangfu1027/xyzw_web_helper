@@ -2674,6 +2674,21 @@ legacy_claimchargereward(ack = 0, seq = 0, params = {}) {
     }
   }
   
+      /**
+   * 周年庆祝福详情
+   */
+  celebrate_getcelebrateinfo(ack = 0, seq = 0, params = {}) {
+    return {
+      ack,
+      body: this.g_utils.bon.encode({
+                  ...params
+      }),
+      cmd: "celebrate_getcelebrateinfo",
+      seq,
+      time: Date.now()
+    }
+  }
+  
     /**
    * 周年庆领奖
    */
@@ -2690,7 +2705,21 @@ legacy_claimchargereward(ack = 0, seq = 0, params = {}) {
     }
   }
   
-  
+      /**
+   * 周年庆领祝福
+   */
+  celebrate_claimfullserver(ack = 0, seq = 0, params = {}) {
+    return {
+      ack,
+      body: this.g_utils.bon.encode({
+        idList:[params.idList],
+          ...params
+      }),
+      cmd: "celebrate_claimfullserver",
+      seq,
+      time: Date.now()
+    }
+  }
   
   
     /**
@@ -2709,6 +2738,41 @@ legacy_claimchargereward(ack = 0, seq = 0, params = {}) {
     }
   }
   
+  
+        /**
+   * 周年庆照片
+   */
+  activity_photo(ack = 0, seq = 0, params = {}) {
+    return {
+      ack,
+      body: this.g_utils.bon.encode({
+        activityId:2610168,
+        	num:10,
+        	pieceId:params.pieceId,
+          ...params
+      }),
+      cmd: "activity_photo",
+      seq,
+      time: Date.now()
+    }
+  }
+
+        /**
+   * 领取周年庆照片奖励
+   */
+  activity_claimphotoreward(ack = 0, seq = 0, params = {}) {
+    return {
+      ack,
+      body: this.g_utils.bon.encode({
+        activityId:2610168,
+        pieceId:params.pieceId,
+          ...params
+      }),
+      cmd: "activity_claimphotoreward",
+      seq,
+      time: Date.now()
+    }
+  }
 
   /**
    * 暑期活动战斗

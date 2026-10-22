@@ -1,0 +1,3896 @@
+======================================================================
+咸鱼之王API调用记录
+======================================================================
+导出时间: 2026/10/20 17:48:43
+游戏版本: 未知
+页面URL: aiking://app/D:/Program%20Files/ai/ai-king-manager/resources/app-renderer.asar/dist/index.html?fileName=group-1792410446907.D-8906%E6%9C%8D-2-706686649-%E7%9B%B8%E7%AC%A6006-3.bin&fromManager=true&viewId=game-window-1792489666731-7zb2hm419&isMaster=false&syncEnabled=true
+记录数量: 20
+用户代理: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) ai-king-manager/2.0.2 Chrome/150.0.7871.129 Electron/43.2.0 Safari/537.36
+注：_raw.body字段的二进制数据已被过滤
+
+API调用记录详情:
+======================================================================
+
+记录 #1:
+----------------------------------------
+时间: 2026/10/20 17:48:29
+服务: LinkCardService
+方法: readCard
+参数: [{"cardId":90113,"readNum":1}]
+结果:
+{
+  "_raw": {
+    "seq": 61,
+    "ack": 58,
+    "time": 1792489709515,
+    "resp": 59,
+    "cmd": "syncresp",
+    "body": {
+      "role": {
+        "linkCard": {
+          "90113": {
+            "readNum": 1
+          }
+        }
+      }
+    },
+    "_note": "body已使用rawData解码"
+  },
+  "_rawData": "[循环引用]",
+  "rtt": 34
+}
+异步: 是
+调用ID: call_1792489709163_7bmnvk396
+
+记录 #2:
+----------------------------------------
+时间: 2026/10/20 17:48:28
+服务: CelebrateService
+方法: getCelebrateInfo
+参数: [{}]
+结果:
+{
+  "_raw": {
+    "seq": 60,
+    "ack": 57,
+    "time": 1792489708933,
+    "resp": 58,
+    "cmd": "celebrate_getcelebrateinforesp",
+    "body": {
+      "signCelebrate": {
+        "personalSignMap": {
+          "261020": 1792489691
+        },
+        "personalClaimMap": {
+          "1": {
+            "claimCnt": 2,
+            "canClaimCnt": 2,
+            "signClaimTime": 1792489694,
+            "shareTime": 0,
+            "shareClaimTime": 0,
+            "signState": 2
+          }
+        },
+        "fullServerClaimMap": {
+          "1": 1792489687,
+          "2": 1792489700,
+          "3": 1792489702,
+          "4": 1792489706,
+          "5": 1792489708
+        }
+      },
+      "fullServerSignCnt": 7947128
+    },
+    "_note": "body已使用rawData解码"
+  },
+  "_rawData": "[循环引用]",
+  "rtt": 24
+}
+异步: 是
+调用ID: call_1792489708588_ut3t6ta73
+
+记录 #3:
+----------------------------------------
+时间: 2026/10/20 17:48:28
+服务: CelebrateService
+方法: claimFullServer
+参数: [{"idList":[5]}]
+结果:
+{
+  "_raw": {
+    "seq": 59,
+    "ack": 0,
+    "time": 1792489708906,
+    "resp": 57,
+    "cmd": "celebrate_claimresp",
+    "body": {
+      "role": {
+        "linkCard": {
+          "90113": {
+            "cardId": 90113,
+            "quantity": 1,
+            "readNum": 0
+          }
+        }
+      },
+      "reward": [
+        {
+          "type": 21,
+          "itemId": 90113,
+          "value": 1,
+          "ext": 0
+        }
+      ],
+      "celebrateInfoResp": {
+        "signCelebrate": {
+          "personalSignMap": {
+            "261020": 1792489691
+          },
+          "personalClaimMap": {
+            "1": {
+              "claimCnt": 2,
+              "canClaimCnt": 2,
+              "signClaimTime": 1792489694,
+              "shareTime": 0,
+              "shareClaimTime": 0,
+              "signState": 2
+            }
+          },
+          "fullServerClaimMap": {
+            "1": 1792489687,
+            "2": 1792489700,
+            "3": 1792489702,
+            "4": 1792489706,
+            "5": 1792489708
+          }
+        },
+        "fullServerSignCnt": 7947128
+      }
+    },
+    "_note": "body已使用rawData解码"
+  },
+  "_rawData": "[循环引用]",
+  "rtt": 35
+}
+异步: 是
+调用ID: call_1792489708552_0c6e5n283
+
+记录 #4:
+----------------------------------------
+时间: 2026/10/20 17:48:25
+服务: CelebrateService
+方法: getCelebrateInfo
+参数: [{}]
+结果:
+{
+  "_raw": {
+    "seq": 58,
+    "ack": 55,
+    "time": 1792489706212,
+    "resp": 56,
+    "cmd": "celebrate_getcelebrateinforesp",
+    "body": {
+      "signCelebrate": {
+        "personalSignMap": {
+          "261020": 1792489691
+        },
+        "personalClaimMap": {
+          "1": {
+            "claimCnt": 2,
+            "canClaimCnt": 2,
+            "signClaimTime": 1792489694,
+            "shareTime": 0,
+            "shareClaimTime": 0,
+            "signState": 2
+          }
+        },
+        "fullServerClaimMap": {
+          "1": 1792489687,
+          "2": 1792489700,
+          "3": 1792489702,
+          "4": 1792489706
+        }
+      },
+      "fullServerSignCnt": 7947121
+    },
+    "_note": "body已使用rawData解码"
+  },
+  "_rawData": "[循环引用]",
+  "rtt": 26
+}
+异步: 是
+调用ID: call_1792489705868_e0vlhyg84
+
+记录 #5:
+----------------------------------------
+时间: 2026/10/20 17:48:25
+服务: CelebrateService
+方法: claimFullServer
+参数: [{"idList":[4]}]
+结果:
+{
+  "_raw": {
+    "seq": 57,
+    "ack": 54,
+    "time": 1792489706185,
+    "resp": 55,
+    "cmd": "celebrate_claimresp",
+    "body": {
+      "role": {
+        "items": {
+          "1033": {
+            "quantity": 109
+          }
+        }
+      },
+      "reward": [
+        {
+          "type": 3,
+          "itemId": 1033,
+          "value": 3,
+          "ext": 0
+        }
+      ],
+      "celebrateInfoResp": {
+        "signCelebrate": {
+          "personalSignMap": {
+            "261020": 1792489691
+          },
+          "personalClaimMap": {
+            "1": {
+              "claimCnt": 2,
+              "canClaimCnt": 2,
+              "signClaimTime": 1792489694,
+              "shareTime": 0,
+              "shareClaimTime": 0,
+              "signState": 2
+            }
+          },
+          "fullServerClaimMap": {
+            "1": 1792489687,
+            "2": 1792489700,
+            "3": 1792489702,
+            "4": 1792489706
+          }
+        },
+        "fullServerSignCnt": 7947121
+      }
+    },
+    "_note": "body已使用rawData解码"
+  },
+  "_rawData": "[循环引用]",
+  "rtt": 33
+}
+异步: 是
+调用ID: call_1792489705833_5acsbvfyg
+
+记录 #6:
+----------------------------------------
+时间: 2026/10/20 17:48:22
+服务: LinkCardService
+方法: readCard
+参数: [{"cardId":90112,"readNum":1}]
+结果:
+{
+  "_raw": {
+    "seq": 54,
+    "ack": 52,
+    "time": 1792489702811,
+    "resp": 53,
+    "cmd": "syncresp",
+    "body": {
+      "role": {
+        "linkCard": {
+          "90112": {
+            "readNum": 1
+          }
+        }
+      }
+    },
+    "_note": "body已使用rawData解码"
+  },
+  "_rawData": "[循环引用]",
+  "rtt": 32
+}
+异步: 是
+调用ID: call_1792489702459_t0f343p95
+
+记录 #7:
+----------------------------------------
+时间: 2026/10/20 17:48:21
+服务: CelebrateService
+方法: getCelebrateInfo
+参数: [{}]
+结果:
+{
+  "_raw": {
+    "seq": 53,
+    "ack": 51,
+    "time": 1792489702222,
+    "resp": 52,
+    "cmd": "celebrate_getcelebrateinforesp",
+    "body": {
+      "signCelebrate": {
+        "personalSignMap": {
+          "261020": 1792489691
+        },
+        "personalClaimMap": {
+          "1": {
+            "claimCnt": 2,
+            "canClaimCnt": 2,
+            "signClaimTime": 1792489694,
+            "shareTime": 0,
+            "shareClaimTime": 0,
+            "signState": 2
+          }
+        },
+        "fullServerClaimMap": {
+          "1": 1792489687,
+          "2": 1792489700,
+          "3": 1792489702
+        }
+      },
+      "fullServerSignCnt": 7947088
+    },
+    "_note": "body已使用rawData解码"
+  },
+  "_rawData": "[循环引用]",
+  "rtt": 24
+}
+异步: 是
+调用ID: call_1792489701878_j7l6xeo8z
+
+记录 #8:
+----------------------------------------
+时间: 2026/10/20 17:48:21
+服务: CelebrateService
+方法: claimFullServer
+参数: [{"idList":[3]}]
+结果:
+{
+  "_raw": {
+    "seq": 52,
+    "ack": 50,
+    "time": 1792489702196,
+    "resp": 51,
+    "cmd": "celebrate_claimresp",
+    "body": {
+      "role": {
+        "linkCard": {
+          "90112": {
+            "cardId": 90112,
+            "quantity": 1,
+            "readNum": 0
+          }
+        }
+      },
+      "reward": [
+        {
+          "type": 21,
+          "itemId": 90112,
+          "value": 1,
+          "ext": 0
+        }
+      ],
+      "celebrateInfoResp": {
+        "signCelebrate": {
+          "personalSignMap": {
+            "261020": 1792489691
+          },
+          "personalClaimMap": {
+            "1": {
+              "claimCnt": 2,
+              "canClaimCnt": 2,
+              "signClaimTime": 1792489694,
+              "shareTime": 0,
+              "shareClaimTime": 0,
+              "signState": 2
+            }
+          },
+          "fullServerClaimMap": {
+            "1": 1792489687,
+            "2": 1792489700,
+            "3": 1792489702
+          }
+        },
+        "fullServerSignCnt": 7947088
+      }
+    },
+    "_note": "body已使用rawData解码"
+  },
+  "_rawData": "[循环引用]",
+  "rtt": 34
+}
+异步: 是
+调用ID: call_1792489701843_hcjbeok4b
+
+记录 #9:
+----------------------------------------
+时间: 2026/10/20 17:48:20
+服务: CelebrateService
+方法: getCelebrateInfo
+参数: [{}]
+结果:
+{
+  "_raw": {
+    "seq": 51,
+    "ack": 49,
+    "time": 1792489700807,
+    "resp": 50,
+    "cmd": "celebrate_getcelebrateinforesp",
+    "body": {
+      "signCelebrate": {
+        "personalSignMap": {
+          "261020": 1792489691
+        },
+        "personalClaimMap": {
+          "1": {
+            "claimCnt": 2,
+            "canClaimCnt": 2,
+            "signClaimTime": 1792489694,
+            "shareTime": 0,
+            "shareClaimTime": 0,
+            "signState": 2
+          }
+        },
+        "fullServerClaimMap": {
+          "1": 1792489687,
+          "2": 1792489700
+        }
+      },
+      "fullServerSignCnt": 7947074
+    },
+    "_note": "body已使用rawData解码"
+  },
+  "_rawData": "[循环引用]",
+  "rtt": 24
+}
+异步: 是
+调用ID: call_1792489700463_c0zxv313c
+
+记录 #10:
+----------------------------------------
+时间: 2026/10/20 17:48:20
+服务: CelebrateService
+方法: claimFullServer
+参数: [{"idList":[2]}]
+结果:
+{
+  "_raw": {
+    "seq": 50,
+    "ack": 0,
+    "time": 1792489700780,
+    "resp": 49,
+    "cmd": "celebrate_claimresp",
+    "body": {
+      "role": {
+        "items": {
+          "1001": {
+            "quantity": 3897
+          }
+        }
+      },
+      "reward": [
+        {
+          "type": 3,
+          "itemId": 1001,
+          "value": 10,
+          "ext": 0
+        }
+      ],
+      "celebrateInfoResp": {
+        "signCelebrate": {
+          "personalSignMap": {
+            "261020": 1792489691
+          },
+          "personalClaimMap": {
+            "1": {
+              "claimCnt": 2,
+              "canClaimCnt": 2,
+              "signClaimTime": 1792489694,
+              "shareTime": 0,
+              "shareClaimTime": 0,
+              "signState": 2
+            }
+          },
+          "fullServerClaimMap": {
+            "1": 1792489687,
+            "2": 1792489700
+          }
+        },
+        "fullServerSignCnt": 7947074
+      }
+    },
+    "_note": "body已使用rawData解码"
+  },
+  "_rawData": "[循环引用]",
+  "rtt": 33
+}
+异步: 是
+调用ID: call_1792489700427_jyhsbj8ug
+
+记录 #11:
+----------------------------------------
+时间: 2026/10/20 17:48:15
+服务: CelebrateService
+方法: share
+参数: [{"id":1}]
+结果:
+{
+  "_raw": {
+    "seq": 49,
+    "ack": 47,
+    "time": 1792489695881,
+    "resp": 48,
+    "cmd": "celebrate_claimresp",
+    "body": {
+      "role": {
+        "items": {
+          "1001": {
+            "quantity": 3887
+          }
+        }
+      },
+      "reward": [
+        {
+          "type": 3,
+          "itemId": 1001,
+          "value": 3,
+          "ext": 0
+        }
+      ],
+      "celebrateInfoResp": {
+        "signCelebrate": {
+          "personalSignMap": {
+            "261020": 1792489691
+          },
+          "personalClaimMap": {
+            "1": {
+              "claimCnt": 2,
+              "canClaimCnt": 2,
+              "signClaimTime": 1792489694,
+              "shareTime": 0,
+              "shareClaimTime": 0,
+              "signState": 2
+            }
+          },
+          "fullServerClaimMap": {
+            "1": 1792489687
+          }
+        },
+        "fullServerSignCnt": 7947040
+      }
+    },
+    "_note": "body已使用rawData解码"
+  },
+  "_rawData": "[循环引用]",
+  "rtt": 36
+}
+异步: 是
+调用ID: call_1792489695526_b1oaf58lr
+
+记录 #12:
+----------------------------------------
+时间: 2026/10/20 17:48:14
+服务: CelebrateService
+方法: getCelebrateInfo
+参数: [{}]
+结果:
+{
+  "_raw": {
+    "seq": 48,
+    "ack": 46,
+    "time": 1792489694774,
+    "resp": 47,
+    "cmd": "celebrate_getcelebrateinforesp",
+    "body": {
+      "signCelebrate": {
+        "personalSignMap": {
+          "261020": 1792489691
+        },
+        "personalClaimMap": {
+          "1": {
+            "claimCnt": 1,
+            "canClaimCnt": 1,
+            "signClaimTime": 1792489694,
+            "shareTime": 0,
+            "shareClaimTime": 0,
+            "signState": 2
+          }
+        },
+        "fullServerClaimMap": {
+          "1": 1792489687
+        }
+      },
+      "fullServerSignCnt": 7947033
+    },
+    "_note": "body已使用rawData解码"
+  },
+  "_rawData": "[循环引用]",
+  "rtt": 24
+}
+异步: 是
+调用ID: call_1792489694430_n7ehwx5d8
+
+记录 #13:
+----------------------------------------
+时间: 2026/10/20 17:48:14
+服务: CelebrateService
+方法: claimPersonal
+参数: [{"idList":[1]}]
+结果:
+{
+  "_raw": {
+    "seq": 47,
+    "ack": 0,
+    "time": 1792489694745,
+    "resp": 46,
+    "cmd": "celebrate_claimresp",
+    "body": {
+      "role": {
+        "items": {
+          "1001": {
+            "quantity": 3884
+          }
+        }
+      },
+      "reward": [
+        {
+          "type": 3,
+          "itemId": 1001,
+          "value": 3,
+          "ext": 0
+        }
+      ],
+      "celebrateInfoResp": {
+        "signCelebrate": {
+          "personalSignMap": {
+            "261020": 1792489691
+          },
+          "personalClaimMap": {
+            "1": {
+              "claimCnt": 1,
+              "canClaimCnt": 1,
+              "signClaimTime": 1792489694,
+              "shareTime": 0,
+              "shareClaimTime": 0,
+              "signState": 2
+            }
+          },
+          "fullServerClaimMap": {
+            "1": 1792489687
+          }
+        },
+        "fullServerSignCnt": 7947033
+      }
+    },
+    "_note": "body已使用rawData解码"
+  },
+  "_rawData": "[循环引用]",
+  "rtt": 36
+}
+异步: 是
+调用ID: call_1792489694390_ezapsekwe
+
+记录 #14:
+----------------------------------------
+时间: 2026/10/20 17:48:11
+服务: CelebrateService
+方法: sign
+参数: [{}]
+结果:
+{
+  "_raw": {
+    "seq": 46,
+    "ack": 44,
+    "time": 1792489691737,
+    "resp": 45,
+    "cmd": "celebrate_getcelebrateinforesp",
+    "body": {
+      "signCelebrate": {
+        "personalSignMap": {
+          "261020": 1792489691
+        },
+        "personalClaimMap": {
+          "1": {
+            "claimCnt": 0,
+            "canClaimCnt": 1,
+            "signClaimTime": 0,
+            "shareTime": 0,
+            "shareClaimTime": 0,
+            "signState": 1
+          }
+        },
+        "fullServerClaimMap": {
+          "1": 1792489687
+        }
+      },
+      "fullServerSignCnt": 7947010
+    },
+    "_note": "body已使用rawData解码"
+  },
+  "_rawData": "[循环引用]",
+  "rtt": 26
+}
+异步: 是
+调用ID: call_1792489691392_c0ymapdi4
+
+记录 #15:
+----------------------------------------
+时间: 2026/10/20 17:48:11
+服务: LegionWarService
+方法: getMajorEventsList
+参数: [{"date":"2026/09/27"}]
+结果:
+{
+  "_raw": {
+    "seq": 45,
+    "ack": 0,
+    "time": 1792489691458,
+    "resp": 44,
+    "cmd": "legionwar_getmajoreventslistresp",
+    "body": {
+      "warType": 21,
+      "legionRankList": [
+        {
+          "id": 544382,
+          "codeId": 0,
+          "name": "✨源启✨",
+          "serverId": 6002,
+          "level": 30,
+          "logo": "https://mars-face.hortorgames.com/xxz-xyzw-head-img/release/72612444/1774351572.jpg",
+          "power": 546615649912,
+          "redQuench": 2802,
+          "leaderId": 74151356,
+          "sRScore": 0,
+          "goldenScore": 0,
+          "goldenRank": 1,
+          "leagueRank": 0,
+          "nameplateType": 1,
+          "nameplate": {
+            "1": {
+              "1001": {
+                "id": 1001,
+                "expireTime": 1788613199,
+                "beginTime": 1788008400
+              },
+              "1002": {
+                "id": 1002,
+                "expireTime": 1788613199,
+                "beginTime": 1788008400
+              },
+              "3001": {
+                "id": 3001,
+                "expireTime": 1719665999,
+                "beginTime": 1719061200
+              },
+              "3002": {
+                "id": 3002,
+                "expireTime": 1717851599,
+                "beginTime": 1717246800
+              },
+              "3003": {
+                "id": 3003,
+                "expireTime": 1717246799,
+                "beginTime": 1716642000
+              },
+              "4001": {
+                "id": 4001,
+                "expireTime": 1775912399,
+                "beginTime": 1775307600
+              },
+              "4002": {
+                "id": 4002,
+                "expireTime": 1777121999,
+                "beginTime": 1776517200
+              },
+              "4003": {
+                "id": 4003,
+                "expireTime": 1777219199,
+                "beginTime": 1777122000
+              },
+              "5001": {
+                "id": 5001,
+                "expireTime": 1787403599,
+                "beginTime": 1786798800
+              },
+              "5002": {
+                "id": 5002,
+                "expireTime": 1763913599,
+                "beginTime": 1763816400
+              },
+              "5003": {
+                "id": 5003,
+                "expireTime": 1751212799,
+                "beginTime": 1751115600
+              },
+              "6001": {
+                "id": 6001,
+                "expireTime": 1790427599,
+                "beginTime": 1789822800
+              },
+              "6002": {
+                "id": 6002,
+                "expireTime": 1761494399,
+                "beginTime": 1761397200
+              },
+              "6003": {
+                "id": 6003,
+                "expireTime": 1753631999,
+                "beginTime": 1753534800
+              },
+              "7001": {
+                "id": 7001,
+                "expireTime": 1755953999,
+                "beginTime": 1755349200
+              },
+              "7003": {
+                "id": 7003,
+                "expireTime": 1756051199,
+                "beginTime": 1755954000
+              },
+              "8001": {
+                "id": 8001,
+                "expireTime": 1785081612,
+                "beginTime": 1782662413
+              }
+            },
+            "2": {
+              "2001": {
+                "id": 2001,
+                "expireTime": 1757087999,
+                "beginTime": 1756483200
+              },
+              "2002": {
+                "id": 2002,
+                "expireTime": 1754668799,
+                "beginTime": 1754064000
+              }
+            }
+          },
+          "bigServerWarZone": 0,
+          "bigServerWarZoneTime": "",
+          "sOutAreaId": 0
+        },
+        {
+          "id": 141973,
+          "codeId": 0,
+          "name": "数字天团²⁵",
+          "serverId": 2542,
+          "level": 30,
+          "logo": "https://thirdwx.qlogo.cn/mmopen/vi_32/PiajxSqBRaEJVubRMlxVtib0QTKYs2F19XjL5z527BgPmb4PtZDKZyJzS9pK9QEYNYbmWovW4mmef2SjDkgvz9qiarWKiaGXyVbomsiciakKeBG944agVY8iafWNg/132",
+          "power": 543561311116,
+          "redQuench": 2624,
+          "leaderId": 175466818,
+          "sRScore": 0,
+          "goldenScore": 0,
+          "goldenRank": 1,
+          "leagueRank": 0,
+          "nameplateType": 1,
+          "nameplate": {
+            "1": {
+              "1001": {
+                "id": 1001,
+                "expireTime": 1788613199,
+                "beginTime": 1788008400
+              },
+              "1002": {
+                "id": 1002,
+                "expireTime": 1788613199,
+                "beginTime": 1788008400
+              },
+              "3001": {
+                "id": 3001,
+                "expireTime": 1719665999,
+                "beginTime": 1719061200
+              },
+              "3002": {
+                "id": 3002,
+                "expireTime": 1719665999,
+                "beginTime": 1719061200
+              },
+              "3003": {
+                "id": 3003,
+                "expireTime": 1719665999,
+                "beginTime": 1719061200
+              },
+              "4001": {
+                "id": 4001,
+                "expireTime": 1775912399,
+                "beginTime": 1775307600
+              },
+              "4002": {
+                "id": 4002,
+                "expireTime": 1777121999,
+                "beginTime": 1776517200
+              },
+              "4003": {
+                "id": 4003,
+                "expireTime": 1777219199,
+                "beginTime": 1777122000
+              },
+              "5001": {
+                "id": 5001,
+                "expireTime": 1787403599,
+                "beginTime": 1786798800
+              },
+              "5003": {
+                "id": 5003,
+                "expireTime": 1756051199,
+                "beginTime": 1755954000
+              },
+              "6001": {
+                "id": 6001,
+                "expireTime": 1790427599,
+                "beginTime": 1789822800
+              },
+              "6002": {
+                "id": 6002,
+                "expireTime": 1753631999,
+                "beginTime": 1753534800
+              },
+              "6003": {
+                "id": 6003,
+                "expireTime": 1766937599,
+                "beginTime": 1766840400
+              },
+              "7001": {
+                "id": 7001,
+                "expireTime": 1769259599,
+                "beginTime": 1768654800
+              },
+              "7002": {
+                "id": 7002,
+                "expireTime": 1730044799,
+                "beginTime": 1729947600
+              },
+              "7003": {
+                "id": 7003,
+                "expireTime": 1769356799,
+                "beginTime": 1769259600
+              },
+              "8001": {
+                "id": 8001,
+                "expireTime": 1785081612,
+                "beginTime": 1782662413
+              }
+            },
+            "2": {
+              "2001": {
+                "id": 2001,
+                "expireTime": 1754063999,
+                "beginTime": 1753459200
+              },
+              "2002": {
+                "id": 2002,
+                "expireTime": 1757087999,
+                "beginTime": 1754064000
+              }
+            }
+          },
+          "bigServerWarZone": 0,
+          "bigServerWarZoneTime": "",
+          "sOutAreaId": 0
+        },
+        {
+          "id": 855510,
+          "codeId": 0,
+          "name": "争锋✨",
+          "serverId": 9072,
+          "level": 30,
+          "logo": "https://mars-face.hortorgames.com/xxz-xyzw-head-img/release/150082373/1766477088.jpg",
+          "power": 523421548908,
+          "redQuench": 1206,
+          "leaderId": 150082373,
+          "sRScore": 0,
+          "goldenScore": 0,
+          "goldenRank": 1,
+          "leagueRank": 0,
+          "nameplateType": 2,
+          "nameplate": {
+            "1": {
+              "1001": {
+                "id": 1001,
+                "expireTime": 1788613199,
+                "beginTime": 1788008400
+              },
+              "1002": {
+                "id": 1002,
+                "expireTime": 1770469199,
+                "beginTime": 1769864400
+              },
+              "3001": {
+                "id": 3001,
+                "expireTime": 1719665999,
+                "beginTime": 1719061200
+              },
+              "3002": {
+                "id": 3002,
+                "expireTime": 1719665999,
+                "beginTime": 1719061200
+              },
+              "3003": {
+                "id": 3003,
+                "expireTime": 1719665999,
+                "beginTime": 1719061200
+              },
+              "4001": {
+                "id": 4001,
+                "expireTime": 1775912399,
+                "beginTime": 1775307600
+              },
+              "4002": {
+                "id": 4002,
+                "expireTime": 1777121999,
+                "beginTime": 1776517200
+              },
+              "4003": {
+                "id": 4003,
+                "expireTime": 1777219199,
+                "beginTime": 1777122000
+              },
+              "5001": {
+                "id": 5001,
+                "expireTime": 1787403599,
+                "beginTime": 1786798800
+              },
+              "5002": {
+                "id": 5002,
+                "expireTime": 1740326399,
+                "beginTime": 1740229200
+              },
+              "5003": {
+                "id": 5003,
+                "expireTime": 1748188799,
+                "beginTime": 1748091600
+              },
+              "6001": {
+                "id": 6001,
+                "expireTime": 1790427599,
+                "beginTime": 1789822800
+              },
+              "6002": {
+                "id": 6002,
+                "expireTime": 1737907199,
+                "beginTime": 1737810000
+              },
+              "6003": {
+                "id": 6003,
+                "expireTime": 1769356799,
+                "beginTime": 1769259600
+              },
+              "7001": {
+                "id": 7001,
+                "expireTime": 1784984399,
+                "beginTime": 1784379600
+              },
+              "7002": {
+                "id": 7002,
+                "expireTime": 1753631999,
+                "beginTime": 1753534800
+              },
+              "7003": {
+                "id": 7003,
+                "expireTime": 1772380799,
+                "beginTime": 1772283600
+              },
+              "8001": {
+                "id": 8001,
+                "expireTime": 1761494411,
+                "beginTime": 1759075212
+              }
+            },
+            "2": {
+              "2001": {
+                "id": 2001,
+                "expireTime": 1755878399,
+                "beginTime": 1755273600
+              },
+              "2002": {
+                "id": 2002,
+                "expireTime": 1757087999,
+                "beginTime": 1755878400
+              }
+            }
+          },
+          "bigServerWarZone": 0,
+          "bigServerWarZoneTime": "",
+          "sOutAreaId": 0
+        },
+        {
+          "id": 942724,
+          "codeId": 0,
+          "name": "¹ｗ¹礼之用",
+          "serverId": 10001,
+          "level": 30,
+          "logo": "https://thirdwx.qlogo.cn/mmopen/vi_32/ticf5vCarA4JKUgrn8I5Hibh1XdsImu3abz03OLeyrtG4B5FKiaZEzRXmtWM4El9SqibEJBHMZtE33tv6ACXHMxvS4m0pKB84NnjSkIXiahJGI5c/132",
+          "power": 607063808014,
+          "redQuench": 3242,
+          "leaderId": 138242237,
+          "sRScore": 0,
+          "goldenScore": 0,
+          "goldenRank": 1,
+          "leagueRank": 0,
+          "nameplateType": 1,
+          "nameplate": {
+            "1": {
+              "1001": {
+                "id": 1001,
+                "expireTime": 1788613199,
+                "beginTime": 1788008400
+              },
+              "1002": {
+                "id": 1002,
+                "expireTime": 1788613199,
+                "beginTime": 1788008400
+              },
+              "3001": {
+                "id": 3001,
+                "expireTime": 1719665999,
+                "beginTime": 1719061200
+              },
+              "3002": {
+                "id": 3002,
+                "expireTime": 1719665999,
+                "beginTime": 1719061200
+              },
+              "3003": {
+                "id": 3003,
+                "expireTime": 1719665999,
+                "beginTime": 1719061200
+              },
+              "4001": {
+                "id": 4001,
+                "expireTime": 1775912399,
+                "beginTime": 1775307600
+              },
+              "4002": {
+                "id": 4002,
+                "expireTime": 1777121999,
+                "beginTime": 1776517200
+              },
+              "4003": {
+                "id": 4003,
+                "expireTime": 1777219199,
+                "beginTime": 1777122000
+              },
+              "5001": {
+                "id": 5001,
+                "expireTime": 1787403599,
+                "beginTime": 1786798800
+              },
+              "5003": {
+                "id": 5003,
+                "expireTime": 1748188799,
+                "beginTime": 1748091600
+              },
+              "6001": {
+                "id": 6001,
+                "expireTime": 1790427599,
+                "beginTime": 1789822800
+              },
+              "6003": {
+                "id": 6003,
+                "expireTime": 1766937599,
+                "beginTime": 1766840400
+              },
+              "7001": {
+                "id": 7001,
+                "expireTime": 1769259599,
+                "beginTime": 1768654800
+              },
+              "7003": {
+                "id": 7003,
+                "expireTime": 1769356799,
+                "beginTime": 1769259600
+              },
+              "8001": {
+                "id": 8001,
+                "expireTime": 1785081612,
+                "beginTime": 1782662413
+              }
+            },
+            "2": {
+              "2001": {
+                "id": 2001,
+                "expireTime": 1757087999,
+                "beginTime": 1756483200
+              },
+              "2002": {
+                "id": 2002,
+                "expireTime": 1756483199,
+                "beginTime": 1751040000
+              }
+            }
+          },
+          "bigServerWarZone": 0,
+          "bigServerWarZoneTime": "",
+          "sOutAreaId": 0
+        },
+        {
+          "id": 2189746,
+          "codeId": 0,
+          "name": "柒月✨人間",
+          "serverId": 19278,
+          "level": 30,
+          "logo": "https://thirdwx.qlogo.cn/mmopen/vi_32/PiajxSqBRaEL9UdDIL2iaab2jpQ60icKyBb5D50kKicBmwibS9LbkqbWuQXbtRKP3DWVIzb9hGU9A7678kWKRfcMpyUFOrGR0KibFQ4sEWe08H2n1DK7ia9s4QuJA/132",
+          "power": 539432609714,
+          "redQuench": 758,
+          "leaderId": 369351499,
+          "sRScore": 0,
+          "goldenScore": 0,
+          "goldenRank": 1,
+          "leagueRank": 0,
+          "nameplateType": 1,
+          "nameplate": {
+            "1": {
+              "1001": {
+                "id": 1001,
+                "expireTime": 1788613199,
+                "beginTime": 1788008400
+              },
+              "1002": {
+                "id": 1002,
+                "expireTime": 1765025999,
+                "beginTime": 1764421200
+              },
+              "3001": {
+                "id": 3001,
+                "expireTime": 1719665999,
+                "beginTime": 1719061200
+              },
+              "4001": {
+                "id": 4001,
+                "expireTime": 1777121999,
+                "beginTime": 1776517200
+              },
+              "4002": {
+                "id": 4002,
+                "expireTime": 1777121999,
+                "beginTime": 1776517200
+              },
+              "4003": {
+                "id": 4003,
+                "expireTime": 1777219199,
+                "beginTime": 1777122000
+              },
+              "5001": {
+                "id": 5001,
+                "expireTime": 1787403599,
+                "beginTime": 1786798800
+              },
+              "5002": {
+                "id": 5002,
+                "expireTime": 1759075199,
+                "beginTime": 1758978000
+              },
+              "5003": {
+                "id": 5003,
+                "expireTime": 1763913599,
+                "beginTime": 1763816400
+              },
+              "6001": {
+                "id": 6001,
+                "expireTime": 1790427599,
+                "beginTime": 1789822800
+              },
+              "6003": {
+                "id": 6003,
+                "expireTime": 1766937599,
+                "beginTime": 1766840400
+              },
+              "7001": {
+                "id": 7001,
+                "expireTime": 1784984399,
+                "beginTime": 1784379600
+              },
+              "7003": {
+                "id": 7003,
+                "expireTime": 1769356799,
+                "beginTime": 1769259600
+              },
+              "8001": {
+                "id": 8001,
+                "expireTime": 1771776010,
+                "beginTime": 1769356811
+              }
+            },
+            "2": {
+              "2001": {
+                "id": 2001,
+                "expireTime": 1756483199,
+                "beginTime": 1755878400
+              }
+            }
+          },
+          "bigServerWarZone": 0,
+          "bigServerWarZoneTime": "",
+          "sOutAreaId": 0
+        },
+        {
+          "id": 704839,
+          "codeId": 0,
+          "name": "铨村人的希望",
+          "serverId": 7665,
+          "level": 30,
+          "logo": "https://thirdwx.qlogo.cn/mmopen/vi_32/oS1cVXlibzxZQXDC8AoKfMrAe98TG4N9zGlLPnUiaL9STMKQNEznRxX6cEJwDjDbD97esX9Mbp4mhoAIgib58vo3g/132",
+          "power": 561461069713,
+          "redQuench": 2805,
+          "leaderId": 93155054,
+          "sRScore": 0,
+          "goldenScore": 0,
+          "goldenRank": 1,
+          "leagueRank": 0,
+          "nameplateType": 1,
+          "nameplate": {
+            "1": {
+              "1001": {
+                "id": 1001,
+                "expireTime": 1788613199,
+                "beginTime": 1788008400
+              },
+              "1002": {
+                "id": 1002,
+                "expireTime": 1788613199,
+                "beginTime": 1788008400
+              },
+              "1003": {
+                "id": 1003,
+                "expireTime": 1688216399,
+                "beginTime": 1687611600
+              },
+              "3001": {
+                "id": 3001,
+                "expireTime": 1719665999,
+                "beginTime": 1719061200
+              },
+              "3002": {
+                "id": 3002,
+                "expireTime": 1719665999,
+                "beginTime": 1719061200
+              },
+              "3003": {
+                "id": 3003,
+                "expireTime": 1719665999,
+                "beginTime": 1719061200
+              },
+              "4001": {
+                "id": 4001,
+                "expireTime": 1775912399,
+                "beginTime": 1775307600
+              },
+              "4002": {
+                "id": 4002,
+                "expireTime": 1777121999,
+                "beginTime": 1776517200
+              },
+              "4003": {
+                "id": 4003,
+                "expireTime": 1777219199,
+                "beginTime": 1777122000
+              },
+              "5001": {
+                "id": 5001,
+                "expireTime": 1787403599,
+                "beginTime": 1786798800
+              },
+              "5003": {
+                "id": 5003,
+                "expireTime": 1748188799,
+                "beginTime": 1748091600
+              },
+              "6001": {
+                "id": 6001,
+                "expireTime": 1790427599,
+                "beginTime": 1789822800
+              },
+              "6003": {
+                "id": 6003,
+                "expireTime": 1766937599,
+                "beginTime": 1766840400
+              },
+              "7001": {
+                "id": 7001,
+                "expireTime": 1769259599,
+                "beginTime": 1768654800
+              },
+              "7003": {
+                "id": 7003,
+                "expireTime": 1769356799,
+                "beginTime": 1769259600
+              },
+              "8001": {
+                "id": 8001,
+                "expireTime": 1785081612,
+                "beginTime": 1782662413
+              }
+            },
+            "2": {
+              "2001": {
+                "id": 2001,
+                "expireTime": 1756483199,
+                "beginTime": 1755878400
+              },
+              "2002": {
+                "id": 2002,
+                "expireTime": 1757087999,
+                "beginTime": 1756483200
+              }
+            }
+          },
+          "bigServerWarZone": 0,
+          "bigServerWarZoneTime": "",
+          "sOutAreaId": 0
+        },
+        {
+          "id": 430033,
+          "codeId": 0,
+          "name": "吾谦.",
+          "serverId": 5201,
+          "level": 30,
+          "logo": "https://mars-face.hortorgames.com/xxz-xyzw-head-img/release/311685364/1782557147.jpg",
+          "power": 672849555701,
+          "redQuench": 2456,
+          "leaderId": 311685364,
+          "sRScore": 0,
+          "goldenScore": 0,
+          "goldenRank": 1,
+          "leagueRank": 0,
+          "nameplateType": 1,
+          "nameplate": {
+            "1": {
+              "1001": {
+                "id": 1001,
+                "expireTime": 1788613199,
+                "beginTime": 1788008400
+              },
+              "1002": {
+                "id": 1002,
+                "expireTime": 1788613199,
+                "beginTime": 1788008400
+              },
+              "3001": {
+                "id": 3001,
+                "expireTime": 1719665999,
+                "beginTime": 1719061200
+              },
+              "3002": {
+                "id": 3002,
+                "expireTime": 1714827599,
+                "beginTime": 1714222800
+              },
+              "3003": {
+                "id": 3003,
+                "expireTime": 1714827599,
+                "beginTime": 1714222800
+              },
+              "4001": {
+                "id": 4001,
+                "expireTime": 1775912399,
+                "beginTime": 1775307600
+              },
+              "4002": {
+                "id": 4002,
+                "expireTime": 1777121999,
+                "beginTime": 1776517200
+              },
+              "4003": {
+                "id": 4003,
+                "expireTime": 1777219199,
+                "beginTime": 1777122000
+              },
+              "5001": {
+                "id": 5001,
+                "expireTime": 1787403599,
+                "beginTime": 1786798800
+              },
+              "5003": {
+                "id": 5003,
+                "expireTime": 1748188799,
+                "beginTime": 1748091600
+              },
+              "6001": {
+                "id": 6001,
+                "expireTime": 1790427599,
+                "beginTime": 1789822800
+              },
+              "6002": {
+                "id": 6002,
+                "expireTime": 1772380799,
+                "beginTime": 1772283600
+              },
+              "6003": {
+                "id": 6003,
+                "expireTime": 1766937599,
+                "beginTime": 1766840400
+              },
+              "7001": {
+                "id": 7001,
+                "expireTime": 1769259599,
+                "beginTime": 1768654800
+              },
+              "7002": {
+                "id": 7002,
+                "expireTime": 1769356799,
+                "beginTime": 1769259600
+              },
+              "7003": {
+                "id": 7003,
+                "expireTime": 1761494399,
+                "beginTime": 1761397200
+              },
+              "8001": {
+                "id": 8001,
+                "expireTime": 1785081612,
+                "beginTime": 1782662413
+              }
+            },
+            "2": {
+              "2001": {
+                "id": 2001,
+                "expireTime": 1757087999,
+                "beginTime": 1755878400
+              },
+              "2002": {
+                "id": 2002,
+                "expireTime": 1755878399,
+                "beginTime": 1755273600
+              }
+            }
+          },
+          "bigServerWarZone": 0,
+          "bigServerWarZoneTime": "",
+          "sOutAreaId": 0
+        },
+        {
+          "id": 1578777,
+          "codeId": 0,
+          "name": "✨司星",
+          "serverId": 14441,
+          "level": 30,
+          "logo": "https://mars-face.hortorgames.com/xxz-xyzw-head-img/release/312160043/1782179325.jpg",
+          "power": 555539891469,
+          "redQuench": 1596,
+          "leaderId": 312160043,
+          "sRScore": 0,
+          "goldenScore": 0,
+          "goldenRank": 1,
+          "leagueRank": 0,
+          "nameplateType": 2,
+          "nameplate": {
+            "1": {
+              "1001": {
+                "id": 1001,
+                "expireTime": 1788613199,
+                "beginTime": 1788008400
+              },
+              "1002": {
+                "id": 1002,
+                "expireTime": 1788613199,
+                "beginTime": 1788008400
+              },
+              "3001": {
+                "id": 3001,
+                "expireTime": 1719665999,
+                "beginTime": 1719061200
+              },
+              "4001": {
+                "id": 4001,
+                "expireTime": 1775912399,
+                "beginTime": 1775307600
+              },
+              "4002": {
+                "id": 4002,
+                "expireTime": 1777121999,
+                "beginTime": 1776517200
+              },
+              "4003": {
+                "id": 4003,
+                "expireTime": 1777219199,
+                "beginTime": 1777122000
+              },
+              "5001": {
+                "id": 5001,
+                "expireTime": 1787403599,
+                "beginTime": 1786798800
+              },
+              "5003": {
+                "id": 5003,
+                "expireTime": 1751212799,
+                "beginTime": 1751115600
+              },
+              "6001": {
+                "id": 6001,
+                "expireTime": 1790427599,
+                "beginTime": 1789822800
+              },
+              "6003": {
+                "id": 6003,
+                "expireTime": 1769356799,
+                "beginTime": 1769259600
+              },
+              "7001": {
+                "id": 7001,
+                "expireTime": 1772283599,
+                "beginTime": 1771678800
+              },
+              "7003": {
+                "id": 7003,
+                "expireTime": 1772380799,
+                "beginTime": 1772283600
+              },
+              "8001": {
+                "id": 8001,
+                "expireTime": 1785081612,
+                "beginTime": 1782662413
+              }
+            },
+            "2": {
+              "2001": {
+                "id": 2001,
+                "expireTime": 1757087999,
+                "beginTime": 1756483200
+              },
+              "2002": {
+                "id": 2002,
+                "expireTime": 1756483199,
+                "beginTime": 1754064000
+              }
+            }
+          },
+          "bigServerWarZone": 0,
+          "bigServerWarZoneTime": "",
+          "sOutAreaId": 0
+        },
+        {
+          "id": 2029011,
+          "codeId": 0,
+          "name": "✨归墟",
+          "serverId": 18001,
+          "level": 30,
+          "logo": "https://mars-face.hortorgames.com/xxz-xyzw-head-img/release/330997930/1772164675.jpg",
+          "power": 611263506707,
+          "redQuench": 2651,
+          "leaderId": 342778880,
+          "sRScore": 0,
+          "goldenScore": 0,
+          "goldenRank": 1,
+          "leagueRank": 0,
+          "nameplateType": 2,
+          "nameplate": {
+            "1": {
+              "1001": {
+                "id": 1001,
+                "expireTime": 1788613199,
+                "beginTime": 1788008400
+              },
+              "1002": {
+                "id": 1002,
+                "expireTime": 1788613199,
+                "beginTime": 1788008400
+              },
+              "1003": {
+                "id": 1003,
+                "expireTime": 1706965199,
+                "beginTime": 1706360400
+              },
+              "3001": {
+                "id": 3001,
+                "expireTime": 1719665999,
+                "beginTime": 1719061200
+              },
+              "3002": {
+                "id": 3002,
+                "expireTime": 1719665999,
+                "beginTime": 1719061200
+              },
+              "3003": {
+                "id": 3003,
+                "expireTime": 1719665999,
+                "beginTime": 1719061200
+              },
+              "4001": {
+                "id": 4001,
+                "expireTime": 1775912399,
+                "beginTime": 1775307600
+              },
+              "4002": {
+                "id": 4002,
+                "expireTime": 1777121999,
+                "beginTime": 1776517200
+              },
+              "4003": {
+                "id": 4003,
+                "expireTime": 1777219199,
+                "beginTime": 1777122000
+              },
+              "5001": {
+                "id": 5001,
+                "expireTime": 1787403599,
+                "beginTime": 1786798800
+              },
+              "5002": {
+                "id": 5002,
+                "expireTime": 1772380799,
+                "beginTime": 1772283600
+              },
+              "5003": {
+                "id": 5003,
+                "expireTime": 1759075199,
+                "beginTime": 1758978000
+              },
+              "6001": {
+                "id": 6001,
+                "expireTime": 1790427599,
+                "beginTime": 1789822800
+              },
+              "6003": {
+                "id": 6003,
+                "expireTime": 1769356799,
+                "beginTime": 1769259600
+              },
+              "7001": {
+                "id": 7001,
+                "expireTime": 1763816399,
+                "beginTime": 1763211600
+              },
+              "7003": {
+                "id": 7003,
+                "expireTime": 1763913599,
+                "beginTime": 1763816400
+              },
+              "8001": {
+                "id": 8001,
+                "expireTime": 1785081612,
+                "beginTime": 1782662413
+              }
+            },
+            "2": {
+              "2001": {
+                "id": 2001,
+                "expireTime": 1757087999,
+                "beginTime": 1755878400
+              },
+              "2002": {
+                "id": 2002,
+                "expireTime": 1748015999,
+                "beginTime": 1747411200
+              }
+            }
+          },
+          "bigServerWarZone": 0,
+          "bigServerWarZoneTime": "",
+          "sOutAreaId": 0
+        },
+        {
+          "id": 1328282,
+          "codeId": 0,
+          "name": "帝江",
+          "serverId": 12803,
+          "level": 30,
+          "logo": "https://thirdwx.qlogo.cn/mmopen/vi_32/PiajxSqBRaELtbmexxFJqH3iasrN3yrppFAJ1zM9lZl04GmsVfIAoib3usHAJ4PicIhyKN1T0ibibYyib3xAiay96agDleTzClJGTmib9bqiacS8BuOHDqnxADicfpQhw/132",
+          "power": 507519564107,
+          "redQuench": 1298,
+          "leaderId": 209166122,
+          "sRScore": 0,
+          "goldenScore": 0,
+          "goldenRank": 1,
+          "leagueRank": 0,
+          "nameplateType": 1,
+          "nameplate": {
+            "1": {
+              "1001": {
+                "id": 1001,
+                "expireTime": 1788613199,
+                "beginTime": 1788008400
+              },
+              "1002": {
+                "id": 1002,
+                "expireTime": 1788613199,
+                "beginTime": 1788008400
+              },
+              "3001": {
+                "id": 3001,
+                "expireTime": 1719665999,
+                "beginTime": 1719061200
+              },
+              "4001": {
+                "id": 4001,
+                "expireTime": 1775912399,
+                "beginTime": 1775307600
+              },
+              "4002": {
+                "id": 4002,
+                "expireTime": 1777121999,
+                "beginTime": 1776517200
+              },
+              "4003": {
+                "id": 4003,
+                "expireTime": 1777219199,
+                "beginTime": 1777122000
+              },
+              "5001": {
+                "id": 5001,
+                "expireTime": 1787403599,
+                "beginTime": 1786798800
+              },
+              "5003": {
+                "id": 5003,
+                "expireTime": 1763913599,
+                "beginTime": 1763816400
+              },
+              "6001": {
+                "id": 6001,
+                "expireTime": 1790427599,
+                "beginTime": 1789822800
+              },
+              "6003": {
+                "id": 6003,
+                "expireTime": 1766937599,
+                "beginTime": 1766840400
+              },
+              "7001": {
+                "id": 7001,
+                "expireTime": 1784984399,
+                "beginTime": 1784379600
+              },
+              "7003": {
+                "id": 7003,
+                "expireTime": 1769356799,
+                "beginTime": 1769259600
+              },
+              "8001": {
+                "id": 8001,
+                "expireTime": 1771776010,
+                "beginTime": 1769356811
+              }
+            },
+            "2": {
+              "2001": {
+                "id": 2001,
+                "expireTime": 1755878399,
+                "beginTime": 1755273600
+              },
+              "2002": {
+                "id": 2002,
+                "expireTime": 1757087999,
+                "beginTime": 1755878400
+              }
+            }
+          },
+          "bigServerWarZone": 0,
+          "bigServerWarZoneTime": "",
+          "sOutAreaId": 0
+        },
+        {
+          "id": 1981811,
+          "codeId": 0,
+          "name": "海底✨总动员",
+          "serverId": 17501,
+          "level": 30,
+          "logo": "https://thirdwx.qlogo.cn/mmopen/vi_32/PiajxSqBRaEK5eY8tJJC9sIibFzXIjLGDZ1icr7KDDBVb9AvLTah3UaTiaxBKH1tjNDj8GbRtEIVXw8P2YnAOOfhXzWLhXAogQzClfwxOP63pGSIleI9lX9Htw/132",
+          "power": 551862097780,
+          "redQuench": 2070,
+          "leaderId": 319011065,
+          "sRScore": 0,
+          "goldenScore": 0,
+          "goldenRank": 1,
+          "leagueRank": 0,
+          "nameplateType": 2,
+          "nameplate": {
+            "1": {
+              "1001": {
+                "id": 1001,
+                "expireTime": 1788613199,
+                "beginTime": 1788008400
+              },
+              "1002": {
+                "id": 1002,
+                "expireTime": 1788613199,
+                "beginTime": 1788008400
+              },
+              "1003": {
+                "id": 1003,
+                "expireTime": 1706965199,
+                "beginTime": 1706360400
+              },
+              "3001": {
+                "id": 3001,
+                "expireTime": 1719665999,
+                "beginTime": 1719061200
+              },
+              "3002": {
+                "id": 3002,
+                "expireTime": 1719665999,
+                "beginTime": 1719061200
+              },
+              "3003": {
+                "id": 3003,
+                "expireTime": 1719665999,
+                "beginTime": 1719061200
+              },
+              "4001": {
+                "id": 4001,
+                "expireTime": 1776517199,
+                "beginTime": 1775912400
+              },
+              "4002": {
+                "id": 4002,
+                "expireTime": 1777121999,
+                "beginTime": 1776517200
+              },
+              "4003": {
+                "id": 4003,
+                "expireTime": 1777219199,
+                "beginTime": 1777122000
+              },
+              "5001": {
+                "id": 5001,
+                "expireTime": 1787403599,
+                "beginTime": 1786798800
+              },
+              "5003": {
+                "id": 5003,
+                "expireTime": 1751212799,
+                "beginTime": 1751115600
+              },
+              "6001": {
+                "id": 6001,
+                "expireTime": 1790427599,
+                "beginTime": 1789822800
+              },
+              "6003": {
+                "id": 6003,
+                "expireTime": 1769356799,
+                "beginTime": 1769259600
+              },
+              "7001": {
+                "id": 7001,
+                "expireTime": 1772283599,
+                "beginTime": 1771678800
+              },
+              "7003": {
+                "id": 7003,
+                "expireTime": 1772380799,
+                "beginTime": 1772283600
+              },
+              "8001": {
+                "id": 8001,
+                "expireTime": 1785081612,
+                "beginTime": 1782662413
+              }
+            },
+            "2": {
+              "2001": {
+                "id": 2001,
+                "expireTime": 1755273599,
+                "beginTime": 1754064000
+              },
+              "2002": {
+                "id": 2002,
+                "expireTime": 1757087999,
+                "beginTime": 1755273600
+              }
+            }
+          },
+          "bigServerWarZone": 0,
+          "bigServerWarZoneTime": "",
+          "sOutAreaId": 0
+        },
+        {
+          "id": 1365313,
+          "codeId": 0,
+          "name": "荣耀✈️",
+          "serverId": 12999,
+          "level": 30,
+          "logo": "https://thirdwx.qlogo.cn/mmopen/vi_32/wLEPpv6VzgjwuSGvo600Oo5oicVd0mGtovUBm07r8Vmic3RHgicDichQ8hGLEvl1BOH2F49H61obxm6O1288Qr0rwJ3QyoyENrz2h6g9xanCWSo/132",
+          "power": 561137900800,
+          "redQuench": 790,
+          "leaderId": 219489050,
+          "sRScore": 0,
+          "goldenScore": 0,
+          "goldenRank": 1,
+          "leagueRank": 0,
+          "nameplateType": 1,
+          "nameplate": {
+            "1": {
+              "1001": {
+                "id": 1001,
+                "expireTime": 1788613199,
+                "beginTime": 1788008400
+              },
+              "3001": {
+                "id": 3001,
+                "expireTime": 1719665999,
+                "beginTime": 1719061200
+              },
+              "4001": {
+                "id": 4001,
+                "expireTime": 1775912399,
+                "beginTime": 1775307600
+              },
+              "4002": {
+                "id": 4002,
+                "expireTime": 1777121999,
+                "beginTime": 1776517200
+              },
+              "4003": {
+                "id": 4003,
+                "expireTime": 1777219199,
+                "beginTime": 1777122000
+              },
+              "5001": {
+                "id": 5001,
+                "expireTime": 1787403599,
+                "beginTime": 1786798800
+              },
+              "6001": {
+                "id": 6001,
+                "expireTime": 1790427599,
+                "beginTime": 1789822800
+              },
+              "8001": {
+                "id": 8001,
+                "expireTime": 1785081612,
+                "beginTime": 1782662413
+              }
+            },
+            "2": {
+              "2001": {
+                "id": 2001,
+                "expireTime": 1717775999,
+                "beginTime": 1717171200
+              }
+            }
+          },
+          "bigServerWarZone": 0,
+          "bigServerWarZoneTime": "",
+          "sOutAreaId": 0
+        },
+        {
+          "id": 977343,
+          "codeId": 0,
+          "name": "大道峥嵘¹",
+          "serverId": 9999,
+          "level": 30,
+          "logo": "https://thirdwx.qlogo.cn/mmopen/vi_32/PiajxSqBRaELaXyp0ojiaxRf5lWhKic3KcXCBvSHqMWqsPJAhLGD4EVbVjibAHUuClKGAu8YxvGIVpwsuYSciaz7cqcMqfAfIg7HAb9icZRQkBAJS2qBvc099Fmw/132",
+          "power": 599512495305,
+          "redQuench": 3427,
+          "leaderId": 124150074,
+          "sRScore": 0,
+          "goldenScore": 0,
+          "goldenRank": 1,
+          "leagueRank": 0,
+          "nameplateType": 1,
+          "nameplate": {
+            "1": {
+              "1001": {
+                "id": 1001,
+                "expireTime": 1788613199,
+                "beginTime": 1788008400
+              },
+              "1002": {
+                "id": 1002,
+                "expireTime": 1788613199,
+                "beginTime": 1788008400
+              },
+              "3001": {
+                "id": 3001,
+                "expireTime": 1719665999,
+                "beginTime": 1719061200
+              },
+              "4001": {
+                "id": 4001,
+                "expireTime": 1775912399,
+                "beginTime": 1775307600
+              },
+              "4002": {
+                "id": 4002,
+                "expireTime": 1777121999,
+                "beginTime": 1776517200
+              },
+              "4003": {
+                "id": 4003,
+                "expireTime": 1777219199,
+                "beginTime": 1777122000
+              },
+              "5001": {
+                "id": 5001,
+                "expireTime": 1787403599,
+                "beginTime": 1786798800
+              },
+              "6001": {
+                "id": 6001,
+                "expireTime": 1790427599,
+                "beginTime": 1789822800
+              },
+              "8001": {
+                "id": 8001,
+                "expireTime": 1785081612,
+                "beginTime": 1782662413
+              }
+            }
+          },
+          "bigServerWarZone": 0,
+          "bigServerWarZoneTime": "",
+          "sOutAreaId": 0
+        },
+        {
+          "id": 387494,
+          "codeId": 0,
+          "name": "法兰西之剑⚔",
+          "serverId": 4756,
+          "level": 30,
+          "logo": "https://mars-face.hortorgames.com/xxz-xyzw-head-img/release/52966806/1786552487.jpg",
+          "power": 532213173496,
+          "redQuench": 2595,
+          "leaderId": 55261382,
+          "sRScore": 0,
+          "goldenScore": 0,
+          "goldenRank": 1,
+          "leagueRank": 0,
+          "nameplateType": 2,
+          "nameplate": {
+            "1": {
+              "1001": {
+                "id": 1001,
+                "expireTime": 1788613199,
+                "beginTime": 1788008400
+              },
+              "1002": {
+                "id": 1002,
+                "expireTime": 1788613199,
+                "beginTime": 1788008400
+              },
+              "3001": {
+                "id": 3001,
+                "expireTime": 1719665999,
+                "beginTime": 1719061200
+              },
+              "3002": {
+                "id": 3002,
+                "expireTime": 1717246799,
+                "beginTime": 1716642000
+              },
+              "3003": {
+                "id": 3003,
+                "expireTime": 1714827599,
+                "beginTime": 1714222800
+              },
+              "4001": {
+                "id": 4001,
+                "expireTime": 1777121999,
+                "beginTime": 1776517200
+              },
+              "4002": {
+                "id": 4002,
+                "expireTime": 1777121999,
+                "beginTime": 1776517200
+              },
+              "4003": {
+                "id": 4003,
+                "expireTime": 1777219199,
+                "beginTime": 1777122000
+              },
+              "5001": {
+                "id": 5001,
+                "expireTime": 1787403599,
+                "beginTime": 1786798800
+              },
+              "5003": {
+                "id": 5003,
+                "expireTime": 1763913599,
+                "beginTime": 1763816400
+              },
+              "6001": {
+                "id": 6001,
+                "expireTime": 1790427599,
+                "beginTime": 1789822800
+              },
+              "6002": {
+                "id": 6002,
+                "expireTime": 1751212799,
+                "beginTime": 1751115600
+              },
+              "6003": {
+                "id": 6003,
+                "expireTime": 1766937599,
+                "beginTime": 1766840400
+              },
+              "7001": {
+                "id": 7001,
+                "expireTime": 1769259599,
+                "beginTime": 1768654800
+              },
+              "7003": {
+                "id": 7003,
+                "expireTime": 1769356799,
+                "beginTime": 1769259600
+              },
+              "8001": {
+                "id": 8001,
+                "expireTime": 1771776010,
+                "beginTime": 1769356811
+              }
+            },
+            "2": {
+              "2001": {
+                "id": 2001,
+                "expireTime": 1757087999,
+                "beginTime": 1756483200
+              },
+              "2002": {
+                "id": 2002,
+                "expireTime": 1752249599,
+                "beginTime": 1751644800
+              }
+            }
+          },
+          "bigServerWarZone": 0,
+          "bigServerWarZoneTime": "",
+          "sOutAreaId": 0
+        },
+        {
+          "id": 326051,
+          "codeId": 0,
+          "name": "叁伍肆零",
+          "serverId": 3980,
+          "level": 30,
+          "logo": "https://mars-face.hortorgames.com/xxz-xyzw-head-img/release/68065942/1782566214.jpg",
+          "power": 638086567866,
+          "redQuench": 916,
+          "leaderId": 44819939,
+          "sRScore": 0,
+          "goldenScore": 0,
+          "goldenRank": 1,
+          "leagueRank": 0,
+          "nameplateType": 1,
+          "nameplate": {
+            "1": {
+              "1001": {
+                "id": 1001,
+                "expireTime": 1788613199,
+                "beginTime": 1788008400
+              },
+              "1002": {
+                "id": 1002,
+                "expireTime": 1757163599,
+                "beginTime": 1756558800
+              },
+              "3001": {
+                "id": 3001,
+                "expireTime": 1719665999,
+                "beginTime": 1719061200
+              },
+              "3002": {
+                "id": 3002,
+                "expireTime": 1719665999,
+                "beginTime": 1719061200
+              },
+              "3003": {
+                "id": 3003,
+                "expireTime": 1706965199,
+                "beginTime": 1706360400
+              },
+              "4001": {
+                "id": 4001,
+                "expireTime": 1775912399,
+                "beginTime": 1775307600
+              },
+              "4002": {
+                "id": 4002,
+                "expireTime": 1777121999,
+                "beginTime": 1776517200
+              },
+              "4003": {
+                "id": 4003,
+                "expireTime": 1777219199,
+                "beginTime": 1777122000
+              },
+              "5001": {
+                "id": 5001,
+                "expireTime": 1787403599,
+                "beginTime": 1786798800
+              },
+              "5003": {
+                "id": 5003,
+                "expireTime": 1772380799,
+                "beginTime": 1772283600
+              },
+              "6001": {
+                "id": 6001,
+                "expireTime": 1790427599,
+                "beginTime": 1789822800
+              },
+              "6003": {
+                "id": 6003,
+                "expireTime": 1769356799,
+                "beginTime": 1769259600
+              },
+              "8001": {
+                "id": 8001,
+                "expireTime": 1785081612,
+                "beginTime": 1782662413
+              }
+            },
+            "2": {
+              "2001": {
+                "id": 2001,
+                "expireTime": 1757087999,
+                "beginTime": 1756483200
+              },
+              "2002": {
+                "id": 2002,
+                "expireTime": 1711727999,
+                "beginTime": 1711123200
+              }
+            }
+          },
+          "bigServerWarZone": 0,
+          "bigServerWarZoneTime": "",
+          "sOutAreaId": 0
+        },
+        {
+          "id": 36281,
+          "codeId": 0,
+          "name": "八佰·炮兵",
+          "serverId": 800,
+          "level": 30,
+          "logo": "https://thirdwx.qlogo.cn/mmopen/vi_32/bcpgfUu2iaGHmdPf039tgvqSmF6sqHyIoFG7uXC2ibCfsvYPcqCLqKo5uZ2Vicbqp4SL31kU9luJOFqicibttGs4NDU1pibKxiaV5OeWQ6VC78zQeo/132",
+          "power": 543385061261,
+          "redQuench": 935,
+          "leaderId": 8251861,
+          "sRScore": 0,
+          "goldenScore": 0,
+          "goldenRank": 1,
+          "leagueRank": 0,
+          "nameplateType": 1,
+          "nameplate": {
+            "1": {
+              "1001": {
+                "id": 1001,
+                "expireTime": 1788613199,
+                "beginTime": 1788008400
+              },
+              "1002": {
+                "id": 1002,
+                "expireTime": 1780750799,
+                "beginTime": 1780146000
+              },
+              "3001": {
+                "id": 3001,
+                "expireTime": 1719665999,
+                "beginTime": 1719061200
+              },
+              "3002": {
+                "id": 3002,
+                "expireTime": 1703941199,
+                "beginTime": 1703336400
+              },
+              "4001": {
+                "id": 4001,
+                "expireTime": 1775912399,
+                "beginTime": 1775307600
+              },
+              "4002": {
+                "id": 4002,
+                "expireTime": 1777121999,
+                "beginTime": 1776517200
+              },
+              "4003": {
+                "id": 4003,
+                "expireTime": 1777219199,
+                "beginTime": 1777122000
+              },
+              "5001": {
+                "id": 5001,
+                "expireTime": 1787403599,
+                "beginTime": 1786798800
+              },
+              "5002": {
+                "id": 5002,
+                "expireTime": 1769356799,
+                "beginTime": 1769259600
+              },
+              "5003": {
+                "id": 5003,
+                "expireTime": 1751212799,
+                "beginTime": 1751115600
+              },
+              "6001": {
+                "id": 6001,
+                "expireTime": 1790427599,
+                "beginTime": 1789822800
+              },
+              "6002": {
+                "id": 6002,
+                "expireTime": 1766937599,
+                "beginTime": 1766840400
+              },
+              "6003": {
+                "id": 6003,
+                "expireTime": 1761494399,
+                "beginTime": 1761397200
+              },
+              "7001": {
+                "id": 7001,
+                "expireTime": 1763816399,
+                "beginTime": 1763211600
+              },
+              "7003": {
+                "id": 7003,
+                "expireTime": 1763913599,
+                "beginTime": 1763816400
+              },
+              "8001": {
+                "id": 8001,
+                "expireTime": 1785081612,
+                "beginTime": 1782662413
+              }
+            },
+            "2": {
+              "2001": {
+                "id": 2001,
+                "expireTime": 1755878399,
+                "beginTime": 1755273600
+              },
+              "2002": {
+                "id": 2002,
+                "expireTime": 1757087999,
+                "beginTime": 1755878400
+              }
+            }
+          },
+          "bigServerWarZone": 0,
+          "bigServerWarZoneTime": "",
+          "sOutAreaId": 0
+        },
+        {
+          "id": 3352674,
+          "codeId": 0,
+          "name": "动漫天团₁",
+          "serverId": 23001,
+          "level": 30,
+          "logo": "https://thirdwx.qlogo.cn/mmopen/vi_32/E4APKnLpqHd2mb8AdtwTrU028oZmrF0iaxicCg9QnpNrW8PCc4Ht2AnK8YeJ57usgKNBGIrVKaNlWjNPicFibicVYkkY6CSEDbCpQFDzIzgKRg0c/132",
+          "power": 568649668392,
+          "redQuench": 2543,
+          "leaderId": 526449111,
+          "sRScore": 0,
+          "goldenScore": 0,
+          "goldenRank": 1,
+          "leagueRank": 0,
+          "nameplateType": 1,
+          "nameplate": {
+            "1": {
+              "1001": {
+                "id": 1001,
+                "expireTime": 1788613199,
+                "beginTime": 1788008400
+              },
+              "1002": {
+                "id": 1002,
+                "expireTime": 1788613199,
+                "beginTime": 1788008400
+              },
+              "4001": {
+                "id": 4001,
+                "expireTime": 1775912399,
+                "beginTime": 1775307600
+              },
+              "4002": {
+                "id": 4002,
+                "expireTime": 1777121999,
+                "beginTime": 1776517200
+              },
+              "4003": {
+                "id": 4003,
+                "expireTime": 1777219199,
+                "beginTime": 1777122000
+              },
+              "5001": {
+                "id": 5001,
+                "expireTime": 1787403599,
+                "beginTime": 1786798800
+              },
+              "5003": {
+                "id": 5003,
+                "expireTime": 1751212799,
+                "beginTime": 1751115600
+              },
+              "6001": {
+                "id": 6001,
+                "expireTime": 1790427599,
+                "beginTime": 1789822800
+              },
+              "6003": {
+                "id": 6003,
+                "expireTime": 1769356799,
+                "beginTime": 1769259600
+              },
+              "7001": {
+                "id": 7001,
+                "expireTime": 1772283599,
+                "beginTime": 1771678800
+              },
+              "7003": {
+                "id": 7003,
+                "expireTime": 1772380799,
+                "beginTime": 1772283600
+              },
+              "8001": {
+                "id": 8001,
+                "expireTime": 1785081612,
+                "beginTime": 1782662413
+              }
+            },
+            "2": {
+              "2001": {
+                "id": 2001,
+                "expireTime": 1753459199,
+                "beginTime": 1752854400
+              },
+              "2002": {
+                "id": 2002,
+                "expireTime": 1757087999,
+                "beginTime": 1753459200
+              }
+            }
+          },
+          "bigServerWarZone": 0,
+          "bigServerWarZoneTime": "",
+          "sOutAreaId": 0
+        },
+        {
+          "id": 1450734,
+          "codeId": 0,
+          "name": "雲上｜冰心",
+          "serverId": 13501,
+          "level": 30,
+          "logo": "https://thirdwx.qlogo.cn/mmopen/vi_32/PiajxSqBRaEIPdicmYCz1EYddMp6l8a4zKAdic6UHRWoOloQGlX9Tz0xFZRkibt3CtTPeQBLucj9ibcRE3oUWmvNibAztdlhVluRvP7JlBKrtIrVJHibwYUauic22w/132",
+          "power": 549018937061,
+          "redQuench": 2493,
+          "leaderId": 237860331,
+          "sRScore": 0,
+          "goldenScore": 0,
+          "goldenRank": 1,
+          "leagueRank": 0,
+          "nameplateType": 1,
+          "nameplate": {
+            "1": {
+              "1001": {
+                "id": 1001,
+                "expireTime": 1788613199,
+                "beginTime": 1788008400
+              },
+              "1002": {
+                "id": 1002,
+                "expireTime": 1788613199,
+                "beginTime": 1788008400
+              },
+              "3001": {
+                "id": 3001,
+                "expireTime": 1719665999,
+                "beginTime": 1719061200
+              },
+              "3002": {
+                "id": 3002,
+                "expireTime": 1719665999,
+                "beginTime": 1719061200
+              },
+              "3003": {
+                "id": 3003,
+                "expireTime": 1719665999,
+                "beginTime": 1719061200
+              },
+              "4001": {
+                "id": 4001,
+                "expireTime": 1775912399,
+                "beginTime": 1775307600
+              },
+              "4002": {
+                "id": 4002,
+                "expireTime": 1777121999,
+                "beginTime": 1776517200
+              },
+              "4003": {
+                "id": 4003,
+                "expireTime": 1777219199,
+                "beginTime": 1777122000
+              },
+              "5001": {
+                "id": 5001,
+                "expireTime": 1787403599,
+                "beginTime": 1786798800
+              },
+              "5003": {
+                "id": 5003,
+                "expireTime": 1748188799,
+                "beginTime": 1748091600
+              },
+              "6001": {
+                "id": 6001,
+                "expireTime": 1790427599,
+                "beginTime": 1789822800
+              },
+              "6003": {
+                "id": 6003,
+                "expireTime": 1772380799,
+                "beginTime": 1772283600
+              },
+              "7001": {
+                "id": 7001,
+                "expireTime": 1766840399,
+                "beginTime": 1766235600
+              },
+              "7003": {
+                "id": 7003,
+                "expireTime": 1766937599,
+                "beginTime": 1766840400
+              },
+              "8001": {
+                "id": 8001,
+                "expireTime": 1785081612,
+                "beginTime": 1782662413
+              }
+            },
+            "2": {
+              "2001": {
+                "id": 2001,
+                "expireTime": 1755878399,
+                "beginTime": 1755273600
+              },
+              "2002": {
+                "id": 2002,
+                "expireTime": 1757087999,
+                "beginTime": 1755878400
+              }
+            }
+          },
+          "bigServerWarZone": 0,
+          "bigServerWarZoneTime": "",
+          "sOutAreaId": 0
+        },
+        {
+          "id": 2286020,
+          "codeId": 0,
+          "name": "元神²ʷ¹",
+          "serverId": 20001,
+          "level": 30,
+          "logo": "https://thirdwx.qlogo.cn/mmopen/vi_32/0ja9SxzXFibpTbTpk6xbWTJjfIjHIN7263UcayvoNONa22W2fJ17qaaHe6Hp2E6Acq54ZTBCJJ8FboxC9iardIicQnboG4g5OOwS2CebwxGopI/132",
+          "power": 629892281333,
+          "redQuench": 1197,
+          "leaderId": 395331309,
+          "sRScore": 0,
+          "goldenScore": 0,
+          "goldenRank": 1,
+          "leagueRank": 0,
+          "nameplateType": 2,
+          "nameplate": {
+            "1": {
+              "1001": {
+                "id": 1001,
+                "expireTime": 1788613199,
+                "beginTime": 1788008400
+              },
+              "1002": {
+                "id": 1002,
+                "expireTime": 1749301199,
+                "beginTime": 1748696400
+              },
+              "1003": {
+                "id": 1003,
+                "expireTime": 1709384399,
+                "beginTime": 1708779600
+              },
+              "3001": {
+                "id": 3001,
+                "expireTime": 1719665999,
+                "beginTime": 1719061200
+              },
+              "3002": {
+                "id": 3002,
+                "expireTime": 1719665999,
+                "beginTime": 1719061200
+              },
+              "3003": {
+                "id": 3003,
+                "expireTime": 1719665999,
+                "beginTime": 1719061200
+              },
+              "4001": {
+                "id": 4001,
+                "expireTime": 1775912399,
+                "beginTime": 1775307600
+              },
+              "4002": {
+                "id": 4002,
+                "expireTime": 1777121999,
+                "beginTime": 1776517200
+              },
+              "4003": {
+                "id": 4003,
+                "expireTime": 1777219199,
+                "beginTime": 1777122000
+              },
+              "5001": {
+                "id": 5001,
+                "expireTime": 1787403599,
+                "beginTime": 1786798800
+              },
+              "5003": {
+                "id": 5003,
+                "expireTime": 1748188799,
+                "beginTime": 1748091600
+              },
+              "6001": {
+                "id": 6001,
+                "expireTime": 1790427599,
+                "beginTime": 1789822800
+              },
+              "6002": {
+                "id": 6002,
+                "expireTime": 1735487999,
+                "beginTime": 1735390800
+              },
+              "6003": {
+                "id": 6003,
+                "expireTime": 1766937599,
+                "beginTime": 1766840400
+              },
+              "7001": {
+                "id": 7001,
+                "expireTime": 1769259599,
+                "beginTime": 1768654800
+              },
+              "7003": {
+                "id": 7003,
+                "expireTime": 1769356799,
+                "beginTime": 1769259600
+              },
+              "8001": {
+                "id": 8001,
+                "expireTime": 1785081612,
+                "beginTime": 1782662413
+              }
+            },
+            "2": {
+              "2001": {
+                "id": 2001,
+                "expireTime": 1754063999,
+                "beginTime": 1753459200
+              },
+              "2002": {
+                "id": 2002,
+                "expireTime": 1757087999,
+                "beginTime": 1754064000
+              }
+            }
+          },
+          "bigServerWarZone": 0,
+          "bigServerWarZoneTime": "",
+          "sOutAreaId": 0
+        },
+        {
+          "id": 485121,
+          "codeId": 0,
+          "name": "✨梵尘✨",
+          "serverId": 5555,
+          "level": 30,
+          "logo": "https://thirdwx.qlogo.cn/mmopen/vi_32/vCpiam3IZZIztPUibLE3gPU6QyVaaGgibXMGmdxk6VJR7icUUqUXJic1jZr1YRkmpxsaPZyEEYMog3adhQAewHukfUDPiamsick4m9DMDRWrR2MljI/132",
+          "power": 626521624449,
+          "redQuench": 2807,
+          "leaderId": 66183162,
+          "sRScore": 0,
+          "goldenScore": 0,
+          "goldenRank": 1,
+          "leagueRank": 0,
+          "nameplateType": 1,
+          "nameplate": {
+            "1": {
+              "1001": {
+                "id": 1001,
+                "expireTime": 1788613199,
+                "beginTime": 1788008400
+              },
+              "1002": {
+                "id": 1002,
+                "expireTime": 1788613199,
+                "beginTime": 1788008400
+              },
+              "3001": {
+                "id": 3001,
+                "expireTime": 1719665999,
+                "beginTime": 1719061200
+              },
+              "3002": {
+                "id": 3002,
+                "expireTime": 1719665999,
+                "beginTime": 1719061200
+              },
+              "4001": {
+                "id": 4001,
+                "expireTime": 1775912399,
+                "beginTime": 1775307600
+              },
+              "4002": {
+                "id": 4002,
+                "expireTime": 1777121999,
+                "beginTime": 1776517200
+              },
+              "4003": {
+                "id": 4003,
+                "expireTime": 1777219199,
+                "beginTime": 1777122000
+              },
+              "5001": {
+                "id": 5001,
+                "expireTime": 1787403599,
+                "beginTime": 1786798800
+              },
+              "5003": {
+                "id": 5003,
+                "expireTime": 1748188799,
+                "beginTime": 1748091600
+              },
+              "6001": {
+                "id": 6001,
+                "expireTime": 1790427599,
+                "beginTime": 1789822800
+              },
+              "6002": {
+                "id": 6002,
+                "expireTime": 1740326399,
+                "beginTime": 1740229200
+              },
+              "6003": {
+                "id": 6003,
+                "expireTime": 1772380799,
+                "beginTime": 1772283600
+              },
+              "7001": {
+                "id": 7001,
+                "expireTime": 1766840399,
+                "beginTime": 1766235600
+              },
+              "7003": {
+                "id": 7003,
+                "expireTime": 1766937599,
+                "beginTime": 1766840400
+              },
+              "8001": {
+                "id": 8001,
+                "expireTime": 1769356811,
+                "beginTime": 1766937612
+              }
+            },
+            "2": {
+              "2001": {
+                "id": 2001,
+                "expireTime": 1752854399,
+                "beginTime": 1752249600
+              },
+              "2002": {
+                "id": 2002,
+                "expireTime": 1757087999,
+                "beginTime": 1752854400
+              }
+            }
+          },
+          "bigServerWarZone": 0,
+          "bigServerWarZoneTime": "",
+          "sOutAreaId": 0
+        }
+      ]
+    },
+    "_note": "body已使用rawData解码"
+  },
+  "_rawData": "[循环引用]",
+  "rtt": 29
+}
+异步: 是
+调用ID: call_1792489691111_hphmhb5dp
+
+记录 #16:
+----------------------------------------
+时间: 2026/10/20 17:48:07
+服务: LinkCardService
+方法: readCard
+参数: [{"cardId":90111,"readNum":1}]
+结果:
+{
+  "_raw": {
+    "seq": 44,
+    "ack": 42,
+    "time": 1792489688237,
+    "resp": 43,
+    "cmd": "syncresp",
+    "body": {
+      "role": {
+        "linkCard": {
+          "90111": {
+            "readNum": 1
+          }
+        }
+      }
+    },
+    "_note": "body已使用rawData解码"
+  },
+  "_rawData": "[循环引用]",
+  "rtt": 34
+}
+异步: 是
+调用ID: call_1792489687884_ww37ubwnp
+
+记录 #17:
+----------------------------------------
+时间: 2026/10/20 17:48:07
+服务: MailService
+方法: getList
+参数: [{"lastId":0,"size":60,"category":[0,4,5]}]
+结果:
+{
+  "_raw": {
+    "seq": 43,
+    "ack": 41,
+    "time": 1792489688054,
+    "resp": 42,
+    "cmd": "mail_getlistresp",
+    "body": {
+      "list": [
+        {
+          "id": 23685117927,
+          "roleId": 706686649,
+          "type": 0,
+          "category": 0,
+          "fromId": 0,
+          "from": "{\"id\":\"10101\"}",
+          "title": "{\"id\":\"10115\"}",
+          "content": "{\"id\":\"10116\"}",
+          "createdAt": "2026-10-20T00:28:32.232Z",
+          "expireAt": "2026-11-19T00:28:32.232Z",
+          "state": 3,
+          "haveAttachments": true,
+          "attachments": [
+            {
+              "type": "3",
+              "id": "1016",
+              "num": 218,
+              "ext": "《竞技通行证过期补发》"
+            },
+            {
+              "type": "2",
+              "id": "0",
+              "num": 350,
+              "ext": "《竞技通行证过期补发》"
+            },
+            {
+              "type": "3",
+              "id": "1006",
+              "num": 468,
+              "ext": "《竞技通行证过期补发》"
+            },
+            {
+              "type": "3",
+              "id": "1003",
+              "num": 288,
+              "ext": "《竞技通行证过期补发》"
+            }
+          ],
+          "extType": "",
+          "ext": "",
+          "custom": null
+        },
+        {
+          "id": 23680753958,
+          "roleId": 706686649,
+          "type": 0,
+          "category": 0,
+          "fromId": 0,
+          "from": "{\"id\":\"10101\"}",
+          "title": "{\"id\":\"30222\"}",
+          "content": "{\"id\":\"30223\"}",
+          "createdAt": "2026-10-19T11:54:31.382Z",
+          "expireAt": "2026-11-18T11:54:31.427Z",
+          "state": 3,
+          "haveAttachments": true,
+          "attachments": [
+            {
+              "type": "2",
+              "id": "0",
+              "num": 2,
+              "ext": "赛车零件重置补发"
+            }
+          ],
+          "extType": "",
+          "ext": "",
+          "custom": null
+        },
+        {
+          "id": 23680753952,
+          "roleId": 706686649,
+          "type": 1,
+          "category": 0,
+          "fromId": 0,
+          "from": "{\"id\":\"10101\"}",
+          "title": "{\"id\":\"100001354\"}",
+          "content": "{\"id\":\"100001355\"}",
+          "createdAt": "2026-10-16T03:02:04.901Z",
+          "expireAt": "2026-11-18T11:54:31.296Z",
+          "state": 1,
+          "haveAttachments": false,
+          "attachments": [],
+          "extType": "",
+          "ext": "",
+          "custom": null
+        },
+        {
+          "id": 23680753821,
+          "roleId": 706686649,
+          "type": 0,
+          "category": 0,
+          "fromId": 0,
+          "from": "{\"id\":\"10101\"}",
+          "title": "{\"id\":\"31205\"}",
+          "content": "{\"id\":\"31206\"}",
+          "createdAt": "2026-10-19T11:54:29.497Z",
+          "expireAt": "2026-11-18T11:54:29.497Z",
+          "state": 3,
+          "haveAttachments": true,
+          "attachments": [
+            {
+              "type": "2",
+              "id": "0",
+              "num": 15,
+              "ext": "攻城天赋道具重置补发"
+            }
+          ],
+          "extType": "",
+          "ext": "",
+          "custom": null
+        },
+        {
+          "id": 23673964897,
+          "roleId": 706686649,
+          "type": 0,
+          "category": 0,
+          "fromId": 0,
+          "from": "{\"id\":\"10101\"}",
+          "title": "{\"id\":\"30162\"}",
+          "content": "{\"id\":\"30163\",\"params\":[\"5\"]}",
+          "createdAt": "2026-10-18T15:36:35.502Z",
+          "expireAt": "2026-11-17T15:36:08.000Z",
+          "state": 3,
+          "haveAttachments": true,
+          "attachments": [
+            {
+              "type": "3",
+              "id": "1014",
+              "num": 1800,
+              "ext": "咸神试炼每日排行奖励"
+            }
+          ],
+          "extType": "",
+          "ext": "",
+          "custom": null
+        },
+        {
+          "id": 23665159177,
+          "roleId": 706686649,
+          "type": 0,
+          "category": 0,
+          "fromId": 0,
+          "from": "{\"id\":\"10101\"}",
+          "title": "{\"id\":\"30162\"}",
+          "content": "{\"id\":\"30163\",\"params\":[\"5\"]}",
+          "createdAt": "2026-10-17T15:36:35.271Z",
+          "expireAt": "2026-11-16T15:36:08.001Z",
+          "state": 3,
+          "haveAttachments": true,
+          "attachments": [
+            {
+              "type": "3",
+              "id": "1014",
+              "num": 1800,
+              "ext": "咸神试炼每日排行奖励"
+            }
+          ],
+          "extType": "",
+          "ext": "",
+          "custom": null
+        },
+        {
+          "id": 23652264491,
+          "roleId": 706686649,
+          "type": 0,
+          "category": 0,
+          "fromId": 0,
+          "from": "{\"id\":\"10101\"}",
+          "title": "{\"id\":\"30162\"}",
+          "content": "{\"id\":\"30163\",\"params\":[\"5\"]}",
+          "createdAt": "2026-10-16T15:36:34.335Z",
+          "expireAt": "2026-11-15T15:36:08.000Z",
+          "state": 3,
+          "haveAttachments": true,
+          "attachments": [
+            {
+              "type": "3",
+              "id": "1014",
+              "num": 1800,
+              "ext": "咸神试炼每日排行奖励"
+            }
+          ],
+          "extType": "",
+          "ext": "",
+          "custom": null
+        },
+        {
+          "id": 23639576718,
+          "roleId": 706686649,
+          "type": 0,
+          "category": 0,
+          "fromId": 0,
+          "from": "{\"id\":\"10101\"}",
+          "title": "{\"id\":\"30162\"}",
+          "content": "{\"id\":\"30163\",\"params\":[\"5\"]}",
+          "createdAt": "2026-10-15T15:36:35.168Z",
+          "expireAt": "2026-11-14T15:36:08.000Z",
+          "state": 3,
+          "haveAttachments": true,
+          "attachments": [
+            {
+              "type": "3",
+              "id": "1014",
+              "num": 1800,
+              "ext": "咸神试炼每日排行奖励"
+            }
+          ],
+          "extType": "",
+          "ext": "",
+          "custom": null
+        },
+        {
+          "id": 23633176711,
+          "roleId": 706686649,
+          "type": 0,
+          "category": 0,
+          "fromId": 0,
+          "from": "{\"id\":\"10101\"}",
+          "title": "{\"id\":\"30162\"}",
+          "content": "{\"id\":\"30163\",\"params\":[\"5\"]}",
+          "createdAt": "2026-10-14T15:36:45.762Z",
+          "expireAt": "2026-11-13T15:36:10.000Z",
+          "state": 3,
+          "haveAttachments": true,
+          "attachments": [
+            {
+              "type": "3",
+              "id": "1014",
+              "num": 1800,
+              "ext": "咸神试炼每日排行奖励"
+            }
+          ],
+          "extType": "",
+          "ext": "",
+          "custom": null
+        },
+        {
+          "id": 23628424482,
+          "roleId": 706686649,
+          "type": 0,
+          "category": 0,
+          "fromId": 0,
+          "from": "{\"id\":\"10101\"}",
+          "title": "{\"id\":\"30162\"}",
+          "content": "{\"id\":\"30163\",\"params\":[\"5\"]}",
+          "createdAt": "2026-10-13T15:36:35.644Z",
+          "expireAt": "2026-11-12T15:36:08.004Z",
+          "state": 3,
+          "haveAttachments": true,
+          "attachments": [
+            {
+              "type": "3",
+              "id": "1014",
+              "num": 1800,
+              "ext": "咸神试炼每日排行奖励"
+            }
+          ],
+          "extType": "",
+          "ext": "",
+          "custom": null
+        },
+        {
+          "id": 23623738788,
+          "roleId": 706686649,
+          "type": 0,
+          "category": 0,
+          "fromId": 0,
+          "from": "{\"id\":\"10101\"}",
+          "title": "{\"id\":\"30162\"}",
+          "content": "{\"id\":\"30163\",\"params\":[\"5\"]}",
+          "createdAt": "2026-10-12T15:36:36.630Z",
+          "expireAt": "2026-11-11T15:36:08.004Z",
+          "state": 3,
+          "haveAttachments": true,
+          "attachments": [
+            {
+              "type": "3",
+              "id": "1014",
+              "num": 1800,
+              "ext": "咸神试炼每日排行奖励"
+            }
+          ],
+          "extType": "",
+          "ext": "",
+          "custom": null
+        },
+        {
+          "id": 23616054658,
+          "roleId": 706686649,
+          "type": 0,
+          "category": 0,
+          "fromId": 0,
+          "from": "{\"id\":\"10101\"}",
+          "title": "{\"id\":\"30162\"}",
+          "content": "{\"id\":\"30163\",\"params\":[\"5\"]}",
+          "createdAt": "2026-10-11T15:36:35.132Z",
+          "expireAt": "2026-11-10T15:36:08.000Z",
+          "state": 3,
+          "haveAttachments": true,
+          "attachments": [
+            {
+              "type": "3",
+              "id": "1014",
+              "num": 1800,
+              "ext": "咸神试炼每日排行奖励"
+            }
+          ],
+          "extType": "",
+          "ext": "",
+          "custom": null
+        },
+        {
+          "id": 23608975098,
+          "roleId": 706686649,
+          "type": 0,
+          "category": 0,
+          "fromId": 0,
+          "from": "{\"id\":\"10101\"}",
+          "title": "{\"id\":\"30162\"}",
+          "content": "{\"id\":\"30163\",\"params\":[\"5\"]}",
+          "createdAt": "2026-10-10T15:36:34.217Z",
+          "expireAt": "2026-11-09T15:36:08.001Z",
+          "state": 3,
+          "haveAttachments": true,
+          "attachments": [
+            {
+              "type": "3",
+              "id": "1014",
+              "num": 1800,
+              "ext": "咸神试炼每日排行奖励"
+            }
+          ],
+          "extType": "",
+          "ext": "",
+          "custom": null
+        },
+        {
+          "id": 23599327349,
+          "roleId": 706686649,
+          "type": 0,
+          "category": 0,
+          "fromId": 0,
+          "from": "{\"id\":\"10101\"}",
+          "title": "{\"id\":\"30162\"}",
+          "content": "{\"id\":\"30163\",\"params\":[\"5\"]}",
+          "createdAt": "2026-10-09T15:36:35.323Z",
+          "expireAt": "2026-11-08T15:36:08.000Z",
+          "state": 3,
+          "haveAttachments": true,
+          "attachments": [
+            {
+              "type": "3",
+              "id": "1014",
+              "num": 1800,
+              "ext": "咸神试炼每日排行奖励"
+            }
+          ],
+          "extType": "",
+          "ext": "",
+          "custom": null
+        },
+        {
+          "id": 23590312197,
+          "roleId": 706686649,
+          "type": 0,
+          "category": 0,
+          "fromId": 0,
+          "from": "{\"id\":\"10101\"}",
+          "title": "{\"id\":\"30162\"}",
+          "content": "{\"id\":\"30163\",\"params\":[\"5\"]}",
+          "createdAt": "2026-10-08T15:36:35.040Z",
+          "expireAt": "2026-11-07T15:36:08.001Z",
+          "state": 3,
+          "haveAttachments": true,
+          "attachments": [
+            {
+              "type": "3",
+              "id": "1014",
+              "num": 1800,
+              "ext": "咸神试炼每日排行奖励"
+            }
+          ],
+          "extType": "",
+          "ext": "",
+          "custom": null
+        },
+        {
+          "id": 23583544307,
+          "roleId": 706686649,
+          "type": 0,
+          "category": 0,
+          "fromId": 0,
+          "from": "{\"id\":\"10101\"}",
+          "title": "{\"id\":\"30162\"}",
+          "content": "{\"id\":\"30163\",\"params\":[\"5\"]}",
+          "createdAt": "2026-10-07T15:36:35.570Z",
+          "expireAt": "2026-11-06T15:36:08.000Z",
+          "state": 3,
+          "haveAttachments": true,
+          "attachments": [
+            {
+              "type": "3",
+              "id": "1014",
+              "num": 1800,
+              "ext": "咸神试炼每日排行奖励"
+            }
+          ],
+          "extType": "",
+          "ext": "",
+          "custom": null
+        },
+        {
+          "id": 23578235414,
+          "roleId": 706686649,
+          "type": 0,
+          "category": 0,
+          "fromId": 0,
+          "from": "{\"id\":\"10101\"}",
+          "title": "{\"id\":\"30162\"}",
+          "content": "{\"id\":\"30163\",\"params\":[\"11\"]}",
+          "createdAt": "2026-10-06T15:36:34.444Z",
+          "expireAt": "2026-11-05T15:36:08.000Z",
+          "state": 3,
+          "haveAttachments": true,
+          "attachments": [
+            {
+              "type": "3",
+              "id": "1014",
+              "num": 1500,
+              "ext": "咸神试炼每日排行奖励"
+            }
+          ],
+          "extType": "",
+          "ext": "",
+          "custom": null
+        },
+        {
+          "id": 23572976150,
+          "roleId": 706686649,
+          "type": 0,
+          "category": 0,
+          "fromId": 0,
+          "from": "{\"id\":\"10101\"}",
+          "title": "{\"id\":\"30162\"}",
+          "content": "{\"id\":\"30163\",\"params\":[\"11\"]}",
+          "createdAt": "2026-10-05T15:36:35.498Z",
+          "expireAt": "2026-11-04T15:36:08.000Z",
+          "state": 3,
+          "haveAttachments": true,
+          "attachments": [
+            {
+              "type": "3",
+              "id": "1014",
+              "num": 1500,
+              "ext": "咸神试炼每日排行奖励"
+            }
+          ],
+          "extType": "",
+          "ext": "",
+          "custom": null
+        },
+        {
+          "id": 23564888706,
+          "roleId": 706686649,
+          "type": 0,
+          "category": 0,
+          "fromId": 0,
+          "from": "{\"id\":\"10101\"}",
+          "title": "{\"id\":\"30162\"}",
+          "content": "{\"id\":\"30163\",\"params\":[\"11\"]}",
+          "createdAt": "2026-10-04T15:36:34.563Z",
+          "expireAt": "2026-11-03T15:36:08.001Z",
+          "state": 3,
+          "haveAttachments": true,
+          "attachments": [
+            {
+              "type": "3",
+              "id": "1014",
+              "num": 1500,
+              "ext": "咸神试炼每日排行奖励"
+            }
+          ],
+          "extType": "",
+          "ext": "",
+          "custom": null
+        },
+        {
+          "id": 23557017919,
+          "roleId": 706686649,
+          "type": 0,
+          "category": 0,
+          "fromId": 0,
+          "from": "{\"id\":\"10101\"}",
+          "title": "{\"id\":\"30162\"}",
+          "content": "{\"id\":\"30163\",\"params\":[\"11\"]}",
+          "createdAt": "2026-10-03T15:36:35.326Z",
+          "expireAt": "2026-11-02T15:36:08.000Z",
+          "state": 3,
+          "haveAttachments": true,
+          "attachments": [
+            {
+              "type": "3",
+              "id": "1014",
+              "num": 1500,
+              "ext": "咸神试炼每日排行奖励"
+            }
+          ],
+          "extType": "",
+          "ext": "",
+          "custom": null
+        },
+        {
+          "id": 23546003537,
+          "roleId": 706686649,
+          "type": 0,
+          "category": 0,
+          "fromId": 0,
+          "from": "{\"id\":\"10101\"}",
+          "title": "{\"id\":\"30162\"}",
+          "content": "{\"id\":\"30163\",\"params\":[\"11\"]}",
+          "createdAt": "2026-10-02T15:36:34.618Z",
+          "expireAt": "2026-11-01T15:36:08.000Z",
+          "state": 3,
+          "haveAttachments": true,
+          "attachments": [
+            {
+              "type": "3",
+              "id": "1014",
+              "num": 1500,
+              "ext": "咸神试炼每日排行奖励"
+            }
+          ],
+          "extType": "",
+          "ext": "",
+          "custom": null
+        },
+        {
+          "id": 23534540350,
+          "roleId": 706686649,
+          "type": 0,
+          "category": 0,
+          "fromId": 0,
+          "from": "{\"id\":\"10101\"}",
+          "title": "{\"id\":\"30162\"}",
+          "content": "{\"id\":\"30163\",\"params\":[\"11\"]}",
+          "createdAt": "2026-10-01T15:36:35.434Z",
+          "expireAt": "2026-10-31T15:36:08.002Z",
+          "state": 3,
+          "haveAttachments": true,
+          "attachments": [
+            {
+              "type": "3",
+              "id": "1014",
+              "num": 1500,
+              "ext": "咸神试炼每日排行奖励"
+            }
+          ],
+          "extType": "",
+          "ext": "",
+          "custom": null
+        },
+        {
+          "id": 23522142291,
+          "roleId": 706686649,
+          "type": 0,
+          "category": 0,
+          "fromId": 0,
+          "from": "{\"id\":\"10101\"}",
+          "title": "{\"id\":\"30162\"}",
+          "content": "{\"id\":\"30163\",\"params\":[\"11\"]}",
+          "createdAt": "2026-09-30T15:36:45.688Z",
+          "expireAt": "2026-10-30T15:36:10.001Z",
+          "state": 3,
+          "haveAttachments": true,
+          "attachments": [
+            {
+              "type": "3",
+              "id": "1014",
+              "num": 1500,
+              "ext": "咸神试炼每日排行奖励"
+            }
+          ],
+          "extType": "",
+          "ext": "",
+          "custom": null
+        },
+        {
+          "id": 23515092735,
+          "roleId": 706686649,
+          "type": 0,
+          "category": 0,
+          "fromId": 0,
+          "from": "{\"id\":\"10101\"}",
+          "title": "{\"id\":\"30162\"}",
+          "content": "{\"id\":\"30163\",\"params\":[\"11\"]}",
+          "createdAt": "2026-09-29T15:36:34.969Z",
+          "expireAt": "2026-10-29T15:36:08.004Z",
+          "state": 3,
+          "haveAttachments": true,
+          "attachments": [
+            {
+              "type": "3",
+              "id": "1014",
+              "num": 1500,
+              "ext": "咸神试炼每日排行奖励"
+            }
+          ],
+          "extType": "",
+          "ext": "",
+          "custom": null
+        },
+        {
+          "id": 23508785313,
+          "roleId": 706686649,
+          "type": 0,
+          "category": 0,
+          "fromId": 0,
+          "from": "{\"id\":\"10101\"}",
+          "title": "{\"id\":\"30162\"}",
+          "content": "{\"id\":\"30163\",\"params\":[\"11\"]}",
+          "createdAt": "2026-09-28T15:36:35.824Z",
+          "expireAt": "2026-10-28T15:36:07.999Z",
+          "state": 3,
+          "haveAttachments": true,
+          "attachments": [
+            {
+              "type": "3",
+              "id": "1014",
+              "num": 1500,
+              "ext": "咸神试炼每日排行奖励"
+            }
+          ],
+          "extType": "",
+          "ext": "",
+          "custom": null
+        },
+        {
+          "id": 23497337413,
+          "roleId": 706686649,
+          "type": 0,
+          "category": 0,
+          "fromId": 0,
+          "from": "{\"id\":\"10101\"}",
+          "title": "{\"id\":\"30162\"}",
+          "content": "{\"id\":\"30163\",\"params\":[\"11\"]}",
+          "createdAt": "2026-09-27T15:36:35.104Z",
+          "expireAt": "2026-10-27T15:36:08.004Z",
+          "state": 3,
+          "haveAttachments": true,
+          "attachments": [
+            {
+              "type": "3",
+              "id": "1014",
+              "num": 1500,
+              "ext": "咸神试炼每日排行奖励"
+            }
+          ],
+          "extType": "",
+          "ext": "",
+          "custom": null
+        },
+        {
+          "id": 23486937621,
+          "roleId": 706686649,
+          "type": 0,
+          "category": 0,
+          "fromId": 0,
+          "from": "{\"id\":\"10101\"}",
+          "title": "{\"id\":\"30162\"}",
+          "content": "{\"id\":\"30163\",\"params\":[\"11\"]}",
+          "createdAt": "2026-09-26T15:36:34.266Z",
+          "expireAt": "2026-10-26T15:36:08.001Z",
+          "state": 3,
+          "haveAttachments": true,
+          "attachments": [
+            {
+              "type": "3",
+              "id": "1014",
+              "num": 1500,
+              "ext": "咸神试炼每日排行奖励"
+            }
+          ],
+          "extType": "",
+          "ext": "",
+          "custom": null
+        },
+        {
+          "id": 23471747891,
+          "roleId": 706686649,
+          "type": 0,
+          "category": 0,
+          "fromId": 0,
+          "from": "{\"id\":\"10101\"}",
+          "title": "{\"id\":\"30162\"}",
+          "content": "{\"id\":\"30163\",\"params\":[\"11\"]}",
+          "createdAt": "2026-09-25T15:36:34.334Z",
+          "expireAt": "2026-10-25T15:36:08.003Z",
+          "state": 3,
+          "haveAttachments": true,
+          "attachments": [
+            {
+              "type": "3",
+              "id": "1014",
+              "num": 1500,
+              "ext": "咸神试炼每日排行奖励"
+            }
+          ],
+          "extType": "",
+          "ext": "",
+          "custom": null
+        },
+        {
+          "id": 23450584627,
+          "roleId": 706686649,
+          "type": 0,
+          "category": 0,
+          "fromId": 0,
+          "from": "{\"id\":\"10101\"}",
+          "title": "{\"id\":\"30162\"}",
+          "content": "{\"id\":\"30163\",\"params\":[\"11\"]}",
+          "createdAt": "2026-09-24T15:36:33.780Z",
+          "expireAt": "2026-10-24T15:36:08.002Z",
+          "state": 3,
+          "haveAttachments": true,
+          "attachments": [
+            {
+              "type": "3",
+              "id": "1014",
+              "num": 1500,
+              "ext": "咸神试炼每日排行奖励"
+            }
+          ],
+          "extType": "",
+          "ext": "",
+          "custom": null
+        },
+        {
+          "id": 23443790986,
+          "roleId": 706686649,
+          "type": 0,
+          "category": 0,
+          "fromId": 0,
+          "from": "{\"id\":\"10101\"}",
+          "title": "{\"id\":\"30162\"}",
+          "content": "{\"id\":\"30163\",\"params\":[\"11\"]}",
+          "createdAt": "2026-09-23T15:36:34.107Z",
+          "expireAt": "2026-10-23T15:36:08.001Z",
+          "state": 3,
+          "haveAttachments": true,
+          "attachments": [
+            {
+              "type": "3",
+              "id": "1014",
+              "num": 1500,
+              "ext": "咸神试炼每日排行奖励"
+            }
+          ],
+          "extType": "",
+          "ext": "",
+          "custom": null
+        },
+        {
+          "id": 23439006459,
+          "roleId": 706686649,
+          "type": 0,
+          "category": 0,
+          "fromId": 0,
+          "from": "{\"id\":\"10101\"}",
+          "title": "{\"id\":\"30162\"}",
+          "content": "{\"id\":\"30163\",\"params\":[\"11\"]}",
+          "createdAt": "2026-09-22T15:36:35.129Z",
+          "expireAt": "2026-10-22T15:36:08.000Z",
+          "state": 3,
+          "haveAttachments": true,
+          "attachments": [
+            {
+              "type": "3",
+              "id": "1014",
+              "num": 1500,
+              "ext": "咸神试炼每日排行奖励"
+            }
+          ],
+          "extType": "",
+          "ext": "",
+          "custom": null
+        },
+        {
+          "id": 23434398284,
+          "roleId": 706686649,
+          "type": 0,
+          "category": 0,
+          "fromId": 0,
+          "from": "{\"id\":\"10101\"}",
+          "title": "{\"id\":\"30162\"}",
+          "content": "{\"id\":\"30163\",\"params\":[\"11\"]}",
+          "createdAt": "2026-09-21T15:36:34.815Z",
+          "expireAt": "2026-10-21T15:36:08.000Z",
+          "state": 3,
+          "haveAttachments": true,
+          "attachments": [
+            {
+              "type": "3",
+              "id": "1014",
+              "num": 1500,
+              "ext": "咸神试炼每日排行奖励"
+            }
+          ],
+          "extType": "",
+          "ext": "",
+          "custom": null
+        },
+        {
+          "id": 23427473795,
+          "roleId": 706686649,
+          "type": 0,
+          "category": 0,
+          "fromId": 0,
+          "from": "{\"id\":\"10101\"}",
+          "title": "{\"id\":\"30162\"}",
+          "content": "{\"id\":\"30163\",\"params\":[\"11\"]}",
+          "createdAt": "2026-09-20T15:36:34.103Z",
+          "expireAt": "2026-10-20T15:36:08.003Z",
+          "state": 3,
+          "haveAttachments": true,
+          "attachments": [
+            {
+              "type": "3",
+              "id": "1014",
+              "num": 1500,
+              "ext": "咸神试炼每日排行奖励"
+            }
+          ],
+          "extType": "",
+          "ext": "",
+          "custom": null
+        }
+      ]
+    },
+    "_note": "body已使用rawData解码"
+  },
+  "_rawData": "[循环引用]",
+  "rtt": 31
+}
+异步: 是
+调用ID: call_1792489687705_kobvps2ee
+
+记录 #18:
+----------------------------------------
+时间: 2026/10/20 17:48:07
+服务: CelebrateService
+方法: getCelebrateInfo
+参数: [{}]
+结果:
+{
+  "_raw": {
+    "seq": 42,
+    "ack": 40,
+    "time": 1792489687615,
+    "resp": 41,
+    "cmd": "celebrate_getcelebrateinforesp",
+    "body": {
+      "signCelebrate": {
+        "fullServerClaimMap": {
+          "1": 1792489687
+        }
+      },
+      "fullServerSignCnt": 7946947
+    },
+    "_note": "body已使用rawData解码"
+  },
+  "_rawData": "[循环引用]",
+  "rtt": 24
+}
+异步: 是
+调用ID: call_1792489687271_vqzc49i60
+
+记录 #19:
+----------------------------------------
+时间: 2026/10/20 17:48:07
+服务: CelebrateService
+方法: claimFullServer
+参数: [{"idList":[1]}]
+结果:
+{
+  "_raw": {
+    "seq": 41,
+    "ack": 0,
+    "time": 1792489687589,
+    "resp": 40,
+    "cmd": "celebrate_claimresp",
+    "body": {
+      "role": {
+        "linkCard": {
+          "90111": {
+            "cardId": 90111,
+            "quantity": 1,
+            "readNum": 0
+          }
+        }
+      },
+      "reward": [
+        {
+          "type": 21,
+          "itemId": 90111,
+          "value": 1,
+          "ext": 0
+        }
+      ],
+      "celebrateInfoResp": {
+        "signCelebrate": {
+          "personalSignMap": {},
+          "personalClaimMap": {},
+          "fullServerClaimMap": {
+            "1": 1792489687
+          }
+        },
+        "fullServerSignCnt": 7946947
+      }
+    },
+    "_note": "body已使用rawData解码"
+  },
+  "_rawData": "[循环引用]",
+  "rtt": 35
+}
+异步: 是
+调用ID: call_1792489687234_kucbchma2
+
+记录 #20:
+----------------------------------------
+时间: 2026/10/20 17:48:04
+服务: CelebrateService
+方法: getCelebrateInfo
+参数: [{}]
+结果:
+{
+  "_raw": {
+    "seq": 40,
+    "ack": 39,
+    "time": 1792489684581,
+    "resp": 39,
+    "cmd": "celebrate_getcelebrateinforesp",
+    "body": {
+      "fullServerSignCnt": 7946926
+    },
+    "_note": "body已使用rawData解码"
+  },
+  "_rawData": "[循环引用]",
+  "rtt": 24
+}
+异步: 是
+调用ID: call_1792489684237_oivjoitrz
+
+
+======================================================================
+导出完成 - 由API调用记录工具 v2.4 生成
+注：_raw.body字段的二进制数据已被过滤
+======================================================================

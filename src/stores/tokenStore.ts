@@ -1276,6 +1276,26 @@ const sendCelebrateShare = (tokenId: string, params = {}) => {
   return sendMessageWithPromise(tokenId, "celebrate_share", params);
 };
 
+// 周年庆获取信息
+const sendCelebrateGetcelebrateinfo = (tokenId: string, params = {}) => {
+  return sendMessageWithPromise(tokenId, "celebrate_getcelebrateinfo", params);
+};
+
+// 周年庆领取全服奖励
+const sendCelebrateClaimfullserver = (tokenId: string, params = {}) => {
+  return sendMessageWithPromise(tokenId, "celebrate_claimfullserver", params);
+};
+
+// 活动拍照
+const sendActivityPhoto = (tokenId: string, params = {}) => {
+  return sendMessageWithPromise(tokenId, "activity_photo", params);
+};
+
+// 领取周年庆照片奖励
+const sendActivityClaimphotoreward = (tokenId: string, params = {}) => {
+  return sendMessageWithPromise(tokenId, "activity_claimphotoreward", params);
+};
+
   // 批量同意好友申请
   const sendFriendBatchAgree = (tokenId: string, params = {}) => {
     return sendMessageWithPromise(tokenId, "friend_batchagree", params);
@@ -2680,6 +2700,10 @@ const sendCelebrateShare = (tokenId: string, params = {}) => {
 sendCelebrateSign,
 sendCelebrateClaimpersonal,
 sendCelebrateShare,
+sendCelebrateGetcelebrateinfo,
+sendCelebrateClaimfullserver,
+sendActivityPhoto,
+sendActivityClaimphotoreward,
     sendFriendBatchAgree,
 
     // 工具方法

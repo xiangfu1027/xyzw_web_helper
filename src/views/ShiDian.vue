@@ -719,12 +719,14 @@ const saveDropdownSettings = async () => {
   console.log('准备保存下拉框设置:', {
     tokenNightmareTeam: tokenNightmareTeam.value,
     tokenPillowCount: tokenPillowCount.value,
+    tokenMaxLevel: tokenMaxLevel.value,
     teamIds: teamIds.value
   })
   await savePageTokenCards('shidian', {
     dropdownSettings: {
       tokenNightmareTeam: tokenNightmareTeam.value,
       tokenPillowCount: tokenPillowCount.value,
+      tokenMaxLevel: tokenMaxLevel.value,
       teamIds: teamIds.value
     }
   })
@@ -761,15 +763,17 @@ const parseRemarkToDropdowns = () => {
 const loadDropdownSettings = async () => {
   const data = await loadPageTokenCards('shidian')
   if (data.dropdownSettings) {
-    // 加载 tokenNightmareTeam、tokenPillowCount 和 teamIds
+    // 加载 tokenNightmareTeam、tokenPillowCount、tokenMaxLevel 和 teamIds
     tokenNightmareTeam.value = data.dropdownSettings.tokenNightmareTeam || {}
     tokenPillowCount.value = data.dropdownSettings.tokenPillowCount || {}
+    tokenMaxLevel.value = data.dropdownSettings.tokenMaxLevel || {}
     if (data.dropdownSettings.teamIds) {
       teamIds.value = data.dropdownSettings.teamIds
     }
     console.log('下拉框设置已加载:', { 
       tokenNightmareTeam: tokenNightmareTeam.value, 
       tokenPillowCount: tokenPillowCount.value,
+      tokenMaxLevel: tokenMaxLevel.value,
       teamIds: teamIds.value
     })
   } else {
@@ -1049,46 +1053,39 @@ const autoJoinShiDian = async (executionRange = '', memberCount = 3) => {
         tokens = [...sortedTokens.value].filter(token => !token.name?.includes('十殿'))
       }
       
-      // 计算每殿当前已有标签数量（从持久化的 tokenNightmareTeam 统计）
-      const teamCurrentCount = {}
-      for (let teamIdx = 1; teamIdx <= 10; teamIdx++) {
-        if (!teamIds.value[teamIdx - 1]) continue
-        teamCurrentCount[teamIdx] = Object.values(tokenNightmareTeam.value).filter(v => v === teamIdx).length
-      }
-
-      // 计算还需要多少个枕头=5的token（每个TeamID补足到 memberCount 个）
+      // 计算需要分配的token总数（每个TeamID分配 memberCount 个，忽略已有标签）
       const validTeamIdsCount = teamIds.value.filter(id => id).length
-      const requiredTokensCount = Object.values(teamCurrentCount).reduce((sum, count) => sum + Math.max(0, memberCount - count), 0)
-      console.log(`需要补足 ${requiredTokensCount} 个枕头=5的token（${validTeamIdsCount}个TeamID，已有标签 ${JSON.stringify(teamCurrentCount)}，每殿${memberCount}个）`)
-
-      // 所有殿已满，无需补充
-      if (requiredTokensCount <= 0) {
-        message.info(`所有十殿已分配满 ${memberCount} 个 Token，无需补充`)
-        isAutoJoinRunning.value = false
-        await connectionPool.destroy()
-        return
-      }
+      const requiredTokensCount = validTeamIdsCount * memberCount
+      console.log(`需要分配 ${requiredTokensCount} 个枕头=5的token（${validTeamIdsCount}个TeamID，每殿${memberCount}个，忽略已有标签）`)
       
       // 先检查所有 token 的枕头数量，只保留枕头=5 的 token（使用 tokenPillowCount 中已存储的值）
       const tokensWithPillow5 = []
+      console.log(`开始检查 ${tokens.length} 个token的枕头数量`)
       for (const token of tokens) {
         if (!token || !token.id) continue
         
         // 跳过昵称包含"十殿"的 token
         const tokenName = token.name || ''
-        if (tokenName.includes('十殿')) continue
+        if (tokenName.includes('十殿')) {
+          console.log(`跳过 ${token.name}：昵称包含"十殿"`)
+          continue
+        }
         
-        // 跳过十殿状态为"一"到"十"(1-10)和"已打"(0)的 token，防止重复检查枕头
+        // 跳过已有十殿标签的token
         const currentTeam = tokenNightmareTeam.value[token.id]
-        if (currentTeam !== null && currentTeam !== undefined) continue
+        if (currentTeam !== null && currentTeam !== undefined) {
+          console.log(`跳过 ${token.name}：已有十殿标签 ${currentTeam}`)
+          continue
+        }
         
-        // 使用 tokenPillowCount 中已存储的枕头数量，不再通过函数获取
+        // 使用 tokenPillowCount 中已存储的枕头数量
         const currentPillowCount = tokenPillowCount.value[token.id] ?? 0
         
         console.log(`Token ${token.name} 枕头数量: ${currentPillowCount}（来自 tokenPillowCount）`)
         
         if (currentPillowCount === 5) {
           tokensWithPillow5.push(token)
+          console.log(`找到枕头=5的token: ${token.name}，当前已找到 ${tokensWithPillow5.length} 个`)
           
           // 找到足够数量后提前停止
           if (tokensWithPillow5.length >= requiredTokensCount) {
@@ -1097,6 +1094,8 @@ const autoJoinShiDian = async (executionRange = '', memberCount = 3) => {
           }
         }
       }
+      
+      console.log(`总共找到 ${tokensWithPillow5.length} 个枕头=5且十殿标签为空的token`)
       
       if (tokensWithPillow5.length === 0) {
         message.info('没有找到枕头数量为 5 的 Token')
@@ -1115,21 +1114,23 @@ const autoJoinShiDian = async (executionRange = '', memberCount = 3) => {
       }
       
       // 将枕头=5 的 token 分配到各殿（按殿一到殿十的顺序，token序号从前向后）
-      // 每殿补足到 memberCount 个，已满的殿跳过，避免同一殿内混入前后批次账号
+      // 每个殿分配 memberCount 个token，支持多次点击"自动加入十殿"按钮
       const allTokensToProcess = []
       let tokenIndex = 0
       
-      for (let teamIdx = 1; teamIdx <= 10; teamIdx++) {
+      // 为每个殿分配 memberCount 个token
+      for (let teamIdx = 1; teamIdx <= 10 && tokenIndex < tokensWithPillow5.length; teamIdx++) {
         if (!teamIds.value[teamIdx - 1]) continue
-        const needed = Math.max(0, memberCount - (teamCurrentCount[teamIdx] || 0))
-        if (needed <= 0) continue
         
-        // 每殿补足 needed 个 token
-        for (let i = 0; i < needed && tokenIndex < tokensWithPillow5.length; i++) {
+        // 每个殿分配 memberCount 个token
+        for (let i = 0; i < memberCount && tokenIndex < tokensWithPillow5.length; i++) {
           allTokensToProcess.push({ token: tokensWithPillow5[tokenIndex], teamIndex: teamIdx })
+          console.log(`分配 token ${tokensWithPillow5[tokenIndex].name} 到殿${teamIdx}`)
           tokenIndex++
         }
       }
+      
+      console.log(`总共分配了 ${allTokensToProcess.length} 个token`)
       
       if (allTokensToProcess.length === 0) {
         message.info('没有需要处理的 Token')

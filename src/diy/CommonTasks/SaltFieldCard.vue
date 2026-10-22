@@ -1008,9 +1008,9 @@ const exportTeamFormation = async () => {
     })
     
     // CSV数据收集
-    // 格式：账号, 英雄1(英雄 鱼灵 鱼珠), 英雄2(英雄 鱼灵 鱼珠), 英雄3(英雄 鱼灵 鱼珠), 英雄4(英雄 鱼灵 鱼珠), 英雄5(英雄 鱼灵 鱼珠), 玩具
+    // 格式：账号, 英雄1(英雄 鱼灵 鱼珠), 英雄2(英雄 鱼灵 鱼珠), 英雄3(英雄 鱼灵 鱼珠), 英雄4(英雄 鱼灵 鱼珠), 英雄5(英雄 鱼灵 鱼珠), 玩具, 灵贝, 鱼珠, 鱼珠技能
     const csvRows = []
-    csvRows.push('账号,英雄1,英雄2,英雄3,英雄4,英雄5,玩具')
+    csvRows.push('账号,英雄1,英雄2,英雄3,英雄4,英雄5,玩具,灵贝,鱼珠,鱼珠技能')
     
     let successCount = 0
     let failCount = 0
@@ -1091,6 +1091,42 @@ const exportTeamFormation = async () => {
         
         const roleHeroes = roleInfo.role.heroes
         
+        // 获取灵贝(1033)和鱼珠(1034)数量
+        const items = roleInfo.role.items || {}
+        const pearlCount = items['1033']?.quantity || 0
+        const fishPearlCount = items['1034']?.quantity || 0
+        
+        // 获取鱼珠信息（pearlMap 和 pearlSkillStorage）
+        const pearlMap = roleInfo.role.pearlMap || {}
+        const pearlSkillStorage = roleInfo.role.pearlSkillStorage || {}
+        
+        // 统计鱼珠技能数量（pearlMap + pearlSkillStorage）
+        const skillCountMap = {}
+        
+        // 从 pearlMap 统计（每个鱼珠的 skillId）
+        for (const pearl of Object.values(pearlMap)) {
+          if (pearl.skillId && pearl.skillId !== 0) {
+            skillCountMap[pearl.skillId] = (skillCountMap[pearl.skillId] || 0) + 1
+          }
+        }
+        
+        // 从 pearlSkillStorage 统计（仓库中的鱼珠技能）
+        for (const [skillId, count] of Object.entries(pearlSkillStorage)) {
+          if (count > 0) {
+            skillCountMap[skillId] = (skillCountMap[skillId] || 0) + count
+          }
+        }
+        
+        // 构建鱼珠技能列表（只显示数量大于0的）
+        const pearlSkills = []
+        for (const [skillId, count] of Object.entries(skillCountMap)) {
+          if (count > 0) {
+            const skillName = PearlMap[skillId]?.name || `技能${skillId}`
+            pearlSkills.push(`${skillName}(${count})`)
+          }
+        }
+        const pearlSkillsStr = pearlSkills.length > 0 ? pearlSkills.join(' ') : '无'
+        
         // 构建阵容数据（5个英雄位，每个英雄：英雄 鱼灵 鱼珠 用空格隔开）
         const heroColumns = ['', '', '', '', '']
         
@@ -1124,11 +1160,14 @@ const exportTeamFormation = async () => {
           heroColumns[i] = parts.join(' ')
         }
         
-        // 添加到CSV行：账号,英雄1,英雄2,英雄3,英雄4,英雄5,玩具
+        // 添加到CSV行：账号,英雄1,英雄2,英雄3,英雄4,英雄5,玩具,灵贝,鱼珠,鱼珠技能
         const csvRow = [
           token.name || token.id,
           ...heroColumns,
-          weaponName
+          weaponName,
+          pearlCount,
+          fishPearlCount,
+          pearlSkillsStr
         ].join(',')
         csvRows.push(csvRow)
         
@@ -1183,11 +1222,7 @@ const exportTeamFormation = async () => {
       link.click()
       URL.revokeObjectURL(url)
       
-      const failedTokens = results.filter(r => !r.success).map(r => r.token?.name || r.token?.id || '未知')
       let summaryMsg = `阵容导出完成，成功${successCount}个，失败${failCount}个，已下载CSV文件`
-      if (failedTokens.length > 0) {
-        summaryMsg += `，失败token：${failedTokens.join('、')}`
-      }
       message.success(summaryMsg)
       logStore.addLog({
         page: 'fish-helper',

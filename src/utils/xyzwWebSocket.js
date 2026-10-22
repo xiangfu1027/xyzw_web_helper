@@ -571,6 +571,10 @@ export function registerDefaultCommands(reg) {
     .register("celebrate_sign")
     .register("celebrate_claimpersonal", { idList: [1] })
     .register("celebrate_share", { id: 1 })
+    .register("celebrate_getcelebrateinfo")
+    .register("celebrate_claimfullserver")
+    .register("activity_photo")
+    .register("activity_claimphotoreward", { pieceId: 11 })
   registry.commands.set(
     "fight_startareaarena",
     (ack = 0, seq = 0, params = {}) => {
@@ -1433,7 +1437,11 @@ export class XyzwWebSocketClient {
       saltroad_outcheerresp: "saltroad_outcheer",
       celebrate_signresp: "celebrate_sign",
       celebrate_claimpersonalresp: "celebrate_claimpersonal",
-      celebrate_shareresp: "celebrate_share",
+      celebrate_shareresponse: "celebrate_share",
+      celebrate_getcelebrateinforesp: "celebrate_getcelebrateinfo",
+      celebrate_claimfullserverresp: "celebrate_claimfullserver",
+      activity_photoresp: "activity_photo",
+      activity_claimphotorewardresp: "activity_claimphotoreward",
 
       // 同步响应映射（优先级低）
 

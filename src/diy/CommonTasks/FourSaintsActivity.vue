@@ -79,6 +79,12 @@
             :disabled="isRunning || !tokenStore.hasTokens"
             @button-click="handleExchangeCookie"
           />
+          <CustomizedCard
+            mode="button"
+            name="激活照片"
+            :disabled="isRunning || !tokenStore.hasTokens"
+            @button-click="handleActivatePhoto"
+          />
         </CustomizedCard>
       </div>
 
@@ -86,7 +92,7 @@
       <OperationLogCard
         page="fish-helper"
         card-type="四圣活动"
-        :filter-operations="['一键四圣', '领取签到奖励', '领取免费', '领取通行证', '本期任务', '本日任务', '四圣抽奖', '一键兑换']"
+        :filter-operations="['一键四圣', '领取签到奖励', '领取免费', '领取通行证', '本期任务', '本日任务', '四圣抽奖', '一键兑换', '激活照片']"
       />
     </template>
   </MyCard>
@@ -505,5 +511,112 @@ const handleOneKeyFourSaints = () => runBatchTask('一键四圣', async (token, 
   } catch (error) {
     addLog(operation, 'warning', `【序号${tokenIndex}】[${token.name || token.id}]领取抽奖任务奖励失败: ${error.message || error}`, token)
   }
+})
+
+// 激活照片
+const handleActivatePhoto = () => runBatchTask('激活照片', async (token, tokenIndex, params) => {
+  const operation = '激活照片'
+  const tokenName = token.name || token.id
+
+  // 1. 获取5290道具数量
+  const roleInfo = await tokenStore.sendMessageWithPromise(token.id, 'role_getroleinfo', {}, 10000)
+  const items = roleInfo?.role?.items || {}
+  const item5290 = items['5290'] || items[5290]
+  const count5290 = item5290?.quantity || 0
+
+  if (count5290 < 10) {
+    addLog(operation, 'warning', `【序号${tokenIndex}】[${tokenName}]5290道具数量${count5290}，不足10个，跳过`, token)
+    return
+  }
+
+  const executeTimes = Math.floor(count5290 / 10)
+  addLog(operation, 'info', `【序号${tokenIndex}】[${tokenName}]5290道具数量${count5290}，可执行${executeTimes}次`, token)
+
+  // 2. 获取活动信息，查找photoActivityInfo
+  const activityInfo = await tokenStore.sendMessageWithPromise(token.id, 'activity_get', {}, 10000)
+
+  // 响应结构：{activity: {photoActivityInfo: {...}}}
+  const photoActivityInfo = activityInfo?.activity?.photoActivityInfo || {}
+
+  // 获取activityId和起始pieceId
+  const activityIdStr = Object.keys(photoActivityInfo)[0]
+  if (!activityIdStr) {
+    addLog(operation, 'warning', `【序号${tokenIndex}】[${tokenName}]没有找到photoActivityInfo`, token)
+    return
+  }
+
+  const activityId = Number(activityIdStr)
+  const startPieceId = photoActivityInfo[activityIdStr]?.pieceId || 11
+
+  addLog(operation, 'info', `【序号${tokenIndex}】[${tokenName}]activityId=${activityId}, 起始pieceId=${startPieceId}`, token)
+
+  // 3. 构建pieceId列表（28个：11-14, 21-24, 31-34, 41-44, 51-54, 61-64, 71-74）
+  const pieceIdList = []
+  for (let row = 1; row <= 7; row++) {
+    for (let col = 1; col <= 4; col++) {
+      pieceIdList.push(row * 10 + col)
+    }
+  }
+
+  // 4. 找到起始pieceId的索引
+  let startIndex = pieceIdList.indexOf(startPieceId)
+  if (startIndex === -1) {
+    startIndex = 0
+  }
+
+  // 5. 执行activity_photo和activity_claimphotoreward命令
+  let executedTimes = 0
+  let lastFailedPieceId = null
+
+  for (let i = 0; i < executeTimes && executedTimes < executeTimes; i++) {
+    const pieceIdIndex = (startIndex + i) % pieceIdList.length
+    const pieceId = pieceIdList[pieceIdIndex]
+
+    // 如果上一次activity_photo失败，先执行上一次的activity_claimphotoreward
+    if (lastFailedPieceId !== null) {
+      try {
+        await tokenStore.sendActivityClaimphotoreward(token.id, { activityId: activityId, pieceId: lastFailedPieceId })
+        addLog(operation, 'success', `【序号${tokenIndex}】[${tokenName}]补领照片奖励成功 (pieceId=${lastFailedPieceId})`, token)
+        lastFailedPieceId = null
+      } catch (error) {
+        addLog(operation, 'warning', `【序号${tokenIndex}】[${tokenName}]补领照片奖励失败 (pieceId=${lastFailedPieceId}): ${error.message || error}`, token)
+      }
+      await delay()
+    }
+
+    // 执行activity_photo
+    try {
+      await tokenStore.sendActivityPhoto(token.id, { activityId: activityId, num: 10, pieceId: pieceId })
+      addLog(operation, 'success', `【序号${tokenIndex}】[${tokenName}]激活照片成功 (pieceId=${pieceId})`, token)
+      await delay()
+
+      // 执行activity_claimphotoreward
+      try {
+        await tokenStore.sendActivityClaimphotoreward(token.id, { activityId: activityId, pieceId: pieceId })
+        addLog(operation, 'success', `【序号${tokenIndex}】[${tokenName}]领取照片奖励成功 (pieceId=${pieceId})`, token)
+        executedTimes++
+      } catch (error) {
+        addLog(operation, 'warning', `【序号${tokenIndex}】[${tokenName}]领取照片奖励失败 (pieceId=${pieceId}): ${error.message || error}，下次补领`, token)
+        lastFailedPieceId = pieceId
+      }
+    } catch (error) {
+      addLog(operation, 'warning', `【序号${tokenIndex}】[${tokenName}]激活照片失败 (pieceId=${pieceId}): ${error.message || error}，下次补领`, token)
+      lastFailedPieceId = pieceId
+    }
+
+    await delay()
+  }
+
+  // 最后一次如果还有未领取的奖励，尝试补领
+  if (lastFailedPieceId !== null) {
+    try {
+      await tokenStore.sendActivityClaimphotoreward(token.id, { activityId: activityId, pieceId: lastFailedPieceId })
+      addLog(operation, 'success', `【序号${tokenIndex}】[${tokenName}]补领照片奖励成功 (pieceId=${lastFailedPieceId})`, token)
+    } catch (error) {
+      addLog(operation, 'warning', `【序号${tokenIndex}】[${tokenName}]补领照片奖励失败 (pieceId=${lastFailedPieceId}): ${error.message || error}`, token)
+    }
+  }
+
+  addLog(operation, 'success', `【序号${tokenIndex}】[${tokenName}]激活照片完成，共执行${executedTimes}次`, token)
 })
 </script>
