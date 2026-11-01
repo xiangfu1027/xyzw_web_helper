@@ -26,6 +26,12 @@
             v-model:inputValue="executionRange"
             placeholder="留空执行全部，或输入 1-20 或 1,2,3"
           />
+          <CustomizedCard
+            mode="name-input"
+            name="兑换道具ID"
+            v-model:inputValue="exchangeItemId"
+            placeholder="兑换道具ID"
+          />
         </CustomizedCard>
 
         <CustomizedCard mode="container">
@@ -85,6 +91,12 @@
             :disabled="isRunning || !tokenStore.hasTokens"
             @button-click="handleActivatePhoto"
           />
+          <CustomizedCard
+            mode="button"
+            name="批量兑换道具"
+            :disabled="isRunning || !tokenStore.hasTokens"
+            @button-click="handleBatchExchangeItems"
+          />
         </CustomizedCard>
       </div>
 
@@ -92,7 +104,7 @@
       <OperationLogCard
         page="fish-helper"
         card-type="四圣活动"
-        :filter-operations="['一键四圣', '领取签到奖励', '领取免费', '领取通行证', '本期任务', '本日任务', '四圣抽奖', '一键兑换', '激活照片']"
+        :filter-operations="['一键四圣', '领取签到奖励', '领取免费', '领取通行证', '本期任务', '本日任务', '四圣抽奖', '一键兑换', '激活照片', '批量兑换道具']"
       />
     </template>
   </MyCard>
@@ -156,6 +168,8 @@ const activityDate = ref(localStorage.getItem('four_saints_activity_date') || ge
 const executionRange = ref(localStorage.getItem('four_saints_execution_range') || '')
 // 一键兑换参数：X,Y（X为道具ID，Y为兑换档位2或3）
 const cookieExchangeParam = ref(localStorage.getItem('four_saints_cookie_exchange') || '')
+// 批量兑换道具的道具ID
+const exchangeItemId = ref(localStorage.getItem('four_saints_exchange_item_id') || '')
 
 watch(activityDate, (val) => {
   localStorage.setItem('four_saints_activity_date', val)
@@ -165,6 +179,9 @@ watch(executionRange, (val) => {
 })
 watch(cookieExchangeParam, (val) => {
   localStorage.setItem('four_saints_cookie_exchange', val)
+})
+watch(exchangeItemId, (val) => {
+  localStorage.setItem('four_saints_exchange_item_id', val)
 })
 
 // 活动参数：活动id即actId，其他参数基于活动id计算
@@ -179,6 +196,7 @@ const activityParams = computed(() => {
   const actId = Number(activityDate.value)
   return {
     actId: actId,
+    baseStr: baseStr,
     activityId: Number(`${baseStr}5`),
     goodsId: Number(`${baseStr}41`),
     lotteryMissionId: Number(`${baseStr}105`),
@@ -535,10 +553,10 @@ const handleActivatePhoto = () => runBatchTask('激活照片', async (token, tok
   // 2. 获取活动信息，查找photoActivityInfo
   const activityInfo = await tokenStore.sendMessageWithPromise(token.id, 'activity_get', {}, 10000)
 
-  // 响应结构：{activity: {photoActivityInfo: {...}}}
+  // 响应结构：{activity: {photoActivityInfo: {activityId: {num: 已用数量, pieceId: 当前pieceId}}}}
   const photoActivityInfo = activityInfo?.activity?.photoActivityInfo || {}
 
-  // 获取activityId和起始pieceId
+  // 获取activityId和photoActivityInfo详情
   const activityIdStr = Object.keys(photoActivityInfo)[0]
   if (!activityIdStr) {
     addLog(operation, 'warning', `【序号${tokenIndex}】[${tokenName}]没有找到photoActivityInfo`, token)
@@ -546,9 +564,11 @@ const handleActivatePhoto = () => runBatchTask('激活照片', async (token, tok
   }
 
   const activityId = Number(activityIdStr)
-  const startPieceId = photoActivityInfo[activityIdStr]?.pieceId || 11
+  const photoActivityDetail = photoActivityInfo[activityIdStr] || {}
+  const startPieceId = photoActivityDetail.pieceId || 11
+  const usedNum = photoActivityDetail.num || 0
 
-  addLog(operation, 'info', `【序号${tokenIndex}】[${tokenName}]activityId=${activityId}, 起始pieceId=${startPieceId}`, token)
+  addLog(operation, 'info', `【序号${tokenIndex}】[${tokenName}]activityId=${activityId}, 起始pieceId=${startPieceId}, 已用数量num=${usedNum}`, token)
 
   // 3. 构建pieceId列表（28个：11-14, 21-24, 31-34, 41-44, 51-54, 61-64, 71-74）
   const pieceIdList = []
@@ -584,10 +604,13 @@ const handleActivatePhoto = () => runBatchTask('激活照片', async (token, tok
       await delay()
     }
 
+    // 计算本次需要使用的数量：第一次执行时补齐10个，后续每次10个
+    const numToUse = (i === 0 && usedNum > 0) ? (10 - usedNum) : 10
+
     // 执行activity_photo
     try {
-      await tokenStore.sendActivityPhoto(token.id, { activityId: activityId, num: 10, pieceId: pieceId })
-      addLog(operation, 'success', `【序号${tokenIndex}】[${tokenName}]激活照片成功 (pieceId=${pieceId})`, token)
+      await tokenStore.sendActivityPhoto(token.id, { activityId: activityId, num: numToUse, pieceId: pieceId })
+      addLog(operation, 'success', `【序号${tokenIndex}】[${tokenName}]激活照片成功 (pieceId=${pieceId}, num=${numToUse})`, token)
       await delay()
 
       // 执行activity_claimphotoreward
@@ -619,4 +642,107 @@ const handleActivatePhoto = () => runBatchTask('激活照片', async (token, tok
 
   addLog(operation, 'success', `【序号${tokenIndex}】[${tokenName}]激活照片完成，共执行${executedTimes}次`, token)
 })
+
+// 批量兑换道具
+// 兑换规则：
+// - 道具16：25个换1个，限制10个，goodsId = baseStr + "216"
+// - 道具17：25个换1个，限制5个，goodsId = baseStr + "217"
+// - 道具12：10个换1个，限制20个，goodsId = baseStr + "212"
+// - 道具13：10个换1个，限制10个，goodsId = baseStr + "213"
+// - 道具14：10个换1个，限制50个，goodsId = baseStr + "214"
+// 兑换顺序：16 → 17 → 12 → 13 → 14，前一种换满再换下一种
+const handleBatchExchangeItems = () => {
+  const itemId = Number(exchangeItemId.value)
+  if (!itemId || isNaN(itemId)) {
+    message.warning('请输入兑换道具ID')
+    return
+  }
+
+  runBatchTask('批量兑换道具', async (token, tokenIndex, params) => {
+    const operation = '批量兑换道具'
+    const tokenName = token.name || token.id
+    const baseStr = params.baseStr
+
+    // 1. 获取兑换道具数量
+    const roleInfo = await tokenStore.sendMessageWithPromise(token.id, 'role_getroleinfo', {}, 10000)
+    const items = roleInfo?.role?.items || {}
+    const item = items[itemId] || items[String(itemId)]
+    let remainCount = item?.quantity || 0
+
+    addLog(operation, 'info', `【序号${tokenIndex}】[${tokenName}]兑换道具${itemId}数量${remainCount}`, token)
+
+    if (remainCount <= 0) {
+      addLog(operation, 'warning', `【序号${tokenIndex}】[${tokenName}]兑换道具数量不足，跳过`, token)
+      return
+    }
+
+    await delay()
+
+    // 2. 获取已兑换数量
+    const activityInfo = await tokenStore.sendMessageWithPromise(token.id, 'activity_get', {}, 10000)
+    const commonActivityInfo = activityInfo?.activity?.commonActivityInfo || {}
+
+    // 查找包含目标goodsId记录的activityId
+    const exchangedRecord = {}
+    for (const [actId, actInfo] of Object.entries(commonActivityInfo)) {
+      const record = actInfo?.record || {}
+      for (const [goodsId, count] of Object.entries(record)) {
+        exchangedRecord[goodsId] = (exchangedRecord[goodsId] || 0) + count
+      }
+    }
+
+    addLog(operation, 'info', `【序号${tokenIndex}】[${tokenName}]已兑换记录: ${JSON.stringify(exchangedRecord)}`, token)
+
+    await delay()
+
+    // 3. 定义兑换规则（顺序：16 → 17 → 12 → 13 → 14）
+    const exchangeRules = [
+      { suffix: '216', cost: 25, limit: 10, name: '道具16' },
+      { suffix: '217', cost: 25, limit: 5, name: '道具17' },
+      { suffix: '212', cost: 10, limit: 20, name: '道具12' },
+      { suffix: '213', cost: 10, limit: 10, name: '道具13' },
+      { suffix: '214', cost: 10, limit: 50, name: '道具14' }
+    ]
+
+    // 4. 按顺序兑换
+    const activityId = Number(baseStr + '11')
+    let totalExchanged = 0
+
+    for (const rule of exchangeRules) {
+      if (remainCount < rule.cost) {
+        addLog(operation, 'info', `【序号${tokenIndex}】[${tokenName}]剩余${remainCount}个，不足${rule.cost}个，跳过${rule.name}`, token)
+        continue
+      }
+
+      const goodsId = Number(baseStr + rule.suffix)
+      const alreadyExchanged = exchangedRecord[String(goodsId)] || 0
+      const canExchangeCount = rule.limit - alreadyExchanged
+
+      if (canExchangeCount <= 0) {
+        addLog(operation, 'info', `【序号${tokenIndex}】[${tokenName}]${rule.name}已换满${rule.limit}个，跳过`, token)
+        continue
+      }
+
+      // 计算本次可兑换数量
+      const maxByResource = Math.floor(remainCount / rule.cost)
+      const exchangeCount = Math.min(maxByResource, canExchangeCount)
+
+      if (exchangeCount <= 0) {
+        continue
+      }
+
+      try {
+        await tokenStore.sendActivityExchange(token.id, { activityId, goodsId, quantity: exchangeCount })
+        remainCount -= exchangeCount * rule.cost
+        totalExchanged += exchangeCount
+        addLog(operation, 'success', `【序号${tokenIndex}】[${tokenName}]兑换${rule.name}成功 (goodsId=${goodsId}, 数量=${exchangeCount}, 剩余=${remainCount})`, token)
+        await delay()
+      } catch (error) {
+        addLog(operation, 'warning', `【序号${tokenIndex}】[${tokenName}]兑换${rule.name}失败 (goodsId=${goodsId}): ${error.message || error}`, token)
+      }
+    }
+
+    addLog(operation, 'success', `【序号${tokenIndex}】[${tokenName}]批量兑换道具完成，共兑换${totalExchanged}次，剩余道具${remainCount}个`, token)
+  })
+}
 </script>

@@ -1008,9 +1008,9 @@ const exportTeamFormation = async () => {
     })
     
     // CSV数据收集
-    // 格式：账号, 英雄1(英雄 鱼灵 鱼珠), 英雄2(英雄 鱼灵 鱼珠), 英雄3(英雄 鱼灵 鱼珠), 英雄4(英雄 鱼灵 鱼珠), 英雄5(英雄 鱼灵 鱼珠), 玩具, 灵贝, 鱼珠, 鱼珠技能
+    // 格式：账号, 英雄1(英雄 鱼灵 鱼珠), 英雄2(英雄 鱼灵 鱼珠), 英雄3(英雄 鱼灵 鱼珠), 英雄4(英雄 鱼灵 鱼珠), 英雄5(英雄 鱼灵 鱼珠), 玩具, 灵贝, 鱼珠, 鱼珠技能, 红数
     const csvRows = []
-    csvRows.push('账号,英雄1,英雄2,英雄3,英雄4,英雄5,玩具,灵贝,鱼珠,鱼珠技能')
+    csvRows.push('账号,英雄1,英雄2,英雄3,英雄4,英雄5,玩具,灵贝,鱼珠,鱼珠技能,红数')
     
     let successCount = 0
     let failCount = 0
@@ -1096,6 +1096,26 @@ const exportTeamFormation = async () => {
         const pearlCount = items['1033']?.quantity || 0
         const fishPearlCount = items['1034']?.quantity || 0
         
+        await waitCommandDelay()
+        
+        // 步骤3: 使用legion_getInfo获取俱乐部成员信息，从中获取红数
+        let redQuenchCnt = 0
+        try {
+          const legionInfo = await tokenStore.sendLegionGetInfo(token.id, {})
+          const membersObj = legionInfo?.info?.members || {}
+          const members = Object.values(membersObj)
+          
+          // 通过角色名称查找当前token对应的成员
+          const roleName = roleInfo.role.name || ''
+          const currentMember = members.find(m => m.name === roleName)
+          
+          if (currentMember) {
+            redQuenchCnt = currentMember.custom?.red_quench_cnt || 0
+          }
+        } catch (error) {
+          console.warn(`${token.name} 获取俱乐部成员信息失败，红数默认为0:`, error)
+        }
+        
         // 获取鱼珠信息（pearlMap 和 pearlSkillStorage）
         const pearlMap = roleInfo.role.pearlMap || {}
         const pearlSkillStorage = roleInfo.role.pearlSkillStorage || {}
@@ -1160,14 +1180,15 @@ const exportTeamFormation = async () => {
           heroColumns[i] = parts.join(' ')
         }
         
-        // 添加到CSV行：账号,英雄1,英雄2,英雄3,英雄4,英雄5,玩具,灵贝,鱼珠,鱼珠技能
+        // 添加到CSV行：账号,英雄1,英雄2,英雄3,英雄4,英雄5,玩具,灵贝,鱼珠,鱼珠技能,红数
         const csvRow = [
           token.name || token.id,
           ...heroColumns,
           weaponName,
           pearlCount,
           fishPearlCount,
-          pearlSkillsStr
+          pearlSkillsStr,
+          redQuenchCnt
         ].join(',')
         csvRows.push(csvRow)
         

@@ -100,7 +100,7 @@
           />
           <CustomizedCard 
             mode="button"
-            name="补充金竿"
+            name="智能补金竿"
             @button-click="handleSupplementRod"
             :disabled="isSupplementingRod"
             :loading="isSupplementingRod"
@@ -914,7 +914,7 @@ const exportResourceInfo = async () => {
   }
 }
 
-// 补充金竿：对金竿<600且金砖>20万的token设置购买次数3，青铜5折金竿8折
+// 智能补金竿：对金竿<600且金砖>20万且招募令>2000的token设置购买次数3，青铜5折金竿8折
 const handleSupplementRod = async () => {
   // 按token昵称排序的token列表
   const sortedTokensList = [...tokenStore.gameTokens].sort((a, b) => {
@@ -953,7 +953,7 @@ const handleSupplementRod = async () => {
 
   if (isSupplementingRod.value) {
     isSupplementingRod.value = false
-    message.info('补充金竿已停止')
+    message.info('智能补金竿已停止')
     return
   }
 
@@ -966,7 +966,7 @@ const handleSupplementRod = async () => {
     }
 
     const rangeText = tokenIndices === null || tokenIndices.length === 0 ? '全部' : `范围${tokenIndices.join(',')}`
-    message.info(`开始补充金竿（${rangeText}），共${targetTokens.length}个Token...`)
+    message.info(`开始智能补金竿（${rangeText}），共${targetTokens.length}个Token...`)
 
     let successCount = 0
     let failCount = 0
@@ -1025,9 +1025,13 @@ const handleSupplementRod = async () => {
         // 获取金砖数量
         const diamond = roleInfo.role.diamond || 0
 
-        // 判断是否需要补充：金竿<600 且 金砖>200000
-        if (goldRodCount >= 600 || diamond <= 200000) {
-          message.info(`[序号${tokenIndex}] ${token.name || token.id} 金竿${goldRodCount}个，金砖${diamond}，不符合条件，跳过`)
+        // 获取招募令数量 (itemId: 1001)
+        const recruitItem = items['1001']
+        const recruitCount = recruitItem ? (typeof recruitItem === 'object' ? recruitItem.quantity : recruitItem) : 0
+
+        // 判断是否需要补充：金竿<600 且 金砖>200000 且 招募令>2000
+        if (goldRodCount >= 600 || diamond <= 200000 || recruitCount <= 2000) {
+          message.info(`[序号${tokenIndex}] ${token.name || token.id} 金竿${goldRodCount}个，金砖${diamond}，招募令${recruitCount}，不符合条件，跳过`)
           skipCount++
           continue
         }
@@ -1047,17 +1051,17 @@ const handleSupplementRod = async () => {
         )
 
         if (result && (result.code === 0 || result.code === undefined || result.success === true)) {
-          message.success(`[序号${tokenIndex}] ${token.name || token.id} 补充金竿设置成功（金竿${goldRodCount}个，金砖${diamond}）`)
+          message.success(`[序号${tokenIndex}] ${token.name || token.id} 智能补金竿设置成功（金竿${goldRodCount}个，金砖${diamond}，招募令${recruitCount}）`)
           successCount++
 
           logStore.addLog({
             page: 'fish-helper',
             cardType: '黑市购买设置',
-            operation: '补充金竿',
+            operation: '智能补金竿',
             tokenId: token.id,
             tokenName: token.name,
             status: 'success',
-            message: `【序号${tokenIndex}】[${token.name || token.id}] 补充金竿设置成功（金竿${goldRodCount}个，金砖${diamond}）`
+            message: `【序号${tokenIndex}】[${token.name || token.id}] 智能补金竿设置成功（金竿${goldRodCount}个，金砖${diamond}，招募令${recruitCount}）`
           })
         } else {
           failCount++
@@ -1068,11 +1072,11 @@ const handleSupplementRod = async () => {
           logStore.addLog({
             page: 'fish-helper',
             cardType: '黑市购买设置',
-            operation: '补充金竿',
+            operation: '智能补金竿',
             tokenId: token.id,
             tokenName: token.name,
             status: 'error',
-            message: `【序号${tokenIndex}】[${token.name || token.id}] 补充金竿设置失败: ${errorMsg}`
+            message: `【序号${tokenIndex}】[${token.name || token.id}] 智能补金竿设置失败: ${errorMsg}`
           })
         }
 

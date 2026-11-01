@@ -1296,6 +1296,21 @@ const sendActivityClaimphotoreward = (tokenId: string, params = {}) => {
   return sendMessageWithPromise(tokenId, "activity_claimphotoreward", params);
 };
 
+// 使用五一次数抽奖
+const sendActivityMaydayclaimbox = (tokenId: string, params = {}) => {
+  return sendMessageWithPromise(tokenId, "activity_maydayclaimbox", params);
+};
+
+// 领取五一次数抽奖
+const sendActivityMaydayclaimreward = (tokenId: string, params = {}) => {
+  return sendMessageWithPromise(tokenId, "activity_maydayclaimreward", params);
+};
+
+// 对战助威获取角色信息
+const sendApexGetroleinfo = (tokenId: string, params = {}) => {
+  return sendMessageWithPromise(tokenId, "apex_getroleinfo", params);
+};
+
   // 批量同意好友申请
   const sendFriendBatchAgree = (tokenId: string, params = {}) => {
     return sendMessageWithPromise(tokenId, "friend_batchagree", params);
@@ -2704,6 +2719,9 @@ sendCelebrateGetcelebrateinfo,
 sendCelebrateClaimfullserver,
 sendActivityPhoto,
 sendActivityClaimphotoreward,
+sendActivityMaydayclaimbox,
+sendActivityMaydayclaimreward,
+sendApexGetroleinfo,
     sendFriendBatchAgree,
 
     // 工具方法

@@ -123,15 +123,9 @@
         />
         <CustomizedCard
           mode="button-placeholder"
-          button-text="批量使用10福币"
+          button-text="批量使用福币"
           :disabled="isRunning"
           @button-click="batchUseFuCoin()"
-        />
-        <CustomizedCard
-          mode="button-placeholder"
-          button-text="批量使用单个福币"
-          :disabled="isRunning"
-          @button-click="batchUseSingleFuCoin()"
         />
         <CustomizedCard
           mode="button-placeholder"
@@ -158,6 +152,15 @@
           @button-click="anniversaryBlessing()"
         />
         <CustomizedCard
+          mode="button-with-select"
+          button-text="抽奖次数领奖"
+          :select-value="lotteryRewardIndex"
+          :select-options="lotteryRewardOptions"
+          :disabled="isRunning"
+          @button-click="claimLotteryReward()"
+          @update:select-value="lotteryRewardIndex = $event"
+        />
+        <CustomizedCard
           mode="button-placeholder"
           button-text="批量导出活动详情"
           :disabled="isRunning"
@@ -169,7 +172,7 @@
       <OperationLogCard 
         page="shidian" 
         card-type="暑期活动"
-        :filter-operations="['批量战斗', '批量使用金道具', '批量使用10福币', '批量使用单个福币', '批量使用兑换码', '批量领取免费道具', '批量领取累充道具', '周年祝福', '批量导出活动详情']"
+        :filter-operations="['批量战斗', '批量使用金道具', '批量使用福币', '批量使用兑换码', '批量领取免费道具', '批量领取累充道具', '周年祝福', '抽奖次数领奖', '批量导出活动详情']"
       />
     </template>
   </MyCard>
@@ -254,6 +257,13 @@ const exchangeGoodsOptions = Array.from({ length: 48 }, (_, i) => ({
   label: String(i + 1),
   value: i + 1
 }));
+
+// 抽奖次数领奖下拉框
+const lotteryRewardIndex = ref(0);
+const lotteryRewardOptions = [
+  { label: '0', value: 0 },
+  { label: '1', value: 1 }
+];
 
 // 监听执行范围变化并保存到本地存储
 watch(executionRange, (newValue) => {
@@ -1845,6 +1855,110 @@ const batchExchangeGoods = async () => {
   }
 };
 
+// 抽奖次数领奖
+const claimLotteryReward = async () => {
+  if (isRunning.value) {
+    message.warning("操作正在进行中，请稍后再试");
+    return;
+  }
+
+  const sortedTokensList = [...tokenStore.gameTokens].sort((a, b) => {
+    const nameA = (a.name || '未命名').toLowerCase();
+    const nameB = (b.name || '未命名').toLowerCase();
+    return nameA.localeCompare(nameB);
+  });
+
+  if (sortedTokensList.length === 0) {
+    message.warning("没有可用的 Token");
+    return;
+  }
+
+  const tokenIndices = connectionPool.parseTokenRange(executionRange.value);
+  const targetTokens = connectionPool.getTargetTokens(sortedTokensList, tokenIndices);
+
+  if (targetTokens.length === 0) {
+    message.warning("执行范围内没有有效的 Token");
+    return;
+  }
+
+  const getTokenIndex = (token) => {
+    const index = sortedTokensList.findIndex(t => t.id === token.id);
+    return index + 1;
+  };
+
+  const rangeText = executionRange.value ? `范围${executionRange.value}` : "全部";
+  message.info(`开始抽奖次数领奖（${rangeText}），共${targetTokens.length}个Token...`);
+  logOperation('shidian', '抽奖次数领奖', {
+    cardType: '暑期活动',
+    status: 'info',
+    message: `开始抽奖次数领奖，${rangeText}，共${targetTokens.length}个Token`
+  });
+
+  isRunning.value = true;
+  try {
+    const results = await connectionPool.batchOperate(
+      targetTokens,
+      async (token, globalIndex) => {
+        try {
+          const tokenIndex = getTokenIndex(token);
+          message.info(`序号 ${tokenIndex} ${token.name || token.id} 正在抽奖次数领奖...`);
+
+          // 执行 activity_maydayclaimbox，参数 times: 1
+          await tokenStore.sendActivityMaydayclaimbox(token.id, { times: 1 });
+          logOperation('shidian', '抽奖次数领奖', {
+            cardType: '暑期活动',
+            tokenId: token.id,
+            tokenName: token.name,
+            status: 'success',
+            message: `【序号${tokenIndex}】[${token.name}] 使用抽奖次数成功（times: 1）`
+          });
+
+          // 执行 activity_maydayclaimreward，参数 index 根据下拉确定
+          await tokenStore.sendActivityMaydayclaimreward(token.id, { index: lotteryRewardIndex.value });
+          logOperation('shidian', '抽奖次数领奖', {
+            cardType: '暑期活动',
+            tokenId: token.id,
+            tokenName: token.name,
+            status: 'success',
+            message: `【序号${tokenIndex}】[${token.name}] 领取抽奖奖励成功（index: ${lotteryRewardIndex.value}）`
+          });
+
+          return { success: true };
+        } catch (error) {
+          return { success: false, error: error.message || error };
+        }
+      },
+      { keepConnections: false }
+    );
+
+    const successCount = results.filter(r => r.success).length;
+    const failCount = results.length - successCount;
+    const failedTokens = results.filter(r => !r.success).map(r => r.tokenName || r.tokenId);
+
+    if (failCount > 0) {
+      const failedTokensStr = failedTokens.join('、');
+      message.success(`抽奖次数领奖完成：成功${successCount}个，失败${failCount}个。失败的Token：${failedTokensStr}`);
+    } else {
+      message.success(`抽奖次数领奖完成：成功${successCount}个，失败${failCount}个`);
+    }
+    logOperation('shidian', '抽奖次数领奖', {
+      cardType: '暑期活动',
+      status: 'success',
+      message: `【批量】抽奖次数领奖完成：成功${successCount}个，失败${failCount}个`
+    });
+  } catch (error) {
+    console.error("抽奖次数领奖失败:", error);
+    message.error(`抽奖次数领奖失败: ${error.message || error}`);
+    logOperation('shidian', '抽奖次数领奖', {
+      cardType: '暑期活动',
+      status: 'error',
+      message: `【批量】抽奖次数领奖失败: ${error.message || error}`
+    });
+  } finally {
+    isRunning.value = false;
+  }
+};
+
 // 批量使用道具
 const batchUseItem = async () => {
   if (!activityId.value) {
@@ -3416,29 +3530,40 @@ const batchExportItemCount = async () => {
           itemCount = roleInfo.role.items[itemId.value]?.quantity || 0;
         }
 
-        message.info(`序号 ${tokenIndex} ${token.name || token.id} - 正在获取活动信息...`);
-        const towersInfo = await tokenStore.sendMessageWithPromise(
-          token.id,
-          'towers_getinfo',
-          { actId: Number(activityId.value) },
-          5000
-        );
+        // 判断当前时间是否在8-20点之间
+        const currentHour = new Date().getHours();
+        const isInTimeRange = currentHour >= 8 && currentHour < 20;
 
-        // 解析各BOSS层数
-        const bossLevels = {};
-        for (let j = 1; j <= 6; j++) {
-          bossLevels[j] = 0;
-        }
+        let bossLevels = {};
+        if (isInTimeRange) {
+          message.info(`序号 ${tokenIndex} ${token.name || token.id} - 正在获取活动信息...`);
+          const towersInfo = await tokenStore.sendMessageWithPromise(
+            token.id,
+            'towers_getinfo',
+            { actId: Number(activityId.value) },
+            5000
+          );
 
-        if (towersInfo && towersInfo.towerData && towersInfo.towerData.levelRewardMap) {
-          for (const [key, value] of Object.entries(towersInfo.towerData.levelRewardMap)) {
-            if (value === true) {
-              const bossNumber = parseInt(key.substring(0, 1));
-              const level = parseInt(key.substring(key.length - 2));
-              if (bossNumber >= 1 && bossNumber <= 6) {
-                bossLevels[bossNumber] = Math.max(bossLevels[bossNumber], level);
+          // 解析各BOSS层数
+          for (let j = 1; j <= 6; j++) {
+            bossLevels[j] = 0;
+          }
+
+          if (towersInfo && towersInfo.towerData && towersInfo.towerData.levelRewardMap) {
+            for (const [key, value] of Object.entries(towersInfo.towerData.levelRewardMap)) {
+              if (value === true) {
+                const bossNumber = parseInt(key.substring(0, 1));
+                const level = parseInt(key.substring(key.length - 2));
+                if (bossNumber >= 1 && bossNumber <= 6) {
+                  bossLevels[bossNumber] = Math.max(bossLevels[bossNumber], level);
+                }
               }
             }
+          }
+        } else {
+          message.info(`序号 ${tokenIndex} ${token.name || token.id} - 当前时间不在8-20点，跳过获取活动信息`);
+          for (let j = 1; j <= 6; j++) {
+            bossLevels[j] = '-';
           }
         }
 
@@ -3782,7 +3907,7 @@ const setTeam = async (tokenId = null, presetTeamResponse = null) => {
   }
 };
 
-// 批量使用10福币
+// 批量使用福币
 const batchUseFuCoin = async () => {
   if (isRunning.value) {
     message.warning("操作正在进行中，请稍后再试");
@@ -3813,12 +3938,17 @@ const batchUseFuCoin = async () => {
     return index + 1;
   };
   
+  // 获取当前星期几（0=周日, 1=周一, 2=周二, 3=周三, 4=周四, 5=周五, 6=周六）
+  const dayOfWeek = new Date().getDay();
+  const isThursday = dayOfWeek === 4;
+  
   const rangeText = executionRange.value ? `范围${executionRange.value}` : "全部";
-  message.info(`开始批量使用10福币（${rangeText}），共${targetTokens.length}个Token...`);
-  logOperation('shidian', '批量使用10福币', {
+  const dayText = isThursday ? "周四" : "周五到周三";
+  message.info(`开始批量使用福币（${dayText}，${rangeText}），共${targetTokens.length}个Token...`);
+  logOperation('shidian', '批量使用福币', {
     cardType: '暑期活动',
     status: 'info',
-    message: `开始批量使用10福币，${rangeText}，共${targetTokens.length}个Token`
+    message: `开始批量使用福币（${dayText}），${rangeText}，共${targetTokens.length}个Token`
   });
 
   isRunning.value = true;
@@ -3837,54 +3967,115 @@ const batchUseFuCoin = async () => {
             lotteryItemCount = roleInfo.role.items[lotteryItemId.value]?.quantity || 0;
           }
           
-          // 计算执行次数：抽奖道具数量 / 10 向下取整
-          const executeTimes = Math.floor(lotteryItemCount / 10);
-          
-          if (executeTimes === 0) {
-            message.warning(`序号 ${tokenIndex} ${token.name || token.id} 抽奖道具数量不足10个，跳过`);
-            logOperation('shidian', '批量使用10福币', {
+          if (isThursday) {
+            // 周四：获取福币数量，如果大于10，执行批量使用10福币，剩余执行批量使用单福币
+            const tenTimes = Math.floor(lotteryItemCount / 10);
+            const singleTimes = lotteryItemCount % 10;
+            
+            if (tenTimes === 0 && singleTimes === 0) {
+              message.warning(`序号 ${tokenIndex} ${token.name || token.id} 抽奖道具数量为0，跳过`);
+              logOperation('shidian', '批量使用福币', {
+                cardType: '暑期活动',
+                tokenId: token.id,
+                tokenName: token.name,
+                status: 'warning',
+                message: `抽奖道具数量为0，跳过`
+              });
+              return { success: true, token: token };
+            }
+            
+            message.info(`序号 ${tokenIndex} ${token.name || token.id} 抽奖道具数量: ${lotteryItemCount}，执行${tenTimes}次使用10福币，${singleTimes}次使用单福币...`);
+            
+            // 执行使用10福币
+            for (let i = 0; i < tenTimes; i++) {
+              await logCommand(
+                'shidian',
+                '批量使用福币',
+                token.id,
+                token.name || '',
+                'activity_maydaylottery',
+                { times: 10 },
+                tokenStore.sendActivityMaydaylottery(token.id, { times: 10 }),
+                true,
+                '暑期活动'
+              );
+              await waitCommandDelay();
+            }
+            
+            // 执行使用单福币
+            for (let i = 0; i < singleTimes; i++) {
+              await logCommand(
+                'shidian',
+                '批量使用福币',
+                token.id,
+                token.name || '',
+                'activity_maydaylottery',
+                { times: 1 },
+                tokenStore.sendActivityMaydaylottery(token.id, { times: 1 }),
+                true,
+                '暑期活动'
+              );
+              await waitCommandDelay();
+            }
+            
+            logOperation('shidian', '批量使用福币', {
               cardType: '暑期活动',
               tokenId: token.id,
               tokenName: token.name,
-              status: 'warning',
-              message: `抽奖道具数量不足10个，跳过`
+              status: 'success',
+              message: `使用福币完成，执行${tenTimes}次10福币，${singleTimes}次单福币`
             });
-            return { success: true, token: token };
+          } else {
+            // 周五到周三：执行现有的批量使用10福币流程
+            const executeTimes = Math.floor(lotteryItemCount / 10);
+            
+            if (executeTimes === 0) {
+              message.warning(`序号 ${tokenIndex} ${token.name || token.id} 抽奖道具数量不足10个，跳过`);
+              logOperation('shidian', '批量使用福币', {
+                cardType: '暑期活动',
+                tokenId: token.id,
+                tokenName: token.name,
+                status: 'warning',
+                message: `抽奖道具数量不足10个，跳过`
+              });
+              return { success: true, token: token };
+            }
+            
+            message.info(`序号 ${tokenIndex} ${token.name || token.id} 抽奖道具数量: ${lotteryItemCount}，执行${executeTimes}次使用10福币...`);
+            
+            for (let i = 0; i < executeTimes; i++) {
+              await logCommand(
+                'shidian',
+                '批量使用福币',
+                token.id,
+                token.name || '',
+                'activity_maydaylottery',
+                { times: 10 },
+                tokenStore.sendActivityMaydaylottery(token.id, { times: 10 }),
+                true,
+                '暑期活动'
+              );
+              await waitCommandDelay();
+            }
+            
+            logOperation('shidian', '批量使用福币', {
+              cardType: '暑期活动',
+              tokenId: token.id,
+              tokenName: token.name,
+              status: 'success',
+              message: `使用10福币完成，执行${executeTimes}次`
+            });
           }
           
-          message.info(`序号 ${tokenIndex} ${token.name || token.id} 抽奖道具数量: ${lotteryItemCount}，执行${executeTimes}次使用10福币...`);
-          
-          for (let i = 0; i < executeTimes; i++) {
-            await logCommand(
-              'shidian',
-              '批量使用10福币',
-              token.id,
-              token.name || '',
-              'activity_maydaylottery',
-              { times: 10 },
-              tokenStore.sendActivityMaydaylottery(token.id, { times: 10 }),
-              true,
-              '暑期活动'
-            );
-            await waitCommandDelay();
-          }
-          
-          logOperation('shidian', '批量使用10福币', {
-            cardType: '暑期活动',
-            tokenId: token.id,
-            tokenName: token.name,
-            status: 'success',
-            message: `使用10福币完成，执行${executeTimes}次`
-          });
           return { success: true, token: token };
         } catch (error) {
-          console.error(`Token ${token.name} 使用10福币失败:`, error);
-          logOperation('shidian', '批量使用10福币', {
+          console.error(`Token ${token.name} 使用福币失败:`, error);
+          logOperation('shidian', '批量使用福币', {
             cardType: '暑期活动',
             tokenId: token.id,
             tokenName: token.name,
             status: 'error',
-            message: `使用10福币失败: ${error.message || error}`
+            message: `使用福币失败: ${error.message || error}`
           });
           return { success: false, token: token, error: error.message || error };
         }
@@ -3922,22 +4113,22 @@ const batchUseFuCoin = async () => {
 
     if (failCount > 0) {
       const failedTokensStr = failedTokens.join('、');
-      message.success(`批量使用10福币完成：成功${successCount}个，失败${failCount}个。失败的Token：${failedTokensStr}`);
+      message.success(`批量使用福币完成：成功${successCount}个，失败${failCount}个。失败的Token：${failedTokensStr}`);
     } else {
-      message.success(`批量使用10福币完成：成功${successCount}个，失败${failCount}个`);
+      message.success(`批量使用福币完成：成功${successCount}个，失败${failCount}个`);
     }
-    logOperation('shidian', '批量使用10福币', {
+    logOperation('shidian', '批量使用福币', {
       cardType: '暑期活动',
       status: 'success',
-      message: `【批量】批量使用10福币完成：成功${successCount}个，失败${failCount}个`
+      message: `【批量】批量使用福币完成：成功${successCount}个，失败${failCount}个`
     });
   } catch (error) {
-    console.error("批量使用10福币失败:", error);
-    message.error(`批量使用10福币失败: ${error.message || error}`);
-    logOperation('shidian', '批量使用10福币', {
+    console.error("批量使用福币失败:", error);
+    message.error(`批量使用福币失败: ${error.message || error}`);
+    logOperation('shidian', '批量使用福币', {
       cardType: '暑期活动',
       status: 'error',
-      message: `【批量】批量使用10福币失败: ${error.message || error}`
+      message: `【批量】批量使用福币失败: ${error.message || error}`
     });
   } finally {
     isRunning.value = false;

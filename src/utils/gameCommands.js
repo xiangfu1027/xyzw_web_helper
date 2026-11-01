@@ -2413,6 +2413,21 @@ legacy_claimchargereward(ack = 0, seq = 0, params = {}) {
   }
 
   /**
+   * 对战详情
+   */
+  apex_getroleinfo(ack = 0, seq = 0, params = {}) {
+    return {
+      ack,
+      body: this.g_utils.bon.encode({
+          ...params
+      }),
+      cmd: "apex_getroleinfo",
+      seq,
+      time: Date.now()
+    }
+  }
+
+  /**
    * 对战助威
    */
   apex_vote(ack = 0, seq = 0, params = {}) {
@@ -2644,16 +2659,32 @@ legacy_claimchargereward(ack = 0, seq = 0, params = {}) {
   }
   
     /**
-   * 使用五一福币
+   * 使用五一次数抽奖
    */
-  activity_maydaylottery(ack = 0, seq = 0, params = {}) {
+  activity_maydayclaimbox(ack = 0, seq = 0, params = {}) {
     return {
       ack,
       body: this.g_utils.bon.encode({
         times: params.times,
           ...params
       }),
-      cmd: "activity_maydaylottery",
+      cmd: "activity_maydayclaimbox",
+      seq,
+      time: Date.now()
+    }
+  }
+  
+      /**
+   * 领取五一次数抽奖
+   */
+  activity_maydayclaimreward(ack = 0, seq = 0, params = {}) {
+    return {
+      ack,
+      body: this.g_utils.bon.encode({
+        index: params.index,
+          ...params
+      }),
+      cmd: "activity_maydayclaimreward",
       seq,
       time: Date.now()
     }

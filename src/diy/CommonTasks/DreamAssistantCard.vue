@@ -3328,11 +3328,35 @@ const handleBatchVote = async () => {
             message: `【序号${tokenIndex}】[${tokenName}] 开始助威，共${voteList.length}组参数`
           })
           
+          // 先获取voteItemCnt
+          const apexInfo = await tokenStore.sendApexGetroleinfo(token.id, {})
+          console.log('apexInfo响应:', apexInfo)
+          const voteItemCnt = apexInfo?.apexRoleInfo?.voteItemCnt || 0
+          
+          if (voteItemCnt <= 0) {
+            throw new Error(`voteItemCnt为${voteItemCnt}，无法助威`)
+          }
+          
+          // voteCnt直接使用voteItemCnt
+          const voteCnt = voteItemCnt
+          
+          console.log('voteItemCnt:', voteItemCnt, 'voteCnt:', voteCnt)
+          
+          logStore.addLog({
+            page: 'fish-helper',
+            cardType: '梦境助手',
+            operation: '对战助威',
+            tokenId: token.id,
+            tokenName: tokenName,
+            status: 'info',
+            message: `【序号${tokenIndex}】[${tokenName}] voteItemCnt=${voteItemCnt}，voteCnt=${voteCnt}`
+          })
+          
           // 逐个执行每个teamId+round组合
           for (let v = 0; v < voteList.length; v++) {
             const vote = voteList[v]
-            message.info(`【序号${tokenIndex}】[${tokenName}] 助威第${v + 1}/${voteList.length}个，teamId=${vote.teamId}，round=${vote.round}`)
-            await tokenStore.sendApexVote(token.id, { teamId: vote.teamId, round: vote.round, voteCnt: 150 })
+            message.info(`【序号${tokenIndex}】[${tokenName}] 助威第${v + 1}/${voteList.length}个，teamId=${vote.teamId}，round=${vote.round}，voteCnt=${voteCnt}`)
+            await tokenStore.sendApexVote(token.id, { teamId: vote.teamId, round: vote.round, voteCnt: voteCnt })
             await new Promise(resolve => setTimeout(resolve, 500))
           }
           

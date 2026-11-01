@@ -2639,6 +2639,12 @@ const joinLegion = async () => {
           } else if (tokenName.includes('明月')) {
             clubId = 7414003
             clubSource = '明月'
+          } else if (tokenName.includes('海上')) {
+            clubId = 7868741
+            clubSource = '海上'
+          } else if (tokenName.includes('天涯')) {
+            clubId = 7414003
+            clubSource = '天涯'
           } else if (legionId.value) {
             clubId = parseInt(legionId.value)
             clubSource = '输入框'
