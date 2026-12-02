@@ -1,18 +1,25 @@
+import type { ProtoMsg } from "@/utils/bonProtocol";
 import { useLocalStorage } from "@vueuse/core";
 import { defineStore } from "pinia";
+
 import { computed, ref } from "vue";
-
-import { g_utils, ProtoMsg } from "@/utils/bonProtocol";
-import { gameLogger, tokenLogger, wsLogger } from "@/utils/logger";
-import { XyzwWebSocketClient } from "@/utils/xyzwWebSocket";
-
 import useIndexedDB from "@/hooks/useIndexedDB";
+import router from "@/router";
+import { g_utils } from "@/utils/bonProtocol";
+
+import { gameLogger, tokenLogger, wsLogger } from "@/utils/logger";
 import { generateRandomSeed } from "@/utils/randomSeed";
 import {
+  scheduleAuthUserRequest,
+  setAuthUserRateLimiterCallback,
   transformToken,
 } from "@/utils/token";
-import { emitPlus, $emit } from "./events/index.js";
-import router from "@/router";
+import {
+  refreshTokenFromCombUser,
+  roleIndexFromServerId,
+} from "@/utils/wechatForceLogout";
+import { XyzwWebSocketClient } from "@/utils/xyzwWebSocket";
+import { $emit, emitPlus } from "./events/index.js";
 
 const { getArrayBuffer, storeArrayBuffer, deleteArrayBuffer, clearAll } =
   useIndexedDB();
@@ -24,16 +31,22 @@ declare interface TokenData {
   wsUrl: string | null; // 可选的自定义WebSocket URL
   server: string;
   remark?: string; // 备注信息
-  importMethod?: "manual" | "bin" | "url" | "wxQrcode"; // 导入方式：manual（手动）、bin文件或url链接
+  importMethod?:
+    "manual" | "bin" | "url" | "wxQrcode" | "mobile" | "wxForceLogout";
   sourceUrl?: string; // 当importMethod为url时，存储url链接
   avatar?: string; // 用户头像URL
   upgradedToPermanent?: boolean; // 是否升级为长期有效
   upgradedAt?: string; // 升级时间
   updatedAt?: string; // 更新时间
+  combUser?: Record<string, unknown>;
+  serverId?: string | number;
+  roleId?: string | number;
+  roleIndex?: number;
 }
 
 declare interface WebSocketConnection {
-  status: "connecting" | "connected" | "disconnected" | "error";
+  status:
+    "connecting" | "connected" | "disconnecting" | "disconnected" | "error";
   client: XyzwWebSocketClient | null;
   lastError: { timestamp: string; error: string } | null;
   tokenId: string;
@@ -200,12 +213,17 @@ export const useTokenStore = defineStore("tokens", () => {
   };
 
   // Token管理
+  /**
+   * Persist a token record under its existing byte-derived identity.
+   * @param {TokenData} tokenData Imported credential and role metadata.
+   * @returns {TokenData} Stored token record.
+   */
   const addToken = (tokenData: TokenData) => {
-    let id =
+    const id =
       tokenData.id ||
       `token_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
     const newToken = {
-      id: id,
+      id,
       name: tokenData.name,
       token: tokenData.token, // 保存原始Base64 token
       wsUrl: tokenData.wsUrl || null, // 可选的自定义WebSocket URL
@@ -220,12 +238,22 @@ export const useTokenStore = defineStore("tokens", () => {
       sourceUrl: tokenData.sourceUrl || null, // Token来源URL（用于刷新）
       importMethod: tokenData.importMethod || "manual", // 导入方式：manual 或 url
       avatar: tokenData.avatar || "", // 用户头像
+      combUser: tokenData.combUser || null,
+      serverId: tokenData.serverId ?? null,
+      roleId: tokenData.roleId ?? null,
+      roleIndex: tokenData.roleIndex ?? null,
     };
 
     gameTokens.value.push(newToken);
     return newToken;
   };
 
+  /**
+   * Merge token metadata without replacing unrelated stored fields.
+   * @param {string} tokenId Existing token identity.
+   * @param {Partial<TokenData>} updates Fields to merge.
+   * @returns {boolean} Whether the token was found and updated.
+   */
   const updateToken = (tokenId: string, updates: Partial<TokenData>) => {
     const index = gameTokens.value.findIndex((token) => token.id === tokenId);
     if (index !== -1) {
@@ -239,6 +267,11 @@ export const useTokenStore = defineStore("tokens", () => {
     return false;
   };
 
+  /**
+   * Remove token metadata, its active connection and associated persisted BIN data.
+   * @param {string} tokenId Token to remove.
+   * @returns {Promise<boolean>} Resolves to true when token cleanup finishes.
+   */
   const removeToken = async (tokenId: string) => {
     gameTokens.value = gameTokens.value.filter((token) => token.id !== tokenId);
 
@@ -338,30 +371,53 @@ export const useTokenStore = defineStore("tokens", () => {
     const gameToken = gameTokens.value.find((t) => t.id === tokenId);
     if (!gameToken) return false;
 
-    wsLogger.info(`尝试自动刷新 Token [${tokenId}]`);
+    wsLogger.info(`尝试自动刷新Token [${tokenId}]`);
     let refreshSuccess = false;
 
     try {
       if (gameToken.importMethod === "url" && gameToken.sourceUrl) {
-        // URL 形式 token 刷新
-        const response = await fetch(gameToken.sourceUrl!);
-        let token: string | null = null;
-        if (response.ok) {
-          const data = await response.json();
-          if (data.token) {
-            token = data.token;
+        // URL形式token刷新
+        const token = await scheduleAuthUserRequest(async () => {
+          const response = await fetch(gameToken.sourceUrl!);
+          if (response.ok) {
+            const data = await response.json();
+            if (data.token) {
+              return data.token;
+            }
           }
-        }
+          return null;
+        });
         if (token) {
           updateToken(tokenId, { ...gameToken, token });
-          wsLogger.info(`从 URL 获取 token 成功：${gameToken.name}`);
+          wsLogger.info(`从URL获取token成功: ${gameToken.name}`);
           refreshSuccess = true;
         }
+      } else if (gameToken.combUser) {
+        const refreshed = await refreshTokenFromCombUser(
+          gameToken.combUser as any,
+          {
+            serverId: gameToken.serverId,
+            roleIndex: gameToken.roleIndex,
+            roleId: gameToken.roleId,
+          },
+        );
+        updateToken(tokenId, {
+          ...gameToken,
+          token: refreshed.token,
+          serverId: refreshed.role.serverId,
+          roleId: refreshed.role.roleId,
+          roleIndex: roleIndexFromServerId(refreshed.role.serverId),
+          lastRefreshed: Date.now(),
+        } as any);
+        refreshSuccess = true;
+      } else if (gameToken.importMethod === "wxForceLogout") {
+        wsLogger.error(`Token刷新失败: 未保存 combUser [${tokenId}]`);
       } else if (
         gameToken.importMethod === "bin" ||
-        gameToken.importMethod === "wxQrcode"
+        gameToken.importMethod === "wxQrcode" ||
+        gameToken.importMethod === "mobile"
       ) {
-        // Bin 形式 token 刷新
+        // Bin形式token刷新
         let userToken: ArrayBuffer | null = await getArrayBuffer(tokenId);
         let usedOldKey = false;
 
@@ -392,40 +448,25 @@ export const useTokenStore = defineStore("tokens", () => {
     }
 
     if (refreshSuccess) {
-      wsLogger.info(`Token 刷新成功 [${tokenId}]`);
+      wsLogger.info(`Token刷新成功 [${tokenId}]`);
 
       const currentPath = router.currentRoute.value.path;
-      // 如果是强制重连或在特定页面，或者是因为 token 错误触发的刷新，立即重连
       const shouldReconnect =
         forceReconnect ||
         currentPath === "/tokens" ||
         currentPath === "/admin/game-features";
 
       if (shouldReconnect) {
-        wsLogger.info(`触发强制重连 [${tokenId}]`);
+        wsLogger.info(`触发自动重连 [${tokenId}]`);
         // 重置重连状态以允许立即重连
         if (wsConnections.value[tokenId]) {
           wsConnections.value[tokenId].reconnectAttempts = 0;
         }
         selectToken(tokenId, true);
-      } else {
-        // Token 刷新成功，检查当前连接状态
-        const conn = wsConnections.value[tokenId];
-        if (conn && conn.status === "connected") {
-          // 连接仍然有效，保持连接
-          wsLogger.info(`Token 已刷新，保持现有连接 [${tokenId}]`);
-        } else {
-          // 连接已断开，需要重连
-          wsLogger.info(`Token 已刷新但连接已断开，触发重连 [${tokenId}]`);
-          if (wsConnections.value[tokenId]) {
-            wsConnections.value[tokenId].reconnectAttempts = 0;
-          }
-          selectToken(tokenId, true);
-        }
       }
       return true;
     } else {
-      wsLogger.error(`Token 刷新失败，请手动重新导入 [${tokenId}]`);
+      wsLogger.error(`Token刷新失败，请手动重新导入 [${tokenId}]`);
       return false;
     }
   };
@@ -444,21 +485,19 @@ export const useTokenStore = defineStore("tokens", () => {
       if (message.error) {
         const errText = String(message.error).toLowerCase();
         gameLogger.warn(`消息处理跳过 [${tokenId}]:`, message.error);
-        
-        // 检查 token 相关错误（包括 "check token error" 和 "token expired"）
-        if (errText.includes("token")) {
+        if (errText.includes("token") && errText.includes("expired")) {
           const conn = wsConnections.value[tokenId];
           if (conn) {
             conn.status = "error";
             conn.lastError = {
               timestamp: new Date().toISOString(),
-              error: message.error,
+              error: "token expired",
             };
           }
 
           const gameToken = gameTokens.value.find((t) => t.id === tokenId);
           if (gameToken) {
-            // 调用统一的 Token 刷新逻辑
+            // 调用统一的Token刷新逻辑
             const refreshed = await attemptTokenRefresh(tokenId);
             if (!refreshed) {
               wsLogger.error(
@@ -467,20 +506,6 @@ export const useTokenStore = defineStore("tokens", () => {
             }
           }
         }
-        
-        // Reject 待处理的 Promise，避免等待超时
-        if (client && client.promises) {
-          const pendingPromises = Object.keys(client.promises);
-          if (pendingPromises.length > 0) {
-            // reject 最早的 Promise
-            const oldestSeq = Math.min(...pendingPromises.map(Number));
-            const promiseData = client.promises[oldestSeq];
-            delete client.promises[oldestSeq];
-            promiseData.reject(new Error(String(message.error)));
-            gameLogger.warn(`已 reject 待处理 Promise [${tokenId}]: ${message.error}`);
-          }
-        }
-        
         return;
       }
 
@@ -575,7 +600,7 @@ export const useTokenStore = defineStore("tokens", () => {
     } catch (error) {
       return {
         success: false,
-        error: "解析失败：" + error.message,
+        error: `解析失败：${error.message}`,
       };
     }
   };
@@ -630,7 +655,7 @@ export const useTokenStore = defineStore("tokens", () => {
 
   // 连接管理辅助函数
   const generateSessionId = () =>
-    "session_" + Date.now() + "_" + Math.random().toString(36).substr(2, 9);
+    `session_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
   const currentSessionId = generateSessionId();
 
   // 获取连接锁
@@ -678,7 +703,7 @@ export const useTokenStore = defineStore("tokens", () => {
     action: string,
     sessionId: string = currentSessionId,
   ) => {
-    let state = useLocalStorage(`ws_connection_${tokenId}`, {
+    const state = useLocalStorage(`ws_connection_${tokenId}`, {
       action, // 'connecting', 'connected', 'disconnecting', 'disconnected'
       sessionId,
       timestamp: Date.now(),
@@ -793,8 +818,14 @@ export const useTokenStore = defineStore("tokens", () => {
         lastRandomSeed: null,
       };
 
+      // Capture the reactive record: an older client's callbacks must not update its replacement.
+      const connection = wsConnections.value[tokenId];
+      const isCurrentConnection = () =>
+        wsConnections.value[tokenId] === connection;
+
       // 9. 设置事件监听（增强版）
       wsClient.onConnect = () => {
+        if (!isCurrentConnection()) return;
         wsLogger.wsConnect(tokenId);
         if (wsConnections.value[tokenId]) {
           wsConnections.value[tokenId].status = "connected";
@@ -815,46 +846,28 @@ export const useTokenStore = defineStore("tokens", () => {
       };
 
       wsClient.onDisconnect = async (event) => {
+        if (!isCurrentConnection()) return;
         const reason = event.code === 1006 ? "异常断开" : event.reason || "";
         wsLogger.wsDisconnect(tokenId, reason);
         if (wsConnections.value[tokenId]) {
           const conn = wsConnections.value[tokenId];
+          const wasDisconnecting = conn.status === "disconnecting";
           conn.status = "disconnected";
           conn.randomSeedSynced = false;
+          updateCrossTabConnectionState(tokenId, "disconnected");
 
-          // 如果连接异常断开 (1006) 且从未连接成功 (握手失败)，尝试刷新 Token
-          // connectedAt 为 null 表示 socket.onopen 还没触发就断开了，通常意味着握手失败（如 403 Forbidden）
-          if (event.code === 1006 && !conn.connectedAt) {
-            wsLogger.warn(`检测到握手失败 (1006)，尝试刷新 Token [${tokenId}]`);
+          // 如果连接异常断开(1006)且从未连接成功(握手失败)，尝试刷新Token
+          // connectedAt 为 null 表示 socket.onopen 还没触发就断开了，通常意味着握手失败（如403 Forbidden）
+          if (event.code === 1006 && !conn.connectedAt && !wasDisconnecting) {
+            wsLogger.warn(`检测到握手失败(1006)，尝试刷新Token [${tokenId}]`);
             // 强制刷新并重连
             await attemptTokenRefresh(tokenId, true);
           }
-          // 如果已经连接过但收到 token 错误后断开，检查是否刚刚刷新过
-          else if (event.code === 1006 && conn.connectedAt) {
-            // 检查最后一条错误消息是否是 token 相关
-            if (conn.lastError?.error && String(conn.lastError.error).toLowerCase().includes('token')) {
-              const lastAttempt = tokenRefreshAttempts.value[tokenId] || 0;
-              const now = Date.now();
-              
-              // 如果 10 秒内已经刷新过，直接重连，不再刷新
-              if (now - lastAttempt < 10000) {
-                wsLogger.warn(`检测到 Token 错误后断开连接，但刚刚已刷新，直接重连 [${tokenId}]`);
-                // 重置重连状态并触发重连
-                if (wsConnections.value[tokenId]) {
-                  wsConnections.value[tokenId].reconnectAttempts = 0;
-                }
-                selectToken(tokenId, true);
-              } else {
-                wsLogger.warn(`检测到 Token 错误后断开连接，尝试刷新 Token [${tokenId}]`);
-                await attemptTokenRefresh(tokenId, true);
-              }
-            }
-          }
         }
-        updateCrossTabConnectionState(tokenId, "disconnected");
       };
 
       wsClient.onError = (error) => {
+        if (!isCurrentConnection()) return;
         wsLogger.wsError(tokenId, error);
         if (wsConnections.value[tokenId]) {
           wsConnections.value[tokenId].status = "error";
@@ -869,6 +882,7 @@ export const useTokenStore = defineStore("tokens", () => {
 
       // 10. 设置消息监听
       wsClient.setMessageListener((message: ProtoMsg) => {
+        if (!isCurrentConnection()) return;
         const cmd = message?.cmd || "unknown";
         wsLogger.wsMessage(tokenId, cmd, true);
 
@@ -895,7 +909,11 @@ export const useTokenStore = defineStore("tokens", () => {
     }
   };
 
-  // 异步版本的关闭连接（优雅关闭）
+  /**
+   * Close the current transport before replacing its connection record.
+   * @param {string} tokenId Account connection to close.
+   * @returns {Promise<void>} Resolves after transport closure or the five-second limit.
+   */
   const closeWebSocketConnectionAsync = async (tokenId: string) => {
     const lockAcquired = await acquireConnectionLock(tokenId, "disconnect");
     if (!lockAcquired) {
@@ -911,23 +929,33 @@ export const useTokenStore = defineStore("tokens", () => {
         connection.status = "disconnecting";
         updateCrossTabConnectionState(tokenId, "disconnecting");
 
+        // disconnect() clears client.socket immediately, before the native close event.
+        const socket = connection.client.socket;
         connection.client.disconnect();
 
         // 等待连接完全关闭
-        await new Promise((resolve) => {
+        await new Promise<void>((resolve) => {
+          let pollTimer: ReturnType<typeof setTimeout> | undefined;
+          const finish = () => {
+            clearTimeout(timeoutTimer);
+            clearTimeout(pollTimer);
+            resolve();
+          };
+          const timeoutTimer = setTimeout(finish, 5000);
           const checkDisconnected = () => {
-            if (!connection.client.connected) {
-              resolve();
+            if (!socket || socket.readyState === WebSocket.CLOSED) {
+              finish();
             } else {
-              setTimeout(checkDisconnected, 100);
+              pollTimer = setTimeout(checkDisconnected, 100);
             }
           };
-          setTimeout(resolve, 5000); // 最多等待5秒
           checkDisconnected();
         });
 
-        delete wsConnections.value[tokenId];
-        updateCrossTabConnectionState(tokenId, "disconnected");
+        if (wsConnections.value[tokenId] === connection) {
+          delete wsConnections.value[tokenId];
+          updateCrossTabConnectionState(tokenId, "disconnected");
+        }
         wsLogger.info(`连接已优雅关闭: ${tokenId}`);
       }
     } catch (error) {
@@ -1004,25 +1032,28 @@ export const useTokenStore = defineStore("tokens", () => {
   };
 
   // Promise版发送消息
+  /**
+   * Attach the current battle version where required and await a protocol response.
+   * @param {string} tokenId Account connection to use.
+   * @param {string} cmd Registered protocol command.
+   * @param {object} params Command body supplied by the caller.
+   * @param {number} timeout Request timeout in milliseconds.
+   * @returns {Promise<unknown>} Server response; rejects for connection or command errors.
+   */
   const sendMessageWithPromise = async (
     tokenId: string,
     cmd: string,
     params = {},
     timeout = 5000,
-    retryCount = 0,
   ) => {
     const connection = wsConnections.value[tokenId];
     if (!connection || connection.status !== "connected") {
-      const error = new Error(`WebSocket 未连接 [${tokenId}]`);
-      error.isWebSocketError = true;  // 标记为 WebSocket 错误
-      return Promise.reject(error);
+      return Promise.reject(new Error(`WebSocket未连接 [${tokenId}]`));
     }
 
     const client = connection.client;
     if (!client) {
-      const error = new Error(`WebSocket 客户端不存在 [${tokenId}]`);
-      error.isWebSocketError = true;  // 标记为 WebSocket 错误
-      return Promise.reject(error);
+      return Promise.reject(new Error(`WebSocket客户端不存在 [${tokenId}]`));
     }
 
     // 为战斗相关命令自动注入 battleVersion
@@ -1033,6 +1064,7 @@ export const useTokenStore = defineStore("tokens", () => {
       "fight_startboss",
       "fight_startlegionboss",
       "fight_startdungeon",
+      "fight_level",
     ];
     if (battleCommands.includes(cmd)) {
       const battleVersion = gameData.value.battleVersion;
@@ -1050,70 +1082,12 @@ export const useTokenStore = defineStore("tokens", () => {
         wsLogger.info(`🗼 [咸将塔] 收到爬塔响应 [${tokenId}]:`, result);
       }
 
-      // 检查返回结果是否包含"操作过快"错误（服务器可能返回正常响应但包含错误信息）
-      const resultStr = result ? JSON.stringify(result) : '';
-      const isRateLimitInResult = 
-        resultStr.includes('操作过快') || 
-        resultStr.includes('请稍后重试') ||
-        resultStr.includes('操作太快');
-      
-      if (isRateLimitInResult) {
-        // 最多重试3次，等待时间递增：2分钟、3分钟、4分钟
-        if (retryCount >= 3) {
-          wsLogger.error(
-            `⏰ [操作过快] 命令 [${cmd}] 已达最大重试次数(3次)，放弃重试`,
-          );
-          return Promise.reject(new Error(`操作过快，已达最大重试次数`));
-        }
-        
-        const waitMinutes = 2 + retryCount; // 第1次2分钟，第2次3分钟，第3次4分钟
-        const waitMs = waitMinutes * 60 * 1000;
-        
-        wsLogger.warn(
-          `⏰ [操作过快] 命令 [${cmd}] 返回结果包含限流错误，等待${waitMinutes}分钟后重试... (第${retryCount + 1}/3次重试)`,
-        );
-        
-        await new Promise((resolve) => setTimeout(resolve, waitMs));
-        return sendMessageWithPromise(tokenId, cmd, params, timeout, retryCount + 1);
-      }
-
       return result;
     } catch (error) {
       // 特殊日志：fight_starttower 错误
       if (cmd === "fight_starttower") {
         wsLogger.error(`🗼 [咸将塔] 爬塔请求失败 [${tokenId}]:`, error.message);
       }
-
-      // 检查是否为"操作过快"错误
-      const errorMsg = error.message || error.hint || error.detail || "";
-      const isRateLimitError = 
-        errorMsg.includes("400340") || 
-        errorMsg.includes("操作太快") || 
-        errorMsg.includes("操作过快") ||
-        errorMsg.includes("请稍后再试") ||
-        errorMsg.includes("请稍后重试") ||
-        errorMsg.includes("200400");
-
-      if (isRateLimitError) {
-        // 最多重试3次，等待时间递增：2分钟、3分钟、4分钟
-        if (retryCount >= 3) {
-          wsLogger.error(
-            `⏰ [操作过快] 命令 [${cmd}] 已达最大重试次数(3次)，放弃重试`,
-          );
-          return Promise.reject(error);
-        }
-        
-        const waitMinutes = 2 + retryCount; // 第1次2分钟，第2次3分钟，第3次4分钟
-        const waitMs = waitMinutes * 60 * 1000;
-        
-        wsLogger.warn(
-          `⏰ [操作过快] 命令 [${cmd}] 触发限流错误，等待${waitMinutes}分钟后重试... (第${retryCount + 1}/3次重试)`,
-        );
-        
-        await new Promise((resolve) => setTimeout(resolve, waitMs));
-        return sendMessageWithPromise(tokenId, cmd, params, timeout, retryCount + 1);
-      }
-
       return Promise.reject(error);
     }
   };
@@ -1206,900 +1180,6 @@ export const useTokenStore = defineStore("tokens", () => {
     });
   };
 
-  // 获取篝火营地信息
-  const sendClubGetInfo = (tokenId: string, params = {}) => {
-    return sendMessageWithPromise(tokenId, "club_getinfo", params);
-  };
-
-  // 获取篝火营地对手详情
-  const sendClubGetTargetTeam = (tokenId: string, params = {}) => {
-    return sendMessageWithPromise(tokenId, "club_gettargetteam", params);
-  };
-
-  // 篝火营地挑战对手
-  const sendClubAttack = (tokenId: string, params = {}) => {
-    return sendMessageWithPromise(tokenId, "club_attack", params);
-  };
-
-  // 篝火营地挑战空投
-  const sendClubAttackMonster = (tokenId: string, params = {}) => {
-    return sendMessageWithPromise(tokenId, "club_attackmonster", params);
-  };
-
-  // 俱乐部任务领取
-  const sendClubTaskClaim = (tokenId: string, params = {}) => {
-    return sendMessageWithPromise(tokenId, "club_taskclaim", params);
-  };
-
-  // 俱乐部升级等级
-  const sendClubUpgradeLevel = (tokenId: string, params = {}) => {
-    return sendMessageWithPromise(tokenId, "club_upgradelevel", params);
-  };
-
-  // 俱乐部领取等级奖励
-  const sendClubClaimLevelReward = (tokenId: string, params = {}) => {
-    return sendMessageWithPromise(tokenId, "club_claimlevelreward", params);
-  };
-
-  // 俱乐部抽奖
-  const sendClubDraw = (tokenId: string, params = {}) => {
-    return sendMessageWithPromise(tokenId, "club_draw", params);
-  };
-
-  // 获取 nmext 信息
-  const sendNmextGetInfo = (tokenId: string, params = {}) => {
-    return sendMessageWithPromise(tokenId, "nmext_getinfo", params);
-  };
-
-  // nmext 抽奖转盘
-  const sendNmextDrawTurntable = (tokenId: string, params = {}) => {
-    return sendMessageWithPromise(tokenId, "nmext_drawturntable", params);
-  };
-
-  // 盐罐之路助威
-  const sendSaltroadOutcheer = (tokenId: string, params = {}) => {
-  return sendMessageWithPromise(tokenId, "saltroad_outcheer", params);
-};
-
-// 周年庆签到
-const sendCelebrateSign = (tokenId: string, params = {}) => {
-  return sendMessageWithPromise(tokenId, "celebrate_sign", params);
-};
-
-// 周年庆领奖
-const sendCelebrateClaimpersonal = (tokenId: string, params = {}) => {
-  return sendMessageWithPromise(tokenId, "celebrate_claimpersonal", params);
-};
-
-// 周年庆分享
-const sendCelebrateShare = (tokenId: string, params = {}) => {
-  return sendMessageWithPromise(tokenId, "celebrate_share", params);
-};
-
-// 周年庆获取信息
-const sendCelebrateGetcelebrateinfo = (tokenId: string, params = {}) => {
-  return sendMessageWithPromise(tokenId, "celebrate_getcelebrateinfo", params);
-};
-
-// 周年庆领取全服奖励
-const sendCelebrateClaimfullserver = (tokenId: string, params = {}) => {
-  return sendMessageWithPromise(tokenId, "celebrate_claimfullserver", params);
-};
-
-// 活动拍照
-const sendActivityPhoto = (tokenId: string, params = {}) => {
-  return sendMessageWithPromise(tokenId, "activity_photo", params);
-};
-
-// 领取周年庆照片奖励
-const sendActivityClaimphotoreward = (tokenId: string, params = {}) => {
-  return sendMessageWithPromise(tokenId, "activity_claimphotoreward", params);
-};
-
-// 使用五一次数抽奖
-const sendActivityMaydayclaimbox = (tokenId: string, params = {}) => {
-  return sendMessageWithPromise(tokenId, "activity_maydayclaimbox", params);
-};
-
-// 领取五一次数抽奖
-const sendActivityMaydayclaimreward = (tokenId: string, params = {}) => {
-  return sendMessageWithPromise(tokenId, "activity_maydayclaimreward", params);
-};
-
-// 对战助威获取角色信息
-const sendApexGetroleinfo = (tokenId: string, params = {}) => {
-  return sendMessageWithPromise(tokenId, "apex_getroleinfo", params);
-};
-
-// 获取蟠桃任务
-const sendLegionGetPayloadTask = (tokenId: string, params = {}) => {
-  return sendMessageWithPromise(tokenId, "legion_getpayloadtask", params);
-};
-
-// 领取蟠桃任务（参数：taskId）
-const sendLegionClaimPayloadTask = (tokenId: string, params: any = { taskId: 0 }) => {
-  return sendMessageWithPromise(tokenId, "legion_claimpayloadtask", params);
-};
-
-// 领取蟠桃任务奖励（参数：taskGroup）
-const sendLegionClaimPayloadTaskProgress = (tokenId: string, params: any = { taskGroup: 0 }) => {
-  return sendMessageWithPromise(tokenId, "legion_claimpayloadtaskprogress", params);
-};
-
-  // 批量同意好友申请
-  const sendFriendBatchAgree = (tokenId: string, params = {}) => {
-    return sendMessageWithPromise(tokenId, "friend_batchagree", params);
-  };
-
-  // 发送军团商店购买商品
-  const sendLegionStoreBuyGoods = (tokenId: string, params = {}) => {
-    return sendMessageWithPromise(tokenId, "legion_storebuygoods", params);
-  };
-
-  // 发送领取珍宝阁每日免费奖励
-  const sendCollectionClaimFreeReward = (tokenId: string, params = {}) => {
-    return sendMessageWithPromise(tokenId, "collection_claimfreereward", params);
-  };
-
-  // 发送珍宝阁换购宝箱
-  const sendCollectionExchange = (tokenId: string, params = {}) => {
-    return sendMessageWithPromise(tokenId, "collection_exchange", params);
-  };
-
-  // 发送领取功法挂机奖励
-  const sendLegacyClaimHangup = (tokenId: string, params = {}) => {
-    return sendMessageWithPromise(tokenId, "legacy_claimhangup", params);
-  };
-
-  // 发送领取功法礼物
-  const sendLegacyClaimGift = (tokenId: string, params = {}) => {
-    return sendMessageWithPromise(tokenId, "legacy_claimgift", params);
-  };
-
-  // 发送领取功法特权奖励
-  const sendLegacyClaimChargeReward = (tokenId: string, params = {}) => {
-    return sendMessageWithPromise(tokenId, "legacy_claimchargereward", params);
-  };
-
-  // 发送提交密码
-  const sendRoleCommitPassword = (tokenId: string, params = {}) => {
-    return sendMessageWithPromise(tokenId, "role_commitpassword", params);
-  };
-
-  // 发送赠送功法
-  const sendLegacySendGift = (tokenId: string, params = {}) => {
-    return sendMessageWithPromise(tokenId, "legacy_sendgift", params);
-  };
-
-  // 发送获取功法赠送详情
-  const sendLegacyGetGifts = (tokenId: string, params = {}) => {
-    return sendMessageWithPromise(tokenId, "legacy_getgifts", params);
-  };
-
-  // 发送获取功法详情
-  const sendLegacyGetInfo = (tokenId: string, params = {}) => {
-    return sendMessageWithPromise(tokenId, "legacy_getinfo", params);
-  };
-
-  // 发送获取目标阵容信息
-  const sendRoleGetTargetTeam = (tokenId: string, params = {}) => {
-    return sendMessageWithPromise(tokenId, "role_gettargetteam", params);
-  };
-
-  // 发送激活功法图鉴
-  const sendLegacyActivate = (tokenId: string, params = {}) => {
-    return sendMessageWithPromise(tokenId, "legacy_activatebook", params);
-  };
-
-  // 发送获取军团信息
-  const sendLegionGetInfo = (tokenId: string, params = {}) => {
-    return sendMessageWithPromise(tokenId, "legion_getinfo", params);
-  };
-
-  // 发送获取盐场对手信息
-  const sendLegionGetOpponent = (tokenId: string, params = {}) => {
-    return sendMessageWithPromise(tokenId, "legion_getopponent", params);
-  };
-
-  // 发送获取盐场俱乐部信息
-  const sendLegionGetInfobyid = (tokenId: string, params = {}) => {
-    return sendMessageWithPromise(tokenId, "legion_getinfobyid", params);
-  };
-
-  // 发送获取盐场
-  const sendLegionGetBattlefield = (tokenId: string, params = {}) => {
-    return sendMessageWithPromise(tokenId, "legion_getbattlefield", params);
-  };
-
-  // 发送盐场报名
-  const sendLegionSignup = (tokenId: string, params = {}) => {
-    return sendMessageWithPromise(tokenId, "legion_signup", params);
-  };
-
-  // 发送俱乐部报名
-  const sendClubSignup = (tokenId: string, params = {}) => {
-    return sendMessageWithPromise(tokenId, "club_signup", params);
-  };
-
-  // 发送盐场入场
-  const sendWarEnterBattlefield = (tokenId: string, params = {}) => {
-    return sendMessageWithPromise(tokenId, "war_enterbattlefield", params);
-  };
-
-  // 发送盐场布阵
-  const sendWarSetBattleTeam = (tokenId: string, params = {}) => {
-    return sendMessageWithPromise(tokenId, "war_setbattleteam", params);
-  };
-
-  // 发送盐场队伍入场
-  const sendWarTeamSetBattleTeam = (tokenId: string, params = {}) => {
-    return sendMessageWithPromise(tokenId, "war_teamsetbattleteam", params);
-  };
-
-  // 发送获取噩梦信息
-  const sendNightmareGetRoleInfo = (tokenId: string, params = {}) => {
-    return sendMessageWithPromise(tokenId, "nightmare_getroleinfo", params);
-  };
-
-  // 发送十殿转盘
-  const sendNightmareClickTurntable = (tokenId: string, params = {}) => {
-    return sendMessageWithPromise(tokenId, "nightmare_clickturntable", params);
-  };
-
-  // 发送十殿转盘奖励次数
-  const sendNightmareClaimTurnRewardTimes = (tokenId: string, params = {}) => {
-    return sendMessageWithPromise(tokenId, "nightmare_claimturnrewardtimes", params);
-  };
-
-  // 发送十殿战斗
-  const sendNightmareFight = (tokenId: string, params = {}) => {
-    return sendMessageWithPromise(tokenId, "nightmare_fight", params);
-  };
-
-  // 发送设置十殿出战人员
-  const sendNightmareSetFighter = (tokenId: string, params = {}) => {
-    return sendMessageWithPromise(tokenId, "nightmare_setfighter", params);
-  };
-
-  // 发送十殿恢复
-  const sendNightmareRestore = (tokenId: string, params = {}) => {
-    return sendMessageWithPromise(tokenId, "nightmare_restore", params);
-  };
-
-  // 发送十殿图鉴奖励领取
-  const sendNightmareClaimBook = (tokenId: string, params = {}) => {
-    return sendMessageWithPromise(tokenId, "nightmare_claimbook", params);
-  };
-
-  // 发送十殿周奖励领取
-  const sendNightmareClaimWeekReward = (tokenId: string, params = {}) => {
-    return sendMessageWithPromise(tokenId, "nightmare_claimweekreward", params);
-  };
-
-  // 发送十殿解散
-  const sendNightmareDismiss = (tokenId: string, params = {}) => {
-    return sendMessageWithPromise(tokenId, "nightmare_dismiss", params);
-  };
-
-  // 发送获取角色队伍信息
-  const sendMatchteamGetRoleTeamInfo = (tokenId: string, params = {}) => {
-    return sendMessageWithPromise(tokenId, "matchteam_getroleteaminfo", params);
-  };
-
-  // 发送踢出队伍成员
-  const sendMatchteamKick = (tokenId: string, params = {}) => {
-    return sendMessageWithPromise(tokenId, "matchteam_kick", params);
-  };
-
-  // 发送打开队伍
-  const sendMatchteamOpenTeam = (tokenId: string, params = {}) => {
-    return sendMessageWithPromise(tokenId, "matchteam_openteam", params);
-  };
-
-  // 发送离开队伍
-  const sendMatchteamLeave = (tokenId: string, params = {}) => {
-    return sendMessageWithPromise(tokenId, "matchteam_leave", params);
-  };
-
-  // 发送保存预设队伍（切换阵容）
-  const sendPresetteamSaveTeam = (tokenId: string, params = {}) => {
-    return sendMessageWithPromise(tokenId, "presetteam_saveteam", params);
-  };
-
-  // 发送设置阵容
-  const sendTeamSetTeam = (tokenId: string, params = {}) => {
-    return sendMessageWithPromise(tokenId, "team_setteam", params);
-  };
-
-  // 发送加入队伍
-  const sendMatchTeamJoin = (tokenId: string, params = {}) => {
-    return sendMessageWithPromise(tokenId, "matchteam_join", params);
-  };
-
-  // 发转让队伍
-  const sendMatchTeamSetLeader = (tokenId: string, params = {}) => {
-    return sendMessageWithPromise(tokenId, "matchteam_setleader", params);
-  };
-
-  // 发送队伍成员准备
-  const sendMatchTeamMemberPrepare = (tokenId: string, params = {}) => {
-    return sendMessageWithPromise(tokenId, "matchteam_memberprepare", params);
-  };
-
-  // 发送获取队伍信息
-  const sendMatchTeamGetTeamInfo = (tokenId: string, params = {}) => {
-    return sendMessageWithPromise(tokenId, "matchteam_getteaminfo", params);
-  };
-
-  // 发送开始灯神战斗
-  const sendFightStartGenie = (tokenId: string, params = {}) => {
-    return sendMessageWithPromise(tokenId, "fight_startgenie", params);
-  };
-
-  // 发送开始关卡战斗（用于获取当前阵容信息）
-  const sendFightStartLevel = (tokenId: string, params = {}) => {
-    return sendMessageWithPromise(tokenId, "fight_startlevel", params);
-  };
-
-  // 发送扭蛋抽奖
-  const sendGachaDrawReward = (tokenId: string, params = {}) => {
-    return sendMessageWithPromise(tokenId, "gacha_drawreward", params);
-  };
-
-  // 领取扭蛋阶段奖励
-  const sendGachaClaimStageReward = (tokenId: string, params = {}) => {
-    return sendMessageWithPromise(tokenId, "gacha_claimstagereward", params);
-  };
-
-  // 获取扭蛋信息
-  const sendGachaGetInfo = (tokenId: string, params = {}) => {
-    return sendMessageWithPromise(tokenId, "gacha_getinfo", params);
-  };
-
-  // 发送英雄交换
-  const sendHeroExchange = (tokenId: string, params = {}) => {
-    return sendMessageWithPromise(tokenId, "hero_exchange", params);
-  };
-
-  // 发送神器装备
-  const sendArtifactLoad = (tokenId: string, params = {}) => {
-    return sendMessageWithPromise(tokenId, "artifact_load", params);
-  };
-
-  // 发送咸将升级
-  const sendHeroUpgradeLevel = (tokenId: string, params = {}) => {
-    return sendMessageWithPromise(tokenId, "hero_heroupgradelevel", params);
-  };
-
-  // 发送咸将模拟
-  const sendHeroSimulation = (tokenId: string, params = {}) => {
-    return sendMessageWithPromise(tokenId, "hero_simulation", params);
-  };
-
-  // 发送咸将升阶
-  const sendHeroUpgradeOrder = (tokenId: string, params = {}) => {
-    return sendMessageWithPromise(tokenId, "hero_heroupgradeorder", params);
-  };
-
-  // 发送计算英雄战力
-  const sendHeroCalcpowerbyteam = (tokenId: string, params = {}) => {
-    return sendMessageWithPromise(tokenId, "hero_calcpowerbyteam", params);
-  };
-
-  // 发送灯神扫荡
-  const sendGenieSweep = (tokenId: string, params = {}) => {
-    return sendMessageWithPromise(tokenId, "genie_sweep", params);
-  };
-
-  // 发送科技交换
-  const sendLegionExchangeResearch = (tokenId: string, params = {}) => {
-    return sendMessageWithPromise(tokenId, "legion_exchangeresearch", params);
-  };
-
-  // 发送军团研究
-  const sendLegionResearch = (tokenId: string, params = {}) => {
-    return sendMessageWithPromise(tokenId, "legion_research", params);
-  };
-
-  // 发送重置军团研究
-  const sendLegionResetResearch = (tokenId: string, params = {}) => {
-    return sendMessageWithPromise(tokenId, "legion_resetresearch", params);
-  };
-
-  // 发送获取预设队伍信息
-  const sendPresetteamGetInfo = (tokenId: string, params = {}) => {
-    return sendMessageWithPromise(tokenId, "presetteam_getinfo", params);
-  };
-
-  // 发送黑市周购买
-  const sendActivityBuyStoreGoods = (tokenId: string, params = {}) => {
-    return sendMessageWithPromise(tokenId, "activity_buystoregoods", params);
-  };
-
-  // 发送点击黑市购买
-  const sendStorePurchase = (tokenId: string, params = {}) => {
-    return sendMessageWithPromise(tokenId, "store_purchase", params);
-  };
-
-  // 发送设置黑市购买清单
-  const sendStoreSetPurchase = (tokenId: string, params = {}) => {
-    return sendMessageWithPromise(tokenId, "store_setpurchase", params);
-  };
-
-  // 发送获取黑市购买设置
-  const sendStoreGetPurchase = (tokenId: string, params = {}) => {
-    return sendMessageWithPromise(tokenId, "store_getpurchase", params);
-  };
-
-  // 发送领取宝箱奖励
-  const sendItemClaimBoxPointReward = (tokenId: string, params = {}) => {
-    return sendMessageWithPromise(tokenId, "item_claimboxpointreward", params);
-  };
-
-  // 发送批量领取宝箱奖励
-  const sendBatchClaimBoxPointReward = (tokenId: string, params = {}) => {
-    return sendMessageWithPromise(tokenId, "item_batchclaimboxpointreward", params);
-  };
-
-  // 发送获取活动信息
-  const sendActivityGet = (tokenId: string, params = {}) => {
-    return sendMessageWithPromise(tokenId, "activity_get", params);
-  };
-
-  // 发送活动购买商品
-  const sendActivityBuyGoods = (tokenId: string, params = { type: 1, goodsId: 8304 }) => {
-    return sendMessageWithPromise(tokenId, "activity_buygoods", params);
-  };
-
-  // 发送神器升星
-  const sendArtifactUpgradeStar = (tokenId: string, params = { heroId: 107, itemId: 13041 }) => {
-    return sendMessageWithPromise(tokenId, "artifact_upgradestar", params);
-  };
-
-  // 发送领取活动周奖励
-  const sendActivityClaimWeekActReward = (tokenId: string, params = {}) => {
-    const defaultParams = {
-      selectRewardsMap: { 0: 1 },
-      typ: 2
-    };
-    return sendMessageWithPromise(tokenId, "activity_claimweekactreward", { ...defaultParams, ...params });
-  };
-
-  // 发送计算红萃（参数与 gameCommands.js 一致，透传 params）
-  const sendRoleBackClaimReward = (tokenId: string, params = {}) => {
-    return sendMessageWithPromise(tokenId, "role_backclaimreward", params);
-  };
-
-  // 发送领取红萃奖励（参数与 gameCommands.js 一致，透传 params）
-  const sendActivityClaimRedQuenchReward = (tokenId: string, params = {}) => {
-    return sendMessageWithPromise(tokenId, "activity_claimredquenchreward", params);
-  };
-
-  // 发送获取拍手器（参数与 gameCommands.js 一致，透传 params）
-  const sendWarGuessGetGuessCoinReward = (tokenId: string, params = {}) => {
-    return sendMessageWithPromise(tokenId, "warguess_getguesscoinreward", params);
-  };
-
-  // 发送盐场竞猜（参数与 gameCommands.js 一致：{ legionId, guessCoin }）
-  const sendWarGuessStartGuess = (tokenId: string, params = {}) => {
-    return sendMessageWithPromise(tokenId, "warguess_startguess", params);
-  };
-
-  // 发送领取任务奖励
-  const sendActivityClaimTaskReward = (tokenId: string, params = {}) => {
-    return sendMessageWithPromise(tokenId, "activity_claimtaskreward", params);
-  };
-
-  // 发送获取活动游戏信息
-  const sendActivityGetActeGameInfo = (tokenId: string, params = {}) => {
-    return sendMessageWithPromise(tokenId, "activity_getactegameinfo", params);
-  };
-
-  // 发送领取活动游戏阶段奖励
-  const sendActivityActeGameStageClaim = (tokenId: string, params = {}) => {
-    return sendMessageWithPromise(tokenId, "activity_actegamestageclaim", params);
-  };
-
-  // 发送开始活动游戏
-  const sendActivityStarteGame = (tokenId: string, params = {}) => {
-    return sendMessageWithPromise(tokenId, "activity_startegame", params);
-  };
-
-  // 发送开始活动游戏（使用道具）
-  const sendActivityStartActeGame = (tokenId: string, params = {}) => {
-    return sendMessageWithPromise(tokenId, "activity_startactegame", params);
-  };
-
-  // 发送开始功法挂机
-  const sendLegacyBeginHangup = (tokenId: string, params = {}) => {
-    return sendMessageWithPromise(tokenId, "legacy_beginhangup", params);
-  };
-
-  // 发送活动通用购买商品
-  const sendActivityCommonBuyGoods = (tokenId: string, params = {}) => {
-    return sendMessageWithPromise(tokenId, "activity_commonbuygoods", params);
-  };
-
-  // 发送五一抽奖活动
-  const sendActivityMaydaylottery = (tokenId: string, params = {}) => {
-    return sendMessageWithPromise(tokenId, "activity_maydaylottery", params);
-  };
-
-  // 发送领取四圣签到奖励
-  const sendActivityClaimSignReward = (tokenId: string, params = {}) => {
-    return sendMessageWithPromise(tokenId, "activity_claimsignreward", params);
-  };
-
-  // 发送领取四圣通行证奖励
-  const sendActivityWarOrderRewardClaim = (tokenId: string, params = {}) => {
-    return sendMessageWithPromise(tokenId, "activity_warorderrewardclaim", params);
-  };
-
-  // 发送领取四圣任务奖励
-  const sendActivityWarOrderTaskClaim = (tokenId: string, params = {}) => {
-    return sendMessageWithPromise(tokenId, "activity_warordertaskclaim", params);
-  };
-
-  // 发送获取四圣通行证信息
-  const sendActivityWarOrderGet = (tokenId: string, params = {}) => {
-    return sendMessageWithPromise(tokenId, "activity_warorderget", params);
-  };
-
-  // 发送四圣抽奖
-  const sendActivityLottery = (tokenId: string, params = { times: 1 }) => {
-    return sendMessageWithPromise(tokenId, "activity_lottery", params);
-  };
-
-  // 发送四圣累计抽奖奖励领取
-  const sendActivityClaimLotteryCumulative = (tokenId: string, params = { id: 1 }) => {
-    return sendMessageWithPromise(tokenId, "activity_claimlotterycumulative", params);
-  };
-
-  // 发送获取抽奖信息
-  const sendActivityGetLotteryInfo = (tokenId: string, params = {}) => {
-    return sendMessageWithPromise(tokenId, "activity_getlotteryinfo", params);
-  };
-
-  // 发送活动兑换
-  const sendActivityExchange = (tokenId: string, params = {}) => {
-    return sendMessageWithPromise(tokenId, "activity_exchange", params);
-  };
-
-  // 发送使用金鱼助威道具
-  const sendAutumnUseItem = (tokenId: string, params = {}) => {
-    return sendMessageWithPromise(tokenId, "autumn_useitem", params);
-  };
-
-  // 发送购买鱼干
-  const sendTowerBuyEnergy = (tokenId: string, params = {}) => {
-    return sendMessageWithPromise(tokenId, "tower_buyenergy", params);
-  };
-
-  // 发送神具主动升级
-  const sendLordWeaponUpgradeActiveSkillLevel = (tokenId: string, params = {}) => {
-    return sendMessageWithPromise(tokenId, "lordweapon_upgradeactiveskilllevel", params);
-  };
-
-  // 发送神具被动升级
-  const sendLordWeaponUpgradePassiveSkillLevel = (tokenId: string, params = {}) => {
-    return sendMessageWithPromise(tokenId, "lordweapon_upgradepassiveskilllevel", params);
-  };
-
-  // 发送主公武器解锁
-  const sendLordWeaponUnlockt = (tokenId: string, params = {}) => {
-    return sendMessageWithPromise(tokenId, "lordweapon_unlockt", params);
-  };
-
-  // 发送主公武器解锁（新命令）
-  const sendLordWeaponUnlock = (tokenId: string, params = {}) => {
-    return sendMessageWithPromise(tokenId, "lordweapon_unlock", params);
-  };
-
-  // 发送主公武器获取
-  const sendLordWeaponGet = (tokenId: string, params = {}) => {
-    return sendMessageWithPromise(tokenId, "lordweapon_get", params);
-  };
-
-  // 发送水晶升级
-  const sendTrumpUpgrade = (tokenId: string, params = {}) => {
-    return sendMessageWithPromise(tokenId, "trump_upgrade", params);
-  };
-
-  // 发送装备批量升级
-  const sendEquipmentBatchUpgradeLevel = (tokenId: string, params = {}) => {
-    return sendMessageWithPromise(tokenId, "equipment_batchupgradelevel", params);
-  };
-
-  // 发送切换洗练方案
-  const sendEquipmentChangeQuench = (tokenId: string, params = {}) => {
-    return sendMessageWithPromise(tokenId, "equipment_changequench", params);
-  };
-
-  // 发送英雄技能觉醒
-  const sendHeroSkillAwake = (tokenId: string, params = {}) => {
-    return sendMessageWithPromise(tokenId, "hero_skillawake", params);
-  };
-
-  // 发送挂机升级
-  const sendSystemHangupUpgrade = (tokenId: string, params = {}) => {
-    return sendMessageWithPromise(tokenId, "system_hangupupgrade", params);
-  };
-
-  // 发送购买物品
-  const sendSystemBuyItem = (tokenId: string, params = {}) => {
-    return sendMessageWithPromise(tokenId, "system_buyitem", params);
-  };
-
-  // 发送重命名
-  const sendSystemEditName = (tokenId: string, params = {}) => {
-    return sendMessageWithPromise(tokenId, "system_editname", params);
-  };
-
-  // 发送武将升星
-  const sendHeroUpgradeStar = (tokenId: string, params = {}) => {
-    return sendMessageWithPromise(tokenId, "hero_heroupgradestar", params);
-  };
-
-  // 发送英雄合成
-  const sendHeroSynthetic = (tokenId: string, params = {}) => {
-    return sendMessageWithPromise(tokenId, "hero_synthetic", params);
-  };
-
-  // 发送图鉴升级
-  const sendBookUpgrade = (tokenId: string, params = {}) => {
-    return sendMessageWithPromise(tokenId, "book_upgrade", params);
-  };
-
-  // 发送图鉴批量升级
-  const sendBookBatchUpgrade = (tokenId: string, params = {}) => {
-    return sendMessageWithPromise(tokenId, "book_batchupgrade", params);
-  };
-
-  // 发送图鉴领取积分奖励
-  const sendBookClaimPointReward = (tokenId: string, params = {}) => {
-    return sendMessageWithPromise(tokenId, "book_claimpointreward", params);
-  };
-
-  // 发送融合盒领取融合进度
-  const sendMergeboxClaimMergeProgress = (tokenId: string, params = {}) => {
-    return sendMessageWithPromise(tokenId, "mergebox_claimmergeprogress", params);
-  };
-
-  // 发送融合盒领取消耗进度
-  const sendMergeboxClaimCostProgress = (tokenId: string, params = {}) => {
-    return sendMessageWithPromise(tokenId, "mergebox_claimcostprogress", params);
-  };
-
-  // 发送融合盒领取免费能量
-  const sendMergeboxClaimFreeEnergy = (tokenId: string, params = {}) => {
-    return sendMessageWithPromise(tokenId, "mergebox_claimfreeenergy", params);
-  };
-
-  // 发送进化塔领取任务
-  const sendEvotowerClaimTask = (tokenId: string, params = {}) => {
-    return sendMessageWithPromise(tokenId, "evotower_claimtask", params);
-  };
-
-  // 发送进化塔领取军团特权
-  const sendEvotowerClaimLegionPrivilege = (tokenId: string, params = {}) => {
-    return sendMessageWithPromise(tokenId, "evotower_claimlegionprivilege", params);
-  };
-
-  // 发送获取进化塔军团成员信息
-  const sendEvotowerGetLegionJoinMembers = (tokenId: string, params = {}) => {
-    return sendMessageWithPromise(tokenId, "evotower_getlegionjoinmembers", params);
-  };
-
-  // 发送进化塔领取俱乐部任务奖励
-  const sendEvotowerClaimLegionTask = (tokenId: string, params = {}) => {
-    return sendMessageWithPromise(tokenId, "evotower_claimlegiontask", params);
-  };
-
-  // 发送领取怪异塔爬塔奖励
-  const sendActivityBattlepassRewardClaim = (tokenId: string, params = {}) => {
-    return sendMessageWithPromise(tokenId, "activity_battlepassrewardclaim", params);
-  };
-
-  // 发送融合盒合并物品
-  const sendMergeboxMergeItem = (tokenId: string, params = {}) => {
-    return sendMessageWithPromise(tokenId, "mergebox_mergeitem", params);
-  };
-
-  // 发送融合盒开盒
-  const sendMergeboxOpenBox = (tokenId: string, params = {}) => {
-    return sendMessageWithPromise(tokenId, "mergebox_openbox", params);
-  };
-
-  // 发送塔开始
-  const sendTowersStart = (tokenId: string, params = {}) => {
-    return sendMessageWithPromise(tokenId, "towers_start", params);
-  };
-
-  // 发送塔战斗
-  const sendTowersFight = (tokenId: string, params = {}) => {
-    return sendMessageWithPromise(tokenId, "towers_fight", params);
-  };
-
-  // 发送塔信息获取
-  const sendTowersGetInfo = (tokenId: string, params = {}) => {
-    return sendMessageWithPromise(tokenId, "towers_getinfo", params);
-  };
-
-  // 发送领取所有邮件附件
-  const sendMailClaimAllAttachment = (tokenId: string, params = {}) => {
-    return sendMessageWithPromise(tokenId, "mail_claimallattachment", params);
-  };
-
-  // 发送打开道具包
-  const sendItemOpenPack = (tokenId: string, params = {}) => {
-    return sendMessageWithPromise(tokenId, "item_openpack", params);
-  };
-
-  // 发送开宝箱
-  const sendItemOpenBox = (tokenId: string, params = {}) => {
-    return sendMessageWithPromise(tokenId, "item_openbox", params);
-  };
-
-  // 发送使用道具
-  const sendItemConsume = (tokenId: string, params = {}) => {
-    return sendMessageWithPromise(tokenId, "item_consume", params);
-  };
-
-  // 发送领取挂机层数奖励
-  const sendClaimHangupOrder = (tokenId: string, params = {}) => {
-    return sendMessageWithPromise(tokenId, "system_claimhanguporder", params);
-  };
-
-  // 发送领取CDK奖励
-  const sendClaimCdkReward = (tokenId: string, params = {}) => {
-    return sendMessageWithPromise(tokenId, "system_claimcdkreward", params);
-  };
-
-  // 发送领取CDK奖励（系统）
-  const sendSystemClaimCdkReward = (tokenId: string, params = {}) => {
-    return sendMessageWithPromise(tokenId, "system_claimcdkreward", params);
-  };
-
-  // 发送领取累充奖励
-  const sendClaimTotalReward = (tokenId: string, params = {}) => {
-    return sendMessageWithPromise(tokenId, "common_claimtotalreward", params);
-  };
-
-  // 发送开启星 pack（世界杯活动）
-  const sendSaltcup26OpenStarPack = (tokenId: string, params = {}) => {
-    return sendMessageWithPromise(tokenId, "saltcup26_openstarpack", params);
-  };
-
-  // 发送竞猜下注（世界杯活动）
-  const sendSaltcup26PlaceBet = (tokenId: string, params = {}) => {
-    return sendMessageWithPromise(tokenId, "saltcup26_placebet", params);
-  };
-
-  // 发送获取竞猜信息（世界杯活动）
-  const sendSaltcup26GetBetInfo = (tokenId: string, params = {}) => {
-    return sendMessageWithPromise(tokenId, "saltcup26_getbetinfo", params);
-  };
-
-  // 发送对战助威
-  const sendApexVote = (tokenId: string, params = {}) => {
-    return sendMessageWithPromise(tokenId, "apex_vote", params);
-  };
-
-  // 发送对战竞猜名单
-  const sendApexGetGuessList = (tokenId: string, params = {}) => {
-    return sendMessageWithPromise(tokenId, "apex_getguesslist", params);
-  };
-
-  // 发送对战竞猜
-  const sendApexGuess = (tokenId: string, params = {}) => {
-    return sendMessageWithPromise(tokenId, "apex_guess", params);
-  };
-
-  // 发送激活宠物图鉴
-  const sendPetActivateBook = (tokenId: string, params = {}) => {
-    return sendMessageWithPromise(tokenId, "pet_activatebook", params);
-  };
-
-  // 发送领取宠物图鉴奖励
-  const sendPetClaimBookReward = (tokenId: string, params = {}) => {
-    return sendMessageWithPromise(tokenId, "pet_claimbookreward", params);
-  };
-
-  // 发送宠物使用经验道具
-  const sendPetUseExpItem = (tokenId: string, params = {}) => {
-    return sendMessageWithPromise(tokenId, "pet_useexpitem", params);
-  };
-
-  // 发送世界杯详情
-  const sendSaltcup26GetInfo = (tokenId: string, params = {}) => {
-    return sendMessageWithPromise(tokenId, "saltcup26_getinfo", params);
-  };
-
-  // 发送世界杯选择球星
-  const sendSaltcup26SelectStar = (tokenId: string, params = {}) => {
-    return sendMessageWithPromise(tokenId, "saltcup26_selectstar", params);
-  };
-
-  // 发送报名联赛（世界杯活动）
-  const sendSaltcup26SignupLeague = (tokenId: string, params = {}) => {
-    return sendMessageWithPromise(tokenId, "saltcup26_signupleague", params);
-  };
-
-  // 发送领取比赛奖励（世界杯活动）
-  const sendSaltcup26ClaimMatchReward = (tokenId: string, params: { scheduleId: number }) => {
-    return sendMessageWithPromise(tokenId, "saltcup26_claimmatchreward", params);
-  };
-
-  // 发送领取周球星卡（世界杯活动）
-  const sendSaltcup26ClaimWeeklyPack = (tokenId: string, params: { weekId: number }) => {
-    return sendMessageWithPromise(tokenId, "saltcup26_claimweeklypack", params);
-  };
-
-  // 发送武将上阵/下阵
-  const sendHeroGoIntoBattle = (tokenId: string, params = {}) => {
-    return sendMessageWithPromise(tokenId, "hero_gointobattle", params);
-  };
-
-  // 发送英雄重生
-  const sendHeroRebirth = (tokenId: string, params = {}) => {
-    return sendMessageWithPromise(tokenId, "hero_rebirth", params);
-  };
-
-  // 发送英雄下阵
-  const sendHeroGoBackBattle = (tokenId: string, params = {}) => {
-    return sendMessageWithPromise(tokenId, "hero_gobackbattle", params);
-  };
-
-  // 发送地牢选择英雄
-  const sendDungeonSelectHero = (tokenId: string, params = {}) => {
-    return sendMessageWithPromise(tokenId, "dungeon_selecthero", params);
-  };
-
-  // 发送主公升级
-  const sendHeroLordUpgradeLevel = (tokenId: string, params = {}) => {
-    return sendMessageWithPromise(tokenId, "hero_lordupgradelevel", params);
-  };
-
-  // 发送主公进阶
-  const sendHeroLordUpgradeOrder = (tokenId: string, params = {}) => {
-    return sendMessageWithPromise(tokenId, "hero_lordupgradeorder", params);
-  };
-
-  // 发送购买咸鱼币订单
-  const sendChargeCreateOrder = (tokenId: string, params = {}) => {
-    return sendMessageWithPromise(tokenId, "charge_createorder", params);
-  };
-
-  // 发送宝库Boss战斗
-  const sendBossTowerStartBoss = (tokenId: string, params = {}) => {
-    return sendMessageWithPromise(tokenId, "bosstower_startboss", params);
-  };
-
-  // 发送获取宝库信息
-  const sendBossTowerGetInfo = (tokenId: string, params = {}) => {
-    return sendMessageWithPromise(tokenId, "bosstower_getinfo", params);
-  };
-
-  // 发送搜索宝库队伍
-  const sendBossTowerSearchTeam = (tokenId: string, params = {}) => {
-    return sendMessageWithPromise(tokenId, "bosstower_searchteam", params);
-  };
-
-  // 发送领取宝库奖励
-  const sendBossTowerClaimReward = (tokenId: string, params = {}) => {
-    return sendMessageWithPromise(tokenId, "bosstower_claimreward", params);
-  };
-
-  // 发送宝库使用钥匙
-  const sendBossTowerStartBox = (tokenId: string, params = {}) => {
-    return sendMessageWithPromise(tokenId, "bosstower_startbox", params);
-  };
-
-  // 发送宝库使用boom
-  const sendBossTowerBoom = (tokenId: string, params = {}) => {
-    return sendMessageWithPromise(tokenId, "bosstower_boom", params);
-  };
-
   // 发送自定义游戏消息
   const sendGameMessage = (
     tokenId: string,
@@ -2178,7 +1258,7 @@ const sendLegionClaimPayloadTaskProgress = (tokenId: string, params: any = { tas
         return { success: false, message: "导入数据格式错误" };
       }
     } catch (error) {
-      return { success: false, message: "导入失败：" + error.message };
+      return { success: false, message: `导入失败：${error.message}` };
     }
   };
 
@@ -2207,6 +1287,8 @@ const sendLegionClaimPayloadTaskProgress = (tokenId: string, params: any = { tas
         token.importMethod === "url" ||
         token.importMethod === "bin" ||
         token.importMethod === "wxQrcode" ||
+        token.importMethod === "mobile" ||
+        token.importMethod === "wxForceLogout" ||
         token.upgradedToPermanent
       ) {
         return false;
@@ -2234,7 +1316,9 @@ const sendLegionClaimPayloadTaskProgress = (tokenId: string, params: any = { tas
       !token.upgradedToPermanent &&
       token.importMethod !== "url" &&
       token.importMethod !== "bin" &&
-      token.importMethod !== "wxQrcode"
+      token.importMethod !== "wxQrcode" &&
+      token.importMethod !== "mobile" &&
+      token.importMethod !== "wxForceLogout"
     ) {
       updateToken(tokenId, {
         upgradedToPermanent: true,
@@ -2336,7 +1420,7 @@ const sendLegionClaimPayloadTaskProgress = (tokenId: string, params: any = { tas
       // 统计连接状态
       const tokenCounts = new Map();
       Object.values(wsConnections.value).forEach((connection) => {
-        stats[connection.status + "Count"]++;
+        stats[`${connection.status}Count`]++;
 
         // 检测重复token
         const count = tokenCounts.get(connection.tokenId) || 0;
@@ -2437,6 +1521,17 @@ const sendLegionClaimPayloadTaskProgress = (tokenId: string, params: any = { tas
     // 设置跨标签页监听
     setupCrossTabListener();
 
+    // 设置限流等待回调
+    setAuthUserRateLimiterCallback((waitTimeMs: number, queueSize: number) => {
+      const waitSeconds = Math.ceil(waitTimeMs / 1000);
+      $emit.emit("token:refresh:waiting", {
+        waitTimeMs,
+        waitSeconds,
+        queueSize,
+        timestamp: Date.now(),
+      });
+    });
+
     tokenLogger.info("Token Store 初始化完成，连接监控已启动");
   };
   const setBattleVersion = (version: number | null) => {
@@ -2457,7 +1552,7 @@ const sendLegionClaimPayloadTaskProgress = (tokenId: string, params: any = { tas
    */
   const createTokenGroup = (name: string, color: string = "#1677ff") => {
     const group: TokenGroup = {
-      id: "group_" + Date.now() + Math.random().toString(36).slice(2),
+      id: `group_${Date.now()}${Math.random().toString(36).slice(2)}`,
       name,
       color,
       tokenIds: [],
@@ -2586,185 +1681,7 @@ const sendLegionClaimPayloadTaskProgress = (tokenId: string, params: any = { tas
     sendSignIn,
     sendClaimDailyReward,
     sendGetTeamInfo,
-    sendLegionStoreBuyGoods,
-    sendCollectionClaimFreeReward,
-    sendCollectionExchange,
-    sendLegacyClaimHangup,
-    sendLegacyClaimGift,
-    sendLegacyClaimChargeReward,
-    sendRoleCommitPassword,
-    sendLegacySendGift,
-    sendLegacyGetGifts,
-    sendLegacyGetInfo,
-    sendRoleGetTargetTeam,
-    sendLegacyActivate,
-    sendLegionGetInfo,
-    sendLegionGetOpponent,
-    sendLegionGetInfobyid,
-    sendLegionGetBattlefield,
-    sendLegionSignup,
-    sendClubSignup,
-    sendWarEnterBattlefield,
-    sendWarSetBattleTeam,
-    sendWarTeamSetBattleTeam,
-    sendNightmareGetRoleInfo,
-    sendNightmareClickTurntable,
-    sendNightmareClaimTurnRewardTimes,
-    sendNightmareFight,
-    sendNightmareSetFighter,
-    sendNightmareRestore,
-    sendNightmareClaimBook,
-    sendNightmareClaimWeekReward,
-    sendMatchteamGetRoleTeamInfo,
-    sendMatchteamKick,
-    sendMatchteamOpenTeam,
-    sendMatchteamLeave,
-    sendPresetteamSaveTeam,
-    sendPresetteamGetInfo,
-    sendTeamSetTeam,
-    sendMatchTeamJoin,
-    sendMatchTeamSetLeader,
-    sendMatchTeamMemberPrepare,
-    sendMatchTeamGetTeamInfo,
-    sendFightStartGenie,
-    sendFightStartLevel,
-    sendGachaDrawReward,
-    sendGachaClaimStageReward,
-    sendGachaGetInfo,
-    sendHeroExchange,
-    sendArtifactLoad,
-    sendHeroUpgradeLevel,
-    sendHeroLordUpgradeLevel,
-    sendHeroSimulation,
-    sendHeroUpgradeOrder,
-    sendHeroLordUpgradeOrder,
-    sendHeroCalcpowerbyteam,
-    sendGenieSweep,
-    sendLegionExchangeResearch,
-    sendLegionResearch,
-    sendLegionResetResearch,
-    sendActivityBuyStoreGoods,
-    sendStorePurchase,
-    sendStoreSetPurchase,
-    sendStoreGetPurchase,
-    sendItemClaimBoxPointReward,
-    sendBatchClaimBoxPointReward,
-    sendActivityGet,
-    sendActivityBuyGoods,
-    sendArtifactUpgradeStar,
-    sendActivityClaimWeekActReward,
-    sendRoleBackClaimReward,
-    sendActivityClaimRedQuenchReward,
-    sendWarGuessGetGuessCoinReward,
-    sendWarGuessStartGuess,
-    sendActivityClaimTaskReward,
-    sendActivityGetActeGameInfo,
-    sendActivityActeGameStageClaim,
-    sendActivityStarteGame,
-    sendActivityStartActeGame,
-    sendLegacyBeginHangup,
-    sendActivityCommonBuyGoods,
-    sendActivityMaydaylottery,
-    sendActivityClaimSignReward,
-    sendActivityWarOrderRewardClaim,
-    sendActivityWarOrderTaskClaim,
-    sendActivityWarOrderGet,
-    sendActivityLottery,
-    sendActivityClaimLotteryCumulative,
-    sendActivityGetLotteryInfo,
-    sendActivityExchange,
-    sendAutumnUseItem,
-    sendTowerBuyEnergy,
-    sendLordWeaponUpgradeActiveSkillLevel,
-    sendLordWeaponUpgradePassiveSkillLevel,
-    sendLordWeaponUnlockt,
-    sendLordWeaponUnlock,
-    sendLordWeaponGet,
-    sendTrumpUpgrade,
-    sendEquipmentBatchUpgradeLevel,
-    sendHeroSkillAwake,
-    sendSystemHangupUpgrade,
-    sendSystemBuyItem,
-    sendSystemEditName,
-    sendHeroUpgradeStar,
-    sendHeroSynthetic,
-    sendBookUpgrade,
-    sendBookClaimPointReward,
-    sendMergeboxClaimMergeProgress,
-    sendMergeboxClaimCostProgress,
-    sendMergeboxClaimFreeEnergy,
-    sendEvotowerClaimTask,
-    sendEvotowerClaimLegionPrivilege,
-    sendEvotowerGetLegionJoinMembers,
-    sendEvotowerClaimLegionTask,
-    sendActivityBattlepassRewardClaim,
-    sendMergeboxMergeItem,
-    sendMergeboxOpenBox,
-    sendTowersStart,
-    sendTowersFight,
-    sendTowersGetInfo,
-    sendMailClaimAllAttachment,
-    sendItemOpenPack,
-    sendItemOpenBox,
-    sendItemConsume,
-    sendClaimHangupOrder,
-    sendClaimCdkReward,
-    sendSystemClaimCdkReward,
-    sendClaimTotalReward,
-    sendSaltcup26GetInfo,
-    sendSaltcup26SelectStar,
-    sendSaltcup26OpenStarPack,
-    sendSaltcup26PlaceBet,
-    sendSaltcup26GetBetInfo,
-    sendApexVote,
-    sendApexGetGuessList,
-    sendApexGuess,
-    sendPetActivateBook,
-    sendPetClaimBookReward,
-    sendPetUseExpItem,
-    sendEquipmentChangeQuench,
-    sendSaltcup26SignupLeague,
-    sendSaltcup26ClaimMatchReward,
-    sendSaltcup26ClaimWeeklyPack,
-    sendHeroGoIntoBattle,
-    sendHeroGoBackBattle,
-    sendHeroRebirth,
-    sendDungeonSelectHero,
-    sendChargeCreateOrder,
-    sendBossTowerStartBoss,
-    sendBossTowerGetInfo,
-    sendBossTowerSearchTeam,
-    sendBossTowerClaimReward,
-    sendBossTowerStartBox,
-    sendBossTowerBoom,
     sendGameMessage,
-
-    // 篝火营地方法
-    sendClubGetInfo,
-    sendClubGetTargetTeam,
-    sendClubAttack,
-    sendClubAttackMonster,
-    sendClubTaskClaim,
-    sendClubUpgradeLevel,
-    sendClubClaimLevelReward,
-    sendClubDraw,
-    sendNmextGetInfo,
-    sendNmextDrawTurntable,
-    sendSaltroadOutcheer,
-sendCelebrateSign,
-sendCelebrateClaimpersonal,
-sendCelebrateShare,
-sendCelebrateGetcelebrateinfo,
-sendCelebrateClaimfullserver,
-sendActivityPhoto,
-sendActivityClaimphotoreward,
-sendActivityMaydayclaimbox,
-sendActivityMaydayclaimreward,
-sendApexGetroleinfo,
-    sendLegionGetPayloadTask,
-    sendLegionClaimPayloadTask,
-    sendLegionClaimPayloadTaskProgress,
-    sendFriendBatchAgree,
 
     // 工具方法
     exportTokens,
@@ -2831,7 +1748,7 @@ sendApexGetroleinfo,
         const token = gameTokens.value.find((t) => t.id === tokenId);
         if (token) {
           // 故意创建第二个连接进行测试
-          createWebSocketConnection(tokenId + "_test", token.token);
+          createWebSocketConnection(`${tokenId}_test`, token.token);
         }
       },
     },

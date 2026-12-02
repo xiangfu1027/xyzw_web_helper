@@ -15,46 +15,6 @@
 
         <div class="nav-menu">
           <router-link
-            to="/admin/shidian"
-            class="nav-item"
-            active-class="active"
-          >
-            <n-icon>
-              <LockClosedSharp />
-            </n-icon>
-            <span>十殿</span>
-          </router-link>
-          <router-link
-            to="/admin/common-tasks"
-            class="nav-item"
-            active-class="active"
-          >
-            <n-icon>
-              <Flash />
-            </n-icon>
-            <span>常用任务</span>
-          </router-link>
-          <router-link
-            to="/admin/fish-helper"
-            class="nav-item"
-            active-class="active"
-          >
-            <n-icon>
-              <Fish />
-            </n-icon>
-            <span>一键金鱼</span>
-          </router-link>
-          <router-link
-            to="/admin/token-group"
-            class="nav-item"
-            active-class="active"
-          >
-            <n-icon>
-              <Cube />
-            </n-icon>
-            <span>Token 分组</span>
-          </router-link>
-          <router-link
             to="/admin/dashboard"
             class="nav-item"
             active-class="active"
@@ -91,6 +51,16 @@
             <span>批量日常</span>
           </router-link>
           <router-link
+            to="/admin/PushingLevels"
+            class="nav-item"
+            active-class="active"
+          >
+            <n-icon>
+              <ArrowUpCircle />
+            </n-icon>
+            <span>主线推关</span>
+          </router-link>
+          <router-link
             to="/admin/message-test"
             class="nav-item"
             active-class="active"
@@ -100,7 +70,23 @@
             </n-icon>
             <span>消息测试</span>
           </router-link>
-          <router-link to="/admin/legion-war" class="nav-item" active-class="active"  v-if="isNowInLegionWarTime()" >
+          <!-- Full backup / restore entry -->
+          <router-link
+            to="/admin/backup"
+            class="nav-item"
+            active-class="active"
+          >
+            <n-icon>
+              <Archive />
+            </n-icon>
+            <span>备份恢复</span>
+          </router-link>
+          <router-link
+            to="/admin/legion-war"
+            class="nav-item"
+            active-class="active"
+            v-if="isNowInLegionWarTime()"
+          >
             <n-icon>
               <LockOpen />
             </n-icon>
@@ -136,46 +122,6 @@
       style="width: 260px"
     >
       <div class="drawer-menu">
-        <router-link
-          to="/admin/shidian"
-          class="drawer-item"
-          @click="isMobileMenuOpen = false"
-        >
-          <n-icon>
-            <LockClosedSharp />
-          </n-icon>
-          <span>十殿</span>
-        </router-link>
-        <router-link
-          to="/admin/common-tasks"
-          class="drawer-item"
-          @click="isMobileMenuOpen = false"
-        >
-          <n-icon>
-            <Flash />
-          </n-icon>
-          <span>常用任务</span>
-        </router-link>
-        <router-link
-          to="/admin/fish-helper"
-          class="drawer-item"
-          @click="isMobileMenuOpen = false"
-        >
-          <n-icon>
-            <Fish />
-          </n-icon>
-          <span>一键金鱼</span>
-        </router-link>
-        <router-link
-          to="/admin/token-group"
-          class="drawer-item"
-          @click="isMobileMenuOpen = false"
-        >
-          <n-icon>
-            <Cube />
-          </n-icon>
-          <span>Token 分组</span>
-        </router-link>
         <router-link
           to="/admin/dashboard"
           class="drawer-item"
@@ -227,6 +173,16 @@
           <span>批量日常</span>
         </router-link>
         <router-link
+          to="/admin/PushingLevels"
+          class="drawer-item"
+          @click="isMobileMenuOpen = false"
+        >
+          <n-icon>
+            <ArrowUpCircle />
+          </n-icon>
+          <span>主线推关</span>
+        </router-link>
+        <router-link
           to="/admin/message-test"
           class="drawer-item"
           @click="isMobileMenuOpen = false"
@@ -236,12 +192,27 @@
           </n-icon>
           <span>消息测试</span>
         </router-link>
-          <router-link to="/admin/legion-war" class="nav-item" active-class="active"  v-if="isNowInLegionWarTime()" >
-            <n-icon>
-              <LockOpen />
-            </n-icon>
-            <span>实时盐场</span>
-          </router-link>
+        <router-link
+          to="/admin/backup"
+          class="drawer-item"
+          @click="isMobileMenuOpen = false"
+        >
+          <n-icon>
+            <Archive />
+          </n-icon>
+          <span>备份恢复</span>
+        </router-link>
+        <router-link
+          to="/admin/legion-war"
+          class="nav-item"
+          active-class="active"
+          v-if="isNowInLegionWarTime()"
+        >
+          <n-icon>
+            <LockOpen />
+          </n-icon>
+          <span>实时盐场</span>
+        </router-link>
         <router-link
           to="/admin/profile"
           class="drawer-item"
@@ -262,29 +233,25 @@
 
 <script setup>
 import {
-  useTokenStore,
-  selectedToken,
-  selectedTokenId,
-} from "@/stores/tokenStore";
-import ThemeToggle from "@/components/Common/ThemeToggle.vue";
-import {
-  Home,
-  PersonCircle,
-  Cube,
-  Settings,
-  ChevronDown,
+  Archive,
+  ArrowUpCircle,
   ChatbubbleEllipsesSharp,
-  LockClosedSharp,LockOpen,
-  Menu,
+  ChevronDown,
+  Cube,
+  Home,
   Layers,
-  Fish,
-  Flash,
+  LockOpen,
+  Menu,
+  PersonCircle,
+  Settings,
 } from "@vicons/ionicons5";
+import { useMessage } from "naive-ui";
+import { ref } from "vue";
 
-import { useRouter } from 'vue-router'
-import { useMessage } from 'naive-ui'
-import { ref } from 'vue'
-import { isNowInLegionWarTime } from '@/utils/clubBattleUtils'
+import { useRouter } from "vue-router";
+import ThemeToggle from "@/components/Common/ThemeToggle.vue";
+import { selectedToken, useTokenStore } from "@/stores/tokenStore";
+import { isNowInLegionWarTime } from "@/utils/clubBattleUtils";
 
 const tokenStore = useTokenStore();
 const router = useRouter();
