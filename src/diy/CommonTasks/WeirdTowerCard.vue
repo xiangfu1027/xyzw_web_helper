@@ -34,6 +34,7 @@
             <CustomizedCard 
               mode="button-number-input" 
               name="执行间隔(ms)" 
+              :help="'1. 本项为输入框，单位毫秒\n2. 用作每条命令之间的等待及批量轮次间隔\n3. 默认1200ms，值越大越慢越稳'"
               v-model:inputValue="commandDelay" 
               placeholder="输入间隔毫秒" 
               @update:inputValue="handleCommandDelayInput" 
@@ -41,6 +42,7 @@
             <CustomizedCard 
               mode="button" 
               name="开始爬塔" 
+              :help="'1. 要求已选Token、活动开启且能量大于0\n2. 最多100次或60秒：evotower_getinfo→evotower_readyfight→evotower_fight\n3. 每章首层通关时 evotower_claimreward\n4. 结束领取 mergebox_claimfreeenergy 免费道具'"
               :disabled="!selectedTokenId || isRunning || towerEnergy <= 0"
               :loading="isRunning"
               @button-click="startTowerClimb" 
@@ -48,24 +50,28 @@
             <CustomizedCard 
               mode="button" 
               name="停止爬塔" 
+              :help="'1. 置停止标记并清除超时\n2. 当前一轮结束后不再发送 evotower_fight\n3. 仅对单个Token的开始爬塔生效'"
               :disabled="!selectedTokenId || !isRunning"
               @button-click="stopTowerClimb" 
             />
             <CustomizedCard 
               mode="button" 
               name="刷新信息" 
+              :help="'1. 校验已选Token且WebSocket已连接\n2. 发送 evotower_getinfo 获取塔信息\n3. 再发 role_getroleinfo 刷新角色数据'"
               :disabled="!selectedTokenId || isRunning"
               @button-click="refreshTowerInfo" 
             />
             <CustomizedCard 
               mode="button" 
               name="一键使用道具" 
+              :help="'1. mergebox_getinfo 与 evotower_getinfo 读取已用/剩余次数\n2. 剩余为0直接结束\n3. 按已用次数选格子发送 mergebox_openbox，直至用完或停止\n4. 最后 mergebox_claimcostprogress 领奖'"
               :disabled="!selectedTokenId || isRunning || isUsingItems || isMerging"
               @button-click="startUseItems" 
             />
             <CustomizedCard 
               mode="button" 
               :name="isMerging ? '合成中...' : '一键合成'" 
+              :help="'1. 每轮 mergebox_getinfo 并领取 mergebox_claimmergeprogress 可领奖励\n2. 无两件相同物品则结束\n3. 8级以上 mergebox_automergeitem；否则两两 mergebox_mergeitem\n4. 最多20轮或60秒'"
               :disabled="!selectedTokenId || isRunning || isUsingItems || isMerging"
               @button-click="autoMergeItems" 
             />
@@ -73,6 +79,7 @@
               v-if="isUsingItems"
               mode="button" 
               name="停止使用"
+              :help="'1. 置停止标记并清除超时\n2. 停止后续 mergebox_openbox 使用\n3. 已发出的命令仍会完成'"
               :disabled="!selectedTokenId"
               @button-click="stopUsingItems" 
             />
@@ -80,30 +87,35 @@
               v-if="isMerging"
               mode="button" 
               name="停止合成"
+              :help="'1. 置停止标记并清除超时\n2. 停止后续合成循环\n3. 已发出的合成命令仍会完成'"
               :disabled="!selectedTokenId"
               @button-click="stopAutoMerge" 
             />
             <CustomizedCard 
               mode="button" 
               name="批量特权领取" 
+              :help="'1. 按执行范围遍历Token并连接\n2. 每个Token循环 evotower_claimlegionprivilege 最多4次\n3. 任一次报错即跳过剩余次数\n4. 继续下一个Token'"
               :disabled="isBatchPrivilegeRunning"
               @button-click="batchClaimLegionPrivilege" 
             />
             <CustomizedCard 
               mode="button" 
               :name="isBatchClaimingFreeKey ? '批量领取中...' : '批量领取免费钥匙'" 
+              :help="'1. 按执行范围遍历Token\n2. 发送 mergebox_claimfreeenergy，actType=1\n3. 单个失败记录后继续下一个Token'"
               :disabled="tokenStore.gameTokens.length === 0 || isBatchClaimingFreeKey" 
               @button-click="handleBatchClaimFreeKey" 
             />
             <CustomizedCard 
               mode="button" 
               :name="isBatchRunning ? '批量怪异塔中...' : '批量怪异塔'" 
+              :help="'1. 多Token轮询，最多100轮\n2. 每轮先领 activity_battlepassrewardclaim、evotower_claimtask 1-3、evotower_claimlegiontask 4-9\n3. 再按使用道具→合成→mergebox_claimcostprogress 顺序执行\n4. 无奖励标记完成，出错也标记完成避免阻塞'"
               :disabled="tokenStore.gameTokens.length === 0 || isBatchRunning"
               @button-click="batchWeirdTower" 
             />
             <CustomizedCard 
               mode="button-with-select"
               :buttonText="isBatchRunning ? '批量爬塔中...' : '批量爬塔'"
+              :help="'1. 按所选阵容 presetteam_saveteam 切换，连接异常重试3次\n2. evotower_getinfo 取能量，为0则跳过\n3. 最多400次 readyfight→fight，通关每章首层领 claimreward\n4. 操作过快自动重试，单Token失败继续'"
               :disabled="tokenStore.gameTokens.length === 0 || isBatchRunning"
               @button-click="handleBatchClimb"
               v-model:selectValue="batchClimbTeam"
@@ -115,24 +127,28 @@
             <CustomizedCard 
               mode="button" 
               :name="isBatchQuickClimbing ? '批量开启爬塔中...' : '批量开启爬塔'" 
+              :help="'1. 按执行范围遍历Token\n2. evotower_getinfo 取能量，为0则跳过\n3. 最多10次 evotower_readyfight→evotower_fight\n4. 通关每章首层领 evotower_claimreward'"
               :disabled="tokenStore.gameTokens.length === 0 || isBatchQuickClimbing" 
               @button-click="handleBatchQuickClimb" 
             />
             <CustomizedCard 
               mode="button" 
               :name="isExportingTowerInfo ? '导出中...' : '批量导出爬塔信息'" 
+              :help="'1. 按执行范围逐个Token\n2. 发送 evotower_getinfo 取 towerId\n3. 换算章节-层数，失败记为获取失败\n4. 汇总生成CSV下载'"
               :disabled="tokenStore.gameTokens.length === 0 || isExportingTowerInfo" 
               @button-click="handleExportTowerInfo" 
             />
             <CustomizedCard 
               mode="button" 
               :name="isExportingTowerDetail ? '导出中...' : '导出详情'" 
+              :help="'1. evotower_getinfo 取爬塔层数\n2. mergebox_getinfo 取 taskClaimMap\n3. 取最后有时间的任务，个位数为奖励层并映射奖励内容\n4. 生成CSV下载'"
               :disabled="tokenStore.gameTokens.length === 0 || isExportingTowerDetail" 
               @button-click="handleExportTowerDetail" 
             />
             <CustomizedCard 
               mode="button" 
               :name="isExportingInactiveMembers ? '导出中...' : '导出未激活成员'" 
+              :help="'1. 仅使用当前选中的Token\n2. legion_getinfo 取军团成员\n3. evotower_getlegionjoinmembers 取得分，0或无分记为未激活\n4. 生成TXT下载'"
               :disabled="tokenStore.gameTokens.length === 0 || isExportingInactiveMembers" 
               @button-click="handleExportInactiveMembers" 
             />

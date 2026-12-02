@@ -555,6 +555,54 @@ export class GameCommands {
   }
 
   /**
+   * 俱乐部蟠桃任务
+   */
+  legion_getpayloadtask(ack = 0, seq = 0, params = {}) {
+    return {
+      ack,
+      body: this.g_utils.bon.encode({
+        ...params,
+      }),
+      cmd: "legion_getpayloadtask",
+      seq,
+      time: Date.now(),
+    };
+  }
+
+  /**
+   * 领取蟠桃任务
+   */
+  legion_claimpayloadtask(ack = 0, seq = 0, params = {}) {
+    return {
+      ack,
+      body: this.g_utils.bon.encode({
+      	  taskId:params.taskId,
+        ...params,
+      }),
+      cmd: "legion_claimpayloadtask",
+      seq,
+      time: Date.now(),
+    };
+  }
+  
+    /**
+   * 领取蟠桃任务奖励
+   */
+  legion_claimpayloadtaskprogress(ack = 0, seq = 0, params = {}) {
+    return {
+      ack,
+      body: this.g_utils.bon.encode({
+      	  taskGroup:params.taskGroup,
+        ...params,
+      }),
+      cmd: "legion_claimpayloadtaskprogress",
+      seq,
+      time: Date.now(),
+    };
+  }
+  
+
+  /**
    * 开始俱乐部BOSS战
    */
   fight_startlegionboss(ack = 0, seq = 0, params = {}) {
@@ -1624,6 +1672,39 @@ legacy_claimchargereward(ack = 0, seq = 0, params = {}) {
     }
   }
   
+      /**
+   * 获取拍手器
+   */
+  warguess_getguesscoinreward(ack = 0, seq = 0, params = {}) {
+    return {
+      ack,
+      body: this.g_utils.bon.encode({
+  ...params
+      }),
+      cmd: "warguess_getguesscoinreward",
+      seq,
+      time: Date.now()
+    }
+  }
+  
+  
+      /**
+   * 盐场竞猜
+   */
+  warguess_startguess(ack = 0, seq = 0, params = {}) {
+    return {
+      ack,
+      body: this.g_utils.bon.encode({
+      	  legionId:params.legionId,
+      	  guessCoin:params.guessCoin
+      }),
+      cmd: "warguess_startguess",
+      seq,
+      time: Date.now()
+    }
+  }
+  
+  
     /**
    * 进入盐场
    */
@@ -2142,11 +2223,11 @@ legacy_claimchargereward(ack = 0, seq = 0, params = {}) {
       	  teamSetParams:{lordWeaponId:params.lordWeaponId,
       	  	              petUId:params.petUId,
       	  battleTeam:{
-      	  	  	  0:params.0,
-      	  	  	  1:params.1,
-      	  	  	  2:params.2,
-      	  	  	  3:params.3,
-      	  	  	  4:params.4}},
+      	  	  	  "0":params["0"],
+      	  	  	  "1":params["1"],
+      	  	  	  "2":params["2"],
+      	  	  	  "3":params["3"],
+      	  	  	  "4":params["4"]}},
             ...params
       }),
       cmd: "club_attack",
@@ -2166,11 +2247,11 @@ legacy_claimchargereward(ack = 0, seq = 0, params = {}) {
       	  teamSetParams:{lordWeaponId:params.lordWeaponId,
       	  	              petUId:params.petUId,
       	  battleTeam:{
-      	  	  	  0:params.0,
-      	  	  	  1:params.1,
-      	  	  	  2:params.2,
-      	  	  	  3:params.3,
-      	  	  	  4:params.4}},
+      	  	  	  "0":params["0"],
+      	  	  	  "1":params["1"],
+      	  	  	  "2":params["2"],
+      	  	  	  "3":params["3"],
+      	  	  	  "4":params["4"]}},
             ...params
       }),
       cmd: "club_attackmonster",
@@ -3231,6 +3312,22 @@ legacy_claimchargereward(ack = 0, seq = 0, params = {}) {
     }
   }
   
+          /**
+   * 计算红萃
+   */
+  role_backclaimreward(ack = 0, seq = 0, params = {}) {
+    return {
+      ack,
+      body: this.g_utils.bon.encode({
+          ...params
+      }),
+      cmd: "role_backclaimreward",
+      seq,
+      time: Date.now()
+    }
+  }
+  
+  
         /**
    * 暑期活动队伍
    */
@@ -3283,6 +3380,22 @@ legacy_claimchargereward(ack = 0, seq = 0, params = {}) {
   }
   
         /**
+   * 领取红萃奖励
+   */
+  activity_claimredquenchreward(ack = 0, seq = 0, params = {}) {
+    return {
+      ack,
+      body: this.g_utils.bon.encode({
+        ...params
+      }),
+      cmd: "activity_claimredquenchreward",
+      seq,
+      time: Date.now()
+    }
+  }
+  
+  
+        /**
    * 活动周奖励
    */
   activity_claimweekactreward(ack = 0, seq = 0, params = {}) {
@@ -3308,7 +3421,7 @@ legacy_claimchargereward(ack = 0, seq = 0, params = {}) {
     return {
       ack,
       body: this.g_utils.bon.encode({
-      	    actId:params.actId
+      	    actId:params.actId,
         ...params
       }),
       cmd: "activity_warorderget",
@@ -3451,7 +3564,7 @@ legacy_claimchargereward(ack = 0, seq = 0, params = {}) {
     return {
       ack,
       body: this.g_utils.bon.encode({
-      	  battlePassId:1003
+      	  battlePassId:1003,
                 ...params
       }),
       cmd: "activity_battlepassrewardclaim",

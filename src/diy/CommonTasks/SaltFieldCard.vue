@@ -25,6 +25,7 @@
             <CustomizedCard 
               mode="button"
               name="盐场报名"
+              :help="'1. 按团长范围遍历Token并连接\n2. 逐个发送 legion_signup\n3. 连接失败或WebSocket未连接则跳过该Token\n4. 单个失败记录后继续下一个'"
               :disabled="isRunning || !tokenStore.hasTokens"
               @button-click="handleSaltFieldSignup"
             />
@@ -37,36 +38,42 @@
             <CustomizedCard 
               mode="button"
               name="盐场布阵"
+              :help="'1. fight_startlevel 取当前阵容、玩具与宠物\n2. legion_getbattlefield 取 battlefieldId 和 sid\n3. 盐场WS依次 war_enterbattlefield→war_setbattleteam→war_teamsetbattleteam\n4. 单Token失败记录后继续下一个'"
               :disabled="isRunning || !tokenStore.hasTokens"
               @button-click="handleSaltFieldFormation"
             />
             <CustomizedCard 
               mode="button"
               name="批量切换阵1"
+              :help="'1. 按执行范围遍历Token\n2. 发送 presetteam_saveteam，teamId=1\n3. 连接失败或报错记录后继续下一个Token'"
               :disabled="isRunning || !tokenStore.hasTokens"
               @button-click="batchSwitchTeam1"
             />
             <CustomizedCard 
               mode="button"
               name="批量切换阵2"
+              :help="'1. 按执行范围遍历Token\n2. 发送 presetteam_saveteam，teamId=2\n3. 连接失败或报错记录后继续下一个Token'"
               :disabled="isRunning || !tokenStore.hasTokens"
               @button-click="batchSwitchTeam2"
             />
             <CustomizedCard 
               mode="button"
               name="切换红多洗练"
+              :help="'1. role_getroleinfo 读取全部武将装备\n2. 仅处理 quenchTimes 与 quenchTimes2 均大于10000的装备\n3. 比较两套红洗练数量取红多一套，已选中则跳过\n4. equipment_changequench 切换，单件失败继续下一件'"
               :disabled="isRunning || !tokenStore.hasTokens"
               @button-click="handleSwitchToMoreRed"
             />
             <CustomizedCard 
               mode="button"
               name="切换红少洗练"
+              :help="'1. role_getroleinfo 读取武将装备\n2. 仅处理两套洗练次数均大于10000的装备\n3. 取红洗练较少的一套，已选中跳过\n4. equipment_changequench 切换，单件失败继续'"
               :disabled="isRunning || !tokenStore.hasTokens"
               @button-click="handleSwitchToLessRed"
             />
             <CustomizedCard 
               mode="button"
               name="导出阵容"
+              :help="'1. fight_startlevel 取当前阵容与玩具\n2. role_getroleinfo 取鱼灵、鱼珠及灵贝鱼珠数量\n3. legion_getinfo 取成员红数\n4. 逐Token汇总生成CSV下载，单个失败继续'"
               :disabled="isRunning || !tokenStore.hasTokens"
               @button-click="exportTeamFormation"
             />

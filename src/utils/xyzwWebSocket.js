@@ -236,8 +236,8 @@ export function registerDefaultCommands(reg) {
     .register("legionwar_getgoldmonthwarrank")
     .register("legion_getopponent")
     .register("legion_getbattlefield")
-    .register("legion_claimpayloadtask")
-    .register("legion_claimpayloadtaskprogress")
+    .register("legion_claimpayloadtask", { taskId: 0 })
+    .register("legion_claimpayloadtaskprogress", { taskGroup: 0 })
     .register("saltroad_getwartype")
     .register("saltroad_getsaltroadwargrouprank")
     .register("league_getbattlefield")
@@ -479,6 +479,8 @@ export function registerDefaultCommands(reg) {
     .register("activity_commonbuygoods")
     .register("activity_maydaylottery")
     .register("activity_claimweekactreward")
+    .register("role_backclaimreward")
+    .register("activity_claimredquenchreward")
 
     // 四圣活动
     .register("activity_claimsignreward", { activityId: 0, patchDay: 0 })
@@ -1355,6 +1357,7 @@ export class XyzwWebSocketClient {
       war_setbattleteamresp: "war_setbattleteam",
       war_teamsetbattleteamresp: "war_teamsetbattleteam",
       legion_payloadsignupresp: "legion_payloadsignup",
+      legion_getpayloadtaskresp: "legion_getpayloadtask",
       pearl_replaceskillresp: "pearl_replaceskill",
       pearl_exchangeskillresp: "pearl_exchangeskill",
       pearl_unloadskillresp: "pearl_unloadskill",
@@ -1448,6 +1451,20 @@ export class XyzwWebSocketClient {
       activity_maydayclaimboxresp: "activity_maydayclaimbox",
       activity_maydayclaimrewardresp: "activity_maydayclaimreward",
       apex_getroleinforesp: "apex_getroleinfo",
+      // 红萃相关响应映射
+      role_backclaimrewardresp: "role_backclaimreward",
+      activity_claimredquenchrewardresp: "activity_claimredquenchreward",
+      // 梦魇相关响应映射
+      nightmare_claimweekrewardresp: "nightmare_claimweekreward",
+      // 服务端对 nightmare_claimturnrewardtimes 返回的响应命令为 nightmare_clickturntableresp
+      // 采集记录中该响应 resp=57 对应 clickturntable 请求，故两条命令共用此响应映射
+      nightmare_clickturntableresp: ["nightmare_clickturntable", "nightmare_claimturnrewardtimes"],
+      nightmare_buycharmresp: "nightmare_buycharm",
+      nightmare_claimbookresp: "nightmare_claimbook",
+      nightmare_restoreresp: "nightmare_restore",
+      nightmare_fightresp: "nightmare_fight",
+      nightmare_setfighterresp: "nightmare_setfighter",
+      nightmare_dismissresp: "nightmare_dismiss",
 
       // 同步响应映射（优先级低）
 

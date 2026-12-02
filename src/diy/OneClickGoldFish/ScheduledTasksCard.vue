@@ -17,11 +17,13 @@
             mode="button"
             name="打开日常"
             @button-click="handleOpenDailyTasks"
+            :help="'1. 纯本地操作，不下发游戏命令\n2. 一次性把领取挂机、重置罐子、灯神扫荡、深海扫荡、领取罐子、俱乐部签到、竞技场、黑市采购、俱乐部BOSS、免费礼包、咸王、免费钓鱼共12个开关置为开\n3. 仅改变开关状态，需再点执行才会运行任务'"
           />
           <CustomizedCard 
             mode="button"
             name="打开领取"
             @button-click="handleOpenClaimTasks"
+            :help="'1. 纯本地操作，不下发游戏命令\n2. 仅开启领取挂机、重置罐子两个开关\n3. 其余10个任务开关全部关闭\n4. 需再点执行才会运行任务'"
           />
           
           <CustomizedCard 
@@ -38,6 +40,11 @@
             mode="name-switch"
             name="一键灯神扫荡"
             v-model:switchValue="scheduledTasks.genieSweep"
+          />
+          <CustomizedCard 
+            mode="name-switch"
+            name="一键深海扫荡"
+            v-model:switchValue="scheduledTasks.deepSeaSweep"
           />
           <CustomizedCard 
             mode="name-switch"
@@ -60,6 +67,7 @@
             v-model:inputValue="arenaFightCount"
             placeholder="默认3"
             @update:inputValue="handleArenaFightCountInput"
+            :help="'1. 设置一键竞技场每个Token的战斗场数，默认3\n2. 仅在一键竞技场开关开启并点执行时生效\n3. 流程：arena_startarea后循环arena_getareatarget取首个对手，再用fight_startareaarena战斗，每场间隔800ms\n4. 6点前或22点后跳过竞技场'"
           />
           <CustomizedCard 
             mode="name-switch"
@@ -100,6 +108,7 @@
             @button-click="handleExecuteScheduledTasks"
             :disabled="isExecutingScheduledTasks"
             :loading="isExecutingScheduledTasks"
+            :help="'1. 按昵称排序取执行范围，每批5个\n2. 按顺序：领取挂机→重置罐子→灯神扫荡(genie_buysweep×3、genie_sweep)→领取罐子→俱乐部签到→竞技场\n3. 黑市采购按主公等级走store_purchase或store_buy+store_refresh，再执行俱乐部BOSS、免费礼包、咸王×3、免费钓鱼×3\n4. 单项失败继续，竞技场不在6-22点会中断该Token后续任务'"
           />
           <CustomizedCard 
             mode="button"
@@ -107,6 +116,7 @@
             @button-click="handleBatchBlackMarket"
             :disabled="isBatchBlackMarketRunning || !isBlackMarketWeekAvailable"
             :loading="isBatchBlackMarketRunning"
+            :help="'1. 按昵称排序取范围，每批5个Token\n2. 先role_getroleinfo读金砖与金竿(1012)数量\n3. 依次activity_buystoregoods：活动5买0、活动9买0、活动9买4宝箱；金竿<900买9-6，金砖>200000买9-8\n4. 每步失败仅提示并继续，最后汇总成功失败'"
           />
           <CustomizedCard 
             mode="button"
@@ -114,6 +124,7 @@
             @button-click="handleBatchBuyRecruit"
             :disabled="isBatchBuyRecruitRunning"
             :loading="isBatchBuyRecruitRunning"
+            :help="'1. 按昵称排序取范围，每批20个Token\n2. role_getroleinfo读金砖(37003)，数量≤300000直接跳过\n3. 依次activity_buystoregoods活动9的goodsIndex 1、2、5各买1个\n4. 单个失败继续下一个，最终汇总成功失败'"
           />
           <CustomizedCard 
             mode="button"
@@ -121,6 +132,7 @@
             @button-click="handleBatchBlackMarketReward"
             :disabled="isBatchBlackMarketRewardRunning"
             :loading="isBatchBlackMarketRewardRunning"
+            :help="'1. 按昵称排序取范围，每批5个Token\n2. 逐Token发送activity_claimweekactreward，参数typ:12、selectRewardsMap:{0:1}\n3. 领取失败仅告警并继续下一个\n4. 全部完成后汇总成功失败数量'"
           />
           <CustomizedCard 
             mode="button"
@@ -128,6 +140,7 @@
             @button-click="handleExchangeBox"
             :disabled="isExchangeBoxRunning"
             :loading="isExchangeBoxRunning"
+            :help="'1. 按昵称排序取范围，每批5个Token\n2. 逐Token发送collection_exchange，参数goodsId:7001、goodsNum:3\n3. 失败仅告警并继续下一个Token\n4. 结束汇总成功失败数量'"
           />
         </CustomizedCard>
       </div>
@@ -219,6 +232,7 @@ const scheduledTasks = ref({
   claimHangUp: false,
   resetBottles: false,
   genieSweep: false,
+  deepSeaSweep: false,
   batchlingguanzi: false,
   batchclubsign: false,
   batcharenafight: false,
@@ -253,6 +267,7 @@ const handleOpenDailyTasks = () => {
   scheduledTasks.value.claimHangUp = true       // 开启领取挂机
   scheduledTasks.value.resetBottles = true      // 开启重置罐子
   scheduledTasks.value.genieSweep = true        // 开启一键灯神扫荡
+  scheduledTasks.value.deepSeaSweep = true      // 开启一键深海扫荡
   scheduledTasks.value.batchlingguanzi = true   // 开启领取罐子
   scheduledTasks.value.batchclubsign = true     // 开启一键俱乐部签到
   scheduledTasks.value.batcharenafight = true   // 开启一键竞技场
@@ -270,6 +285,7 @@ const handleOpenClaimTasks = () => {
   scheduledTasks.value.claimHangUp = true       // 开启领取挂机
   scheduledTasks.value.resetBottles = true      // 开启重置罐子
   scheduledTasks.value.genieSweep = false       // 关闭一键灯神扫荡
+  scheduledTasks.value.deepSeaSweep = false     // 关闭一键深海扫荡
   scheduledTasks.value.batchlingguanzi = false  // 关闭领取罐子
   scheduledTasks.value.batchclubsign = false    // 关闭一键俱乐部签到
   scheduledTasks.value.batcharenafight = false  // 关闭一键竞技场
@@ -483,6 +499,17 @@ const handleExecuteScheduledTasks = async () => {
                 )
                 await new Promise(resolve => setTimeout(resolve, 500))
               }
+
+              // 每周一额外执行 genieId 5 扫荡 1 次
+              if (new Date().getDay() === 1) {
+                await tokenStore.sendMessageWithPromise(
+                  token.id,
+                  'genie_sweep',
+                  { genieId: 5, sweepCnt: 1 },
+                  5000
+                )
+                await new Promise(resolve => setTimeout(resolve, 500))
+              }
               
               logStore.addLog({
                 page: 'fish-helper',
@@ -503,6 +530,39 @@ const handleExecuteScheduledTasks = async () => {
                 tokenName: token.name,
                 status: 'error',
                 message: `【序号${tokenIndex}】[${token.name || token.id}]一键灯神扫荡失败`
+              })
+            }
+          }
+          
+          if (scheduledTasks.value.deepSeaSweep) {
+            try {
+              await tokenStore.sendMessageWithPromise(
+                token.id,
+                'genie_sweep',
+                { genieId: 5, sweepCnt: 1 },
+                5000
+              )
+              await new Promise(resolve => setTimeout(resolve, 500))
+
+              logStore.addLog({
+                page: 'fish-helper',
+                cardType: '定时任务',
+                operation: '一键深海扫荡',
+                tokenId: token.id,
+                tokenName: token.name,
+                status: 'success',
+                message: `【序号${tokenIndex}】[${token.name || token.id}]一键深海扫荡成功`
+              })
+            } catch (error) {
+              console.error(`一键深海扫荡失败: ${error.message}`, error)
+              logStore.addLog({
+                page: 'fish-helper',
+                cardType: '定时任务',
+                operation: '一键深海扫荡',
+                tokenId: token.id,
+                tokenName: token.name,
+                status: 'error',
+                message: `【序号${tokenIndex}】[${token.name || token.id}]一键深海扫荡失败`
               })
             }
           }

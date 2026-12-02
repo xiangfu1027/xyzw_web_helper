@@ -65,6 +65,7 @@
             @button-click="batchBoxWeek"
             :disabled="isButtonDisabled"
             :loading="boxWeekRunning"
+            :help="'1. 按昵称排序取范围，每批20个\n2. activity_get读已用分Y，缺失先开10个木质箱再查；role_getroleinfo读四种宝箱，目标固定100000\n3. 按铂金→黄金→青铜→木质开箱至目标；缺箱时领取宝箱奖励+邮件最多5次\n4. 结束后再领宝箱奖励3次、邮件、任务奖励21-40，并开完钻石箱'"
           />
           <CustomizedCard
             mode="button-with-input"
@@ -74,12 +75,14 @@
             @button-click="batchStartFishing"
             v-model:inputValue="fishingTarget"
             placeholder="金竿目标(默认1600)"
+            :help="'1. 按昵称排序取范围，每批20个\n2. activity_get读已用金竿tasks[3]，缺失先artifact_lottery(type:2,10个)再查\n3. 目标默认1600，执行次数=min((目标-已用)/10, 金竿/10)\n4. 循环artifact_lottery每次10个，失败中断该Token\n5. 再领取任务奖励41-60，最后role_getroleinfo刷新'"
           />
           <CustomizedCard
             mode="button-placeholder"
             button-text="批量招募"
             :disabled="isButtonDisabled"
             @button-click="batchRecruitWeek"
+            :help="'1. 按昵称排序取范围，每批20个\n2. activity_get读已用招募tasks[1]，缺失先hero_recruit 10个再查\n3. 目标4000，次数=min((4000-已用)/10, 招募令1001/10)\n4. 循环hero_recruit(recruitType:1,10个)，失败中断该Token\n5. 领取任务奖励1-20后刷新role_getroleinfo'"
           />
           <CustomizedCard
             mode="button-with-select"
@@ -90,42 +93,49 @@
             placeholder="选择模式"
             :disabled="isButtonDisabled"
             @button-click="batchUseItem"
+            :help="'1. 按任务道具ID(默认5279)开包，模式由下拉选择\n2. 模式12：循环item_openpack每次12个，出错停止\n3. 模式开完：role_getroleinfo取数量，12个分批开完，余数最后一并开\n4. 数量为0则跳过，结束刷新role_getroleinfo'"
           />
           <CustomizedCard
             mode="button-placeholder"
             button-text="批量助威"
             :disabled="isButtonDisabled"
             @button-click="batchCheer"
+            :help="'1. 需先输入助威道具ID，否则不执行\n2. 最多循环3轮，每轮逐Token role_getroleinfo查道具数量\n3. 数量>0则autumn_useitem，一次最多使用3000个\n4. 出现道具不足或满3轮即停止，否则等待15分钟再下一轮'"
           />
           <CustomizedCard
             mode="button-placeholder"
             button-text="批量领取奖励"
             :disabled="isButtonDisabled"
             @button-click="batchClaimRewards"
+            :help="'1. 按昵称排序取范围，每批20个\n2. activity_get读record，按1-20、21-40、41-60、61-80、81-100五组处理\n3. 已领取跳过，未领取逐条activity_claimtaskreward，失败即停该组\n4. 组间继续，全部完成后汇总'"
           />
           <CustomizedCard
             mode="button-placeholder"
             button-text="批量导出"
             :disabled="isButtonDisabled"
             @button-click="batchExportItems"
+            :help="'1. 按昵称排序取范围，逐个连接，失败计失败继续\n2. role_getroleinfo取助威/任务/金鱼道具数量\n3. activity_get取已用宝箱分、金竿、招募、盐罐、金砖及五组领取进度\n4. 汇总导出CSV：道具数量_日期.csv'"
           />
           <CustomizedCard
             mode="button-placeholder"
             button-text="38+1600"
             :disabled="isButtonDisabled"
             @button-click="batch38Plus1600"
+            :help="'1. 按昵称排序取范围，每批20个\n2. activity_get读已用招募/宝箱/金竿/金砖，role_getroleinfo读现有金砖和金竿\n3. 已用招募≤4000或已用宝箱≤100000直接跳过\n4. 按380000金砖与1600金竿缺口计算，system_buyitem买金竿1012\n5. 用金竿至1600→领81-100金砖奖励→41-60金竿奖励→item_openpack开5279'"
           />
           <CustomizedCard
             mode="button-placeholder"
             button-text="42+1600"
             :disabled="isButtonDisabled"
             @button-click="batch42Plus1600"
+            :help="'1. 按昵称排序取范围，每批20个\n2. activity_get读已用招募/宝箱/金竿/金砖，role_getroleinfo读金砖、金竿1012、金鱼道具5280、任务道具5279\n3. 已用招募≤4000、已用宝箱≤100000、金鱼道具不在201-249、任务道具非0或已用金竿<1600均跳过\n4. 按420000金砖与1600金竿缺口买金竿，领81-100与41-60奖励，再开5279'"
           />
           <CustomizedCard
             mode="button-placeholder"
             button-text="46+1600"
             :disabled="isButtonDisabled"
             @button-click="batch46Plus1600"
+            :help="'1. 按昵称排序取范围，每批20个\n2. activity_get读已用招募/宝箱/金竿/金砖，role_getroleinfo读金砖、金竿1012、金鱼道具5280、任务道具5279\n3. 已用招募≤4000、已用宝箱≤100000、金鱼道具不在201-249、任务道具非0或已用金竿<1600均跳过\n4. 按460000金砖与1600金竿缺口买金竿，领81-100与41-60奖励，再开5279'"
           />
           <CustomizedCard
             mode="button-placeholder"
@@ -134,12 +144,14 @@
             @button-click="batchChangeGoldFish"
             v-model:placeholderValue="goldFishChangeCount"
             placeholder="输入金鱼goodsId(9位数字)"
+            :help="'1. 需输入9位金鱼goodsId，否则不执行\n2. 按昵称排序取范围，每批20个\n3. 逐Token发送activity_exchange，activityId=任务名基准+2，goodsId为输入值，quantity:1\n4. 单个失败仅记录并继续'"
           />
           <CustomizedCard
             mode="button-placeholder"
             button-text="领取免费"
             :disabled="isButtonDisabled"
             @button-click="batchClaimFree"
+            :help="'1. goodsId=基准日期(年月日)后6位+41，默认26092541\n2. 按昵称排序取范围，每批20个\n3. 逐Token发送activity_commonbuygoods领取免费商品\n4. 失败仅记录并继续，结束汇总'"
           />
         </CustomizedCard>
         

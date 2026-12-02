@@ -17,12 +17,14 @@
           <CustomizedCard
             mode="button"
             name="清空日志"
+            :help="'1. 仅处理当前卡片/页面的日志\n2. 若配置了过滤操作，只清空这些操作\n3. 清空后界面立即刷新'"
             :disabled="filteredLogs.length === 0"
             @button-click="handleClearLogs"
           />
           <CustomizedCard
             mode="button"
             name="导出日志"
+            :help="'1. 收集当前卡片/页面范围内的日志\n2. 按过滤操作筛选（如有）\n3. 生成文本内容并下载为文件'"
             :disabled="filteredLogs.length === 0"
             @button-click="handleExportLogs"
           />

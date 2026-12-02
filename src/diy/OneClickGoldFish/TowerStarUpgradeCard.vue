@@ -26,18 +26,21 @@
               name="停止爬塔" 
               :disabled="!selectedTokenId || !isBatchTowerRunning"
               @button-click="stopBatchTower" 
+              :help="'1. 仅把批量爬塔运行标志置为false并提示\n2. 当前Token的fight_starttower循环会在下一次检查时退出\n3. 不发送任何游戏命令，也不会断开已有连接'"
             />
             <CustomizedCard 
               mode="button" 
               name="刷新信息" 
               :disabled="!selectedTokenId || isBatchTowerRunning"
               @button-click="refreshTowerInfo" 
+              :help="'1. 校验已选Token且WebSocket已连接\n2. 发送tower_getinfo刷新爬塔数据\n3. 等待600ms后发送role_getroleinfo\n4. 用tower.id还原当前层数与鱼干数并提示'"
             />
             <CustomizedCard 
               mode="button" 
               name="领取奖励" 
               :disabled="!selectedTokenId || isBatchTowerRunning"
               @button-click="claimTowerReward" 
+              :help="'1. 校验Token与连接状态\n2. 读取本地roleInfo.role.tower.reward\n3. 从rewardId 0到99遍历，reward[i]为空即发送tower_claimreward\n4. 无reward数据仅提示没有可领取奖励'"
             />
             
             <!-- 单个Token操作按钮 -->
@@ -47,6 +50,7 @@
               :disabled="!selectedTokenId || isRunning"
               :loading="isRunning"
               @button-click="startHeroUpgrade" 
+              :help="'1. 未连接时最多重试5次连接\n2. 遍历英雄ID 101-121、201-228、301-314\n3. 每个英雄最多发送10次hero_heroupgradestar，返回非成功即跳出该英雄\n4. 单英雄失败跳过剩余次数，继续下一个'"
             />
             <CustomizedCard 
               mode="button" 
@@ -54,6 +58,7 @@
               :disabled="!selectedTokenId || isRunning"
               :loading="isRunning"
               @button-click="startBookUpgrade" 
+              :help="'1. 要求WebSocket已连接\n2. 遍历英雄ID 101-121、201-228、301-314\n3. 每个英雄最多10次book_upgrade，出错立即跳出该英雄\n4. 每次调用后等待500ms，最后提示完成'"
             />
             <CustomizedCard 
               mode="button" 
@@ -61,6 +66,7 @@
               :disabled="!selectedTokenId || isRunning"
               :loading="isRunning"
               @button-click="claimBookReward" 
+              :help="'1. 校验Token与连接状态\n2. 最多循环10次发送book_claimpointreward\n3. 出错即停止剩余领取\n4. 每次间隔500ms并统计成功次数'"
             />
           </CustomizedCard>
         </div>
@@ -80,6 +86,7 @@
               :name="isBatchRunning ? '批量升星图鉴中...' : '批量升星图鉴'" 
               :disabled="tokenStore.gameTokens.length === 0 || isBatchRunning" 
               @button-click="handleBatchUpgrade" 
+              :help="'1. 按昵称排序取执行范围，逐Token处理\n2. 连接最多重试5次，失败跳过\n3. 依次英雄升星(hero_heroupgradestar)→图鉴升星(book_upgrade)→领取图鉴奖励(book_claimpointreward)\n4. 单Token失败继续下一个，结束生成失败报告txt'"
             />
             <CustomizedCard
               mode="button-with-select"
@@ -91,12 +98,14 @@
                 { label: '阵容1', value: '1' },
                 { label: '阵容2', value: '2' }
               ]"
+              :help="'1. 先关闭所有连接，再按昵称序号逐Token连接(重试5次)\n2. 用presetteam_saveteam切到下拉所选阵容\n3. role_getroleinfo重试最多3次；若为xx0层先tower_claimreward领该章奖励\n4. 循环fight_starttower最多600次，同层连续10次即停止；点停止爬塔可中断\n5. WebSocket异常停止整个批量，其他错误继续并生成报告'"
             />
             <CustomizedCard 
               mode="button" 
               :name="isExportingTower ? '导出爬塔中...' : '导出爬塔'" 
               :disabled="tokenStore.gameTokens.length === 0 || isExportingTower" 
               @button-click="handleExportTower" 
+              :help="'1. 按昵称排序取执行范围，逐Token连接(重试5次)\n2. 逐个发送role_getroleinfo读取tower.id与energy\n3. 连接或获取失败该Token记为失败并继续\n4. 汇总导出CSV：昵称,爬塔层数,鱼干数'"
             />
           </CustomizedCard>
         </div>

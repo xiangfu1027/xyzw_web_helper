@@ -47,6 +47,7 @@
         type="text"
       />
       <div v-else class="placeholder"></div>
+      <ButtonHelp v-if="help" :text="help" />
     </div>
     
     <!-- 模式5：按钮模式 -->
@@ -61,6 +62,7 @@
       >
         {{ name }}
       </n-button>
+      <ButtonHelp v-if="help" :text="help" />
     </div>
     
     <!-- 模式13：按钮+计数 -->
@@ -75,6 +77,7 @@
         {{ name }}
       </n-button>
       <div class="item-value">{{ count }}</div>
+      <ButtonHelp v-if="help" :text="help" />
     </div>
     
     <!-- 模式 4：名称 + 输入框 -->
@@ -90,7 +93,7 @@
   </div>
   
   <!-- 模式 15：名称 + 输入框 + 按钮 -->
-  <div v-if="mode === 'name-input-button'" class="card-item mode-name-input-button">
+  <div v-if="mode === 'name-input-button'" :class="['card-item', 'mode-name-input-button', { 'has-help': help }]">
     <div class="card-name">{{ name }}</div>
     <n-input
       :value="inputValue"
@@ -109,6 +112,7 @@
     >
       {{ buttonText }}
     </n-button>
+    <ButtonHelp v-if="help" :text="help" />
   </div>
   
   <!-- 模式 6：按钮带输入框（按钮在前，输入框在后） -->
@@ -130,6 +134,8 @@
       :placeholder="placeholder"
       class="button-input-field"
     />
+    <ButtonHelp v-if="help" :text="help" />
+    <slot name="suffix"></slot>
   </div>
 
   <!-- 模式7：名称加范围输入框（支持1-20和3,4,5格式） -->
@@ -178,6 +184,7 @@
       class="n-input"
       :maxlength="100"
     />
+    <ButtonHelp v-if="help" :text="help" />
   </div>
 
   <!-- 模式9：按钮+开关 -->
@@ -198,6 +205,7 @@
       size="small"
       class="n-switch"
     />
+    <ButtonHelp v-if="help" :text="help" />
   </div>
 
   <!-- 模式11：名称+下拉框 -->
@@ -248,12 +256,45 @@
       class="n-select-select"
       clearable
     />
+    <ButtonHelp v-if="help" :text="help" />
   </div>
   </div>
 </template>
 
 <script setup>
-import { ref, watch } from 'vue'
+import { h, ref, watch } from 'vue'
+import { NIcon, NPopover } from 'naive-ui'
+import { HelpCircleOutline } from '@vicons/ionicons5'
+
+// 按钮流程帮助：点击问号弹出说明
+const ButtonHelp = (props) =>
+  h(
+    NPopover,
+    { trigger: 'click', placement: 'top', style: 'max-width: 320px' },
+    {
+      trigger: () =>
+        h(
+          NIcon,
+          { size: 18, class: 'button-help-icon' },
+          { default: () => h(HelpCircleOutline) }
+        ),
+      default: () =>
+        h(
+          'div',
+          { class: 'button-help-content', style: 'font-size: 12px; line-height: 1.6; white-space: normal;' },
+          String(props.text)
+            .split(/\n/)
+            .map((line) => h('div', { class: 'button-help-line' }, line))
+        )
+    }
+  )
+
+ButtonHelp.props = {
+  text: {
+    type: String,
+    default: ''
+  }
+}
 
 const props = defineProps({
   // 通用属性
@@ -261,6 +302,12 @@ const props = defineProps({
     type: String,
     required: true,
     validator: (value) => ['container', 'name-count', 'name-switch', 'button-placeholder', 'name-input', 'button', 'button-with-input', 'name-range-input', 'button-number-input', 'button-switch', 'execution-range', 'name-select', 'select-only', 'button-count', 'button-with-select', 'name-input-button'].includes(value)
+  },
+
+  // 按钮流程说明（传入后按钮后显示问号，点击弹出）
+  help: {
+    type: String,
+    default: ''
   },
   
   // 模式1：名称和数量
@@ -637,6 +684,23 @@ const handleNumberInput = (value) => {
   grid-template-columns: 80px 1fr auto;
   gap: 8px;
   align-items: center;
+}
+
+.mode-name-input-button.has-help {
+  grid-template-columns: 80px 1fr auto auto;
+}
+
+/* 按钮流程帮助问号 */
+.button-help-icon {
+  cursor: pointer;
+  color: var(--text-secondary, #666);
+  flex-shrink: 0;
+}
+
+.button-help-content {
+  font-size: 12px;
+  line-height: 1.6;
+  white-space: pre-line;
 }
 
 .mode-name-input-button .card-name {

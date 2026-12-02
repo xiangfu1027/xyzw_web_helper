@@ -37,6 +37,7 @@
             placeholder="选择奖励"
             :disabled="isAnyOperationRunning || !isBoxWeekAvailable"
             :loading="isBatchBoxWeekRunning"
+            :help="'1. 先连首个Token验证活动：已用分Y>0继续，否则开10个木质箱看分数是否增长，未增长停止\n2. 逐Token role_getroleinfo取四种宝箱、activity_get取Y，按Z=箱分+Y×0.43与基准分J算轮数l(上限4)和ZY=8000l\n3. 按铂金→黄金→青铜→木质开箱至目标；缺箱先领取宝箱奖励+邮件最多5次\n4. 再开钻石箱、按l+1次领取宝箱周奖励，单Token失败跳过'"
           />
           <CustomizedCard
             mode="button-with-select"
@@ -48,6 +49,7 @@
             placeholder="选择奖励"
             :disabled="isAnyOperationRunning"
             :loading="isClaimingBoxReward"
+            :help="'1. 按昵称排序取范围，逐个获取连接，失败跳过\n2. 每个Token固定循环4次发送activity_claimweekactreward\n3. 奖励类型按下拉选择：珍珠为selectRewardsMap:{5:1}，否则{0:1}，typ均为2\n4. 单次失败即停止该Token后续领取，成功次数>0计入成功'"
           />
           <CustomizedCard
             mode="button"
@@ -55,6 +57,7 @@
             @button-click="handleUseTorch"
             :disabled="isUsingTorch"
             :loading="isUsingTorch"
+            :help="'1. 按昵称排序取范围，每批5个Token\n2. role_getroleinfo读火把(1008)数量\n3. 循环item_consume：≥50每次50、≥10每次10、不足10全用\n4. 遇服务器错误停止该Token，其他错误继续；结束汇总'"
           />
           <CustomizedCard
             mode="button"
@@ -62,6 +65,7 @@
             @button-click="handleBatchClaimEmails"
             :disabled="isBatchClaimingEmails"
             :loading="isBatchClaimingEmails"
+            :help="'1. 按昵称排序取范围，每批20个Token\n2. 逐Token发送mail_claimallattachment，参数category:0\n3. 单个失败仅记录，继续下一个Token\n4. 结束汇总成功失败数量'"
           />
           <CustomizedCard
             mode="button-number-input"
@@ -69,6 +73,7 @@
             v-model:inputValue="commandDelay"
             placeholder="输入间隔毫秒"
             @update:inputValue="handleCommandDelayInput"
+            :help="'1. 设置批量操作中每条游戏命令之间的等待毫秒数，默认500\n2. 火把、升级装备、升级挂机、重命名、宠物升级等均按此值间隔执行\n3. 数值过小易触发操作过快，建议500-1000'"
           />
           <CustomizedCard
             mode="button-with-select"
@@ -78,6 +83,7 @@
             :loading="isBatchUpgradingEquipment"
             v-model:selectValue="selectedUpgradeEquipTeam"
             :selectOptions="teamOptions"
+            :help="'1. 按昵称排序取范围，每批5个Token\n2. 先presetteam_saveteam切到下拉所选阵容，失败仍继续\n3. presetteam_getinfo取该阵容4→0号位武将heroId，无武将跳过该Token\n4. 逐武将发送equipment_batchupgradelevel，单个失败继续\n5. 全部武将成功才算成功，结束清空过程日志'"
           />
           <CustomizedCard
             mode="button"
@@ -85,6 +91,7 @@
             @button-click="handleBatchUpgradeHangup"
             :disabled="isBatchUpgradingHangup"
             :loading="isBatchUpgradingHangup"
+            :help="'1. 按昵称排序取范围，每批5个Token\n2. role_getroleinfo读挂机道具(1024)数量\n3. 循环system_hangupupgrade：≥50每次50、≥10每次10、否则1，直到用完\n4. 遇操作过快等待2分钟后重试，其他错误停止该Token'"
           />
           <CustomizedCard
             mode="button"
@@ -92,6 +99,7 @@
             @button-click="handleBatchClaimHangupReward"
             :disabled="isBatchClaimingHangupReward"
             :loading="isBatchClaimingHangupReward"
+            :help="'1. 按昵称排序取范围，每批5个Token\n2. 逐Token发送system_claimhanguporder\n3. 失败仅记录并继续下一个Token\n4. 结束汇总成功失败并清空过程日志'"
           />
           <CustomizedCard
             mode="button"
@@ -99,6 +107,7 @@
             @button-click="handleBatchRename"
             :disabled="isBatchRenaming"
             :loading="isBatchRenaming"
+            :help="'1. 按昵称排序取范围，每批5个Token\n2. role_getroleinfo读当前角色名\n3. 从Token名称解析数字服和区，生成相符+服后两位-区\n4. 名称相同则跳过；否则system_editname改名，解析失败记失败'"
           />
           <CustomizedCard
             mode="button"
@@ -106,6 +115,7 @@
             @button-click="handleExportDetails"
             :disabled="isExportingDetails"
             :loading="isExportingDetails"
+            :help="'1. 按昵称排序取范围，逐个连接，失败跳过\n2. role_getroleinfo读推图层数、吕布107星级、宝箱总分、主公等级、玩具\n3. activity_get读宝箱周已用分并换算轮次，操作过快等2秒重试5次\n4. 汇总导出CSV：养号详情_日期.csv'"
           />
           <CustomizedCard
             mode="button"
@@ -113,6 +123,7 @@
             @button-click="handleExportTeam"
             :disabled="isExportingTeam"
             :loading="isExportingTeam"
+            :help="'1. 按昵称排序取范围，每批20个Token\n2. 逐Token发送fight_startlevel，从battleData.leftTeam.team取0-4号位\n3. 读取英雄ID与等级，失败记错误继续\n4. 汇总导出CSV：序号,Token名称,位置0-4,状态'"
           />
           <CustomizedCard
             mode="button"
@@ -120,6 +131,7 @@
             @button-click="handleBatchPetUpgrade"
             :disabled="isBatchPetUpgrade"
             :loading="isBatchPetUpgrade"
+            :help="'1. 按昵称排序取范围，每批20个Token\n2. role_getroleinfo读pet.petUId，无宠物上阵则跳过\n3. 最多循环20次发送pet_useexpitem(slot:-1, isOneClick:true)\n4. 任一次失败即停止该Token，成功次数计入结果'"
           />
         </CustomizedCard>
       </div>

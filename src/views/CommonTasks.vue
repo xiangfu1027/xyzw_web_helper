@@ -81,12 +81,28 @@
               </template>
               添加 Token
             </n-button>
+            <n-popover trigger="click" placement="top" style="max-width: 300px;">
+              <template #trigger>
+                <n-icon size="18" style="cursor: pointer; margin-right: 8px; color: #666;">
+                  <HelpCircleOutline />
+                </n-icon>
+              </template>
+              <div style="font-size: 12px; line-height: 1.6;">打开导入弹窗，可选择手动输入、URL 获取或 BIN 获取，确认后写入 Token 列表</div>
+            </n-popover>
             <n-button @click="refreshAllTokens" size="small">
               <template #icon>
                 <n-icon><Refresh /></n-icon>
               </template>
               刷新所有
             </n-button>
+            <n-popover trigger="click" placement="top" style="max-width: 300px;">
+              <template #trigger>
+                <n-icon size="18" style="cursor: pointer; color: #666;">
+                  <HelpCircleOutline />
+                </n-icon>
+              </template>
+              <div style="font-size: 12px; line-height: 1.6;">并发刷新所有 Token：逐个重新连接并获取最新角色信息，全部结束后提示结果</div>
+            </n-popover>
           </div>
         </div>
 
@@ -127,7 +143,7 @@ import { ref, computed, watch, h } from 'vue'
 import { useRouter } from 'vue-router'
 import { useTokenStore } from '@/stores/tokenStore'
 import { useMessage } from 'naive-ui'
-import { Add, Refresh, TrashBin, EllipsisHorizontal, Star, Home, Create, SyncCircle } from '@vicons/ionicons5'
+import { Add, Refresh, TrashBin, EllipsisHorizontal, Star, Home, Create, SyncCircle, HelpCircleOutline } from '@vicons/ionicons5'
 import ManualTokenForm from '@/views/TokenImport/manual.vue'
 import UrlTokenForm from '@/views/TokenImport/url.vue'
 import BinTokenForm from '@/views/TokenImport/bin.vue'

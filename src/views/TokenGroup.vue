@@ -479,6 +479,13 @@
                 </n-button>
                 <n-button
                   size="small"
+                  @click="batchDeepSeaSweep"
+                  :disabled="isRunning || selectedTokens.length === 0"
+                >
+                  一键深海扫荡
+                </n-button>
+                <n-button
+                  size="small"
                   @click="batchPetEgg"
                   :disabled="isRunning || selectedTokens.length === 0"
                 >
@@ -3709,6 +3716,7 @@ const taskGroupDefinitions = [
       "store_purchase",
       "collection_claimfreereward",
       "batchGenieSweep",
+      "batchDeepSeaSweep",
       "batchLegionBoss",
       "batchFreeGift",
       "batchDailyBoss",
@@ -6186,6 +6194,8 @@ const {
   batchClaimPeachTasksForToken,
   batchGenieSweep,
   batchGenieSweepForToken,
+  batchDeepSeaSweep,
+  batchDeepSeaSweepForToken,
   batchLegionBoss,
   batchLegionBossForToken,
   batchFreeGift,
@@ -6549,6 +6559,8 @@ const taskFunctionMap = {
   batchClaimPeachTasksForToken,
   batchGenieSweep,
   batchGenieSweepForToken,
+  batchDeepSeaSweep,
+  batchDeepSeaSweepForToken,
   batchLegionBoss,
   batchLegionBossForToken,
   batchFreeGift,

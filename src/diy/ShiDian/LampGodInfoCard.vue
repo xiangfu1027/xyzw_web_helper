@@ -38,10 +38,11 @@
       <!-- 新增容器：执行范围及批量操作 -->
       <CustomizedCard mode="container">
         <CustomizedCard mode="execution-range" name="执行范围" v-model:inputValue="lampGodTokens" placeholder="留空执行全部，或输入 1-20 或 1,2,3" @update:inputValue="handleLampGodTokensInput" />
-        <CustomizedCard mode="button" name="导出灯神信息" :disabled="isExportingLampGodInfo" @button-click="exportLampGodInfo" />
-        <CustomizedCard mode="button" name="批量灯神" :disabled="tokenStore.gameTokens.length === 0" @button-click="batchLampGodFight" />
-        <CustomizedCard mode="button" name="批量更换科技" :disabled="tokenStore.gameTokens.length === 0" @button-click="batchChangeTech" />
-        <CustomizedCard mode="button" name="批量扫荡" :disabled="tokenStore.gameTokens.length === 0" @button-click="batchSweepAction" />
+        <CustomizedCard mode="button" name="导出灯神信息" :disabled="isExportingLampGodInfo" :help="'1. 按执行范围筛选Token\n2. 每个Token执行 role_getroleinfo 读取genie各灯神层数\n3. 层数加1后汇总，失败标记获取失败\n4. 生成CSV下载'" @button-click="exportLampGodInfo" />
+        <CustomizedCard mode="button" name="批量灯神" :disabled="tokenStore.gameTokens.length === 0" :help="'1. 按执行范围筛选Token，读取勾选的灯神类型与玩具\n2. 每个Token切阵容1，爬塔只切阵不战斗\n3. 其余类型按表格阵容执行 hero_calcpowerbyteam\n4. 循环 fight_startgenie，次数取执行次数，次数用完则停\n5. 单Token失败继续'" @button-click="batchLampGodFight" />
+        <CustomizedCard mode="button" name="批量更换科技" :disabled="tokenStore.gameTokens.length === 0" :help="'1. 要求至少勾选一个灯神类型，按执行范围筛选Token\n2. 每个Token先切阵容1，失败继续\n3. 读取 legionResearch，目标科技全满则跳过\n4. 对非目标及未满目标执行 legion_resetresearch\n5. 再执行 legion_research isMax=true，资源不足停止'" @button-click="batchChangeTech" />
+        <CustomizedCard mode="button" name="批量扫荡" :disabled="tokenStore.gameTokens.length === 0" :help="'1. 按执行范围筛选Token\n2. 每个Token先刷新灯神信息取扫荡魔毯数量1021\n3. 数量不足则跳过\n4. 循环执行 genie_sweep，genieId=4，首次最多99个，之后用剩余数量\n5. 遇错停止该Token，继续下一个'" @button-click="batchSweepAction" />
+        <CustomizedCard mode="button" name="扫荡深海" :disabled="tokenStore.gameTokens.length === 0" :help="'1. 按执行范围筛选Token\n2. 每个Token执行 genie_sweep，genieId=5，sweepCnt=1\n3. 单个失败继续下一个\n4. 汇总成功与失败数'" @button-click="batchSweepDeepSeaAction" />
         <CustomizedCard 
           mode="name-select" 
           name="选择玩具" 
@@ -62,7 +63,7 @@
       <OperationLogCard 
         page="shidian" 
         card-type="灯神信息"
-        :filter-operations="['刷新灯神信息', '灯神按钮', '切换灯神阵容', '更换科技', '灯神战斗', '批量灯神战斗', '导出灯神信息', '刷新阵容', '切换阵容', '切换阵1', '扫荡', '批量灯神按钮', '批量更换科技', '批量扫荡']"
+        :filter-operations="['刷新灯神信息', '灯神按钮', '切换灯神阵容', '更换科技', '灯神战斗', '批量灯神战斗', '导出灯神信息', '刷新阵容', '切换阵容', '切换阵1', '扫荡', '扫荡深海', '批量灯神按钮', '批量更换科技', '批量扫荡']"
       />
     </template>
   </MyCard>
@@ -2291,6 +2292,106 @@ const batchSweepAction = async () => {
       cardType: '灯神信息',
       status: 'error',
       message: `【批量】批量扫荡失败: ${error.message || '未知错误'}`
+    })
+  }
+}
+
+// 扫荡深海功能（genieId=5，每次扫荡1次）
+const batchSweepDeepSeaAction = async () => {
+  // 按token昵称排序的token列表（与页面显示顺序一致）
+  const sortedTokensList = [...tokenStore.gameTokens].sort((a, b) => {
+    const nameA = (a.name || '未命名').toLowerCase()
+    const nameB = (b.name || '未命名').toLowerCase()
+    return nameA.localeCompare(nameB)
+  })
+
+  if (sortedTokensList.length === 0) {
+    message.warning('没有可用的Token')
+    return
+  }
+
+  // 解析执行范围（如果为空则执行全部）
+  const tokenIndices = connectionPool.parseTokenRange(lampGodTokens.value)
+  const targetTokens = connectionPool.getTargetTokens(sortedTokensList, tokenIndices)
+
+  if (targetTokens.length === 0) {
+    message.warning('执行范围内没有有效的Token')
+    return
+  }
+
+  const getTokenIndex = (token) => {
+    const index = sortedTokensList.findIndex(t => t.id === token.id)
+    return index + 1
+  }
+
+  const rangeText = lampGodTokens.value ? `范围${lampGodTokens.value}` : '全部'
+  message.info(`开始扫荡深海（${rangeText}），共${targetTokens.length}个Token...`)
+  logOperation('fish-helper', '扫荡深海', {
+    cardType: '灯神信息',
+    status: 'info',
+    message: `开始扫荡深海，${rangeText}，共${targetTokens.length}个Token`
+  })
+
+  try {
+    const results = await connectionPool.batchOperate(
+      targetTokens,
+      async (token) => {
+        try {
+          const tokenIndex = getTokenIndex(token)
+          const sweepParams = { genieId: 5, sweepCnt: 1 }
+          await tokenStore.sendGenieSweep(token.id, sweepParams)
+
+          message.success(`序号 ${tokenIndex} ${token.name || token.id} 扫荡深海完成`)
+          logOperation('fish-helper', '扫荡深海', {
+            cardType: '灯神信息',
+            tokenId: token.id,
+            tokenName: token.name,
+            status: 'success',
+            message: `【序号${tokenIndex}】[${token.name || token.id}]扫荡深海完成，执行命令: genie_sweep, 参数: ${JSON.stringify(sweepParams)}`
+          })
+          return { success: true, token }
+        } catch (error) {
+          const tokenIndex = getTokenIndex(token)
+          console.error(`序号 ${tokenIndex} ${token.name || token.id} 扫荡深海失败:`, error)
+          logOperation('fish-helper', '扫荡深海', {
+            cardType: '灯神信息',
+            tokenId: token.id,
+            tokenName: token.name,
+            status: 'error',
+            message: `【序号${tokenIndex}】[${token.name || token.id}]扫荡深海失败: ${error.message || '未知错误'}`
+          })
+          return { success: false, token, error: error.message || '未知错误' }
+        }
+      },
+      {
+        batchSize: 20,
+        delayBetween: 300
+      }
+    )
+
+    const successCount = results.filter(r => r.success).length
+    const failCount = results.filter(r => !r.success).length
+    const failedTokens = results
+      .filter(r => !r.success)
+      .map(r => r.token?.name || r.token?.id || '未知')
+
+    let summaryMsg = `扫荡深海完成，成功${successCount}个，失败${failCount}个`
+    if (failedTokens.length > 0) {
+      summaryMsg += `，失败token：${failedTokens.join('、')}`
+    }
+    message.success(summaryMsg)
+    logOperation('fish-helper', '扫荡深海', {
+      cardType: '灯神信息',
+      status: failCount > 0 ? 'warning' : 'success',
+      message: `【批量】${summaryMsg}`
+    })
+  } catch (error) {
+    console.error('扫荡深海失败:', error)
+    message.error('扫荡深海失败')
+    logOperation('fish-helper', '扫荡深海', {
+      cardType: '灯神信息',
+      status: 'error',
+      message: `【批量】扫荡深海失败: ${error.message || '未知错误'}`
     })
   }
 }

@@ -23,6 +23,7 @@
           :placeholder="`输入十殿${['一', '二', '三', '四', '五', '六', '七', '八', '九', '十'][i-1]}的 TeamID`"
           button-text="清除"
           :disabled="!teamIds[i-1]"
+          :help="'1. 点击后清空该殿对应的TeamID输入框\n2. 同步保存到本地设置\n3. 不发送任何游戏命令'"
           @button-click="() => clearSingleTeamId(i-1)"
         />
         <CustomizedCard 
@@ -32,18 +33,21 @@
           :select-value="memberCount"
           :select-options="memberCountOptions"
           @update:select-value="(value) => memberCount = Number(value) || 3"
+          :help="'1. 校验已填写至少一个TeamID\n2. 通知父组件按执行范围与每殿队员数自动加入\n3. 连接与加入流程由父组件完成'"
           @button-click="autoJoinShiDian"
         />
         <CustomizedCard 
           mode="button-placeholder"
           button-text="清空十殿标签"
           :disabled="!tokenStore.hasTokens"
+          :help="'1. 读取本地 pageTokenData_shidian 的 tokenNightmareTeam\n2. 跳过昵称以02、05、07开头的Token\n3. 删除其余Token的十殿标签并写回本地\n4. 通知父组件刷新标签'"
           @button-click="clearAllNightmareLabels"
         />
         <CustomizedCard 
           mode="button-placeholder"
           button-text="加入成员"
           :disabled="!teamIds?.some(id => id) || isAddingMembers"
+          :help="'1. 查找昵称含殿5且未分配队伍的Token\n2. 按已填TeamID从前到后每殿分配1个\n3. 逐个触发父组件加入对应十殿\n4. 失败记录日志并继续下一个'"
           @button-click="addMembersToTeams"
         />
         <!-- 十殿 8 按钮 -->
@@ -55,6 +59,7 @@
           :inputValue="teamIdForDian8"
           @update:inputValue="(value) => teamIdForDian8 = value"
           placeholder="输入队伍号"
+          :help="'1. 查找昵称含8#7的Token并检查枕头必须为5\n2. 满足则 matchteam_join 加入输入队伍号\n3. 再取最多3个昵称含8#且不含8#7的Token\n4. 同样枕头为5才加入，否则跳过继续\n5. 8#7枕头不为5则整体跳过'"
           @button-click="executeNightmare8()"
         />
       </CustomizedCard>
@@ -71,24 +76,35 @@
           mode="button-placeholder"
           button-text="导出资源"
           :disabled="isExportingResources"
+          :help="'1. 按执行范围筛选Token并逐个连接\n2. 执行 role_getroleinfo 读白玉、彩玉、灵贝、金砖、金竿、招募令与宝箱分数\n3. 再执行 nightmare_getroleinfo 取最高殿级\n4. 失败Token标记后继续\n5. 汇总生成CSV下载'"
           @button-click="exportResources()"
         />
         <CustomizedCard
           mode="button-placeholder"
           button-text="批量领取"
           :disabled="tokenStore.gameTokens.length === 0 || isBatchClaiming"
+          :help="'1. 按执行范围筛选Token，连接池每批5个\n2. 每个Token依次领转盘次数、十殿信息、图鉴与周奖励\n3. 转盘循环最多100次，bookScore满足条件再领次数或图鉴\n4. 再按hasKeyCntMap次数执行nmext_drawturntable\n5. 单个失败继续下一个'"
           @button-click="batchClaimNightmareRewards()"
+        />
+        <CustomizedCard
+          mode="button-placeholder"
+          button-text="领取次数"
+          :disabled="tokenStore.gameTokens.length === 0 || isBatchClaiming"
+          :help="'1. 与批量领取相同但跳过转盘循环\n2. 每个Token领转盘次数、十殿信息、图鉴与周奖励\n3. 仍按hasKeyCntMap执行nmext_drawturntable\n4. 单个失败继续下一个'"
+          @button-click="batchClaimNightmareTimes()"
         />
         <CustomizedCard
           mode="button-placeholder"
           button-text="刷新枕头"
           :disabled="tokenStore.gameTokens.length === 0 || isRefreshingPillow"
+          :help="'1. 按执行范围筛选Token，连接池每批5个\n2. 每个Token执行 role_getroleinfo 取物品5054枕头数量\n3. 有roleId时再执行 nightmare_getroleinfo 取本周最高层数\n4. 失败Token记录后继续\n5. 结果回传父组件更新显示'"
           @button-click="batchRefreshPillowCount()"
         />
         <CustomizedCard
           mode="button-placeholder"
           button-text="清空枕头"
           :disabled="tokenStore.gameTokens.length === 0"
+          :help="'1. 通知父组件清空所有Token的枕头数量与最高层数\n2. 不发送任何游戏命令\n3. 记录日志并提示完成'"
           @button-click="clearPillowCount()"
         />
       </CustomizedCard>
@@ -97,7 +113,7 @@
       <OperationLogCard 
         page="shidian" 
         card-type="十殿 TeamID"
-        :filter-operations="['导出资源', '批量领取', '清空十殿标签', '加入成员', '自动加入十殿', '十殿 8', '刷新枕头', '清空枕头']"
+        :filter-operations="['导出资源', '批量领取', '领取次数', '清空十殿标签', '加入成员', '自动加入十殿', '十殿 8', '刷新枕头', '清空枕头']"
       />
     </template>
   </MyCard>
@@ -147,11 +163,72 @@ const getTokenIndex = (token) => {
 
 // 辅助函数：解析日期字符串（格式：YYYYMMDD）
 const parseDateString = (dateStr) => {
-  if (!dateStr || dateStr.length !== 8) return null
-  const year = parseInt(dateStr.substring(0, 4))
-  const month = parseInt(dateStr.substring(4, 6)) - 1 // 月份从0开始
-  const day = parseInt(dateStr.substring(6, 8))
-  return new Date(year, month, day)
+  if (!dateStr) return null
+  const str = String(dateStr)
+  // 兼容两种格式：YYYYMMDD（8位）和 yyMMdd（6位，游戏内 resetTime 同格式）
+  if (str.length === 8) {
+    const year = parseInt(str.substring(0, 4))
+    const month = parseInt(str.substring(4, 6)) - 1 // 月份从0开始
+    const day = parseInt(str.substring(6, 8))
+    return new Date(year, month, day)
+  }
+  if (str.length === 6) {
+    const year = 2000 + parseInt(str.substring(0, 2))
+    const month = parseInt(str.substring(2, 4)) - 1
+    const day = parseInt(str.substring(4, 6))
+    return new Date(year, month, day)
+  }
+  return null
+}
+
+// 从 nightmare_getroleinfo 响应中解析本周最高层数，取不到返回 null（不覆盖已有值）
+const extractWeekMaxLevel = (nightmareInfo) => {
+  if (!nightmareInfo) return null
+  
+  const nightMareData = nightmareInfo.nightMareData || nightmareInfo.nightmareData
+  let weekAward = null
+  if (nightMareData && nightMareData.weekAward) {
+    weekAward = nightMareData.weekAward
+  } else if (nightmareInfo.weekAward) {
+    weekAward = nightmareInfo.weekAward
+  }
+  
+  if (!weekAward || typeof weekAward !== 'object') {
+    const direct = nightMareData?.maxLevel ?? nightmareInfo.maxLevel
+    return (direct === undefined || direct === null) ? null : Number(direct)
+  }
+  
+  // 本周一 ~ 本周日
+  const currentDate = new Date()
+  const currentWeekStart = new Date(currentDate)
+  const day = currentWeekStart.getDay()
+  currentWeekStart.setDate(currentWeekStart.getDate() + (day === 0 ? -6 : 1 - day))
+  currentWeekStart.setHours(0, 0, 0, 0)
+  const currentWeekEnd = new Date(currentWeekStart)
+  currentWeekEnd.setDate(currentWeekEnd.getDate() + 6)
+  currentWeekEnd.setHours(23, 59, 59, 999)
+  
+  const dateKeys = Object.keys(weekAward)
+  for (const dateKey of dateKeys) {
+    const dateData = weekAward[dateKey]
+    if (!dateData || dateData.maxLevel === undefined || dateData.maxLevel === null) continue
+    const date = parseDateString(dateKey)
+    if (!date) continue
+    if (date >= currentWeekStart && date <= currentWeekEnd) {
+      return Number(dateData.maxLevel)
+    }
+  }
+  
+  // 本周无记录时，仅当最新日期无法解析才兜底取最新记录（兼容旧格式）
+  const sortedKeys = dateKeys.slice().sort().reverse()
+  for (const dateKey of sortedKeys) {
+    const dateData = weekAward[dateKey]
+    if (!dateData || dateData.maxLevel === undefined || dateData.maxLevel === null) continue
+    if (!parseDateString(dateKey)) return Number(dateData.maxLevel)
+    break
+  }
+  
+  return null
 }
 
 // 辅助函数：解析执行范围（如果为空则执行全部）
@@ -665,7 +742,8 @@ const findItemCount = (items, itemId) => {
 }
 
 // 领取十殿奖励
-const claimNightmareRewardsForCard = async (token) => {
+// includeTurntable 为 false 时跳过转盘循环（nightmare_getroleinfo/转盘点击逻辑）
+const claimNightmareRewardsForCard = async (token, operation = '批量领取', includeTurntable = true) => {
   try {
     // 连接池会自动建立WebSocket连接，无需手动检查
     
@@ -718,7 +796,7 @@ const claimNightmareRewardsForCard = async (token) => {
     }
     
     // 转盘逻辑
-    if (roleId) {
+    if (includeTurntable && roleId) {
       try {
         await waitCommandDelay()
         const initialNightmareInfo = await tokenStore.sendNightmareGetRoleInfo(token.id, { roleId })
@@ -802,7 +880,7 @@ const claimNightmareRewardsForCard = async (token) => {
     }
     
     const tokenIndex = getTokenIndex(token)
-    logOperation('shidian', '批量领取', {
+    logOperation('shidian', operation, {
       cardType: '十殿 TeamID',
       tokenId: token.id,
       tokenName: token.name,
@@ -811,7 +889,7 @@ const claimNightmareRewardsForCard = async (token) => {
     })
   } catch (error) {
     const tokenIndex = getTokenIndex(token)
-    logOperation('shidian', '批量领取', {
+    logOperation('shidian', operation, {
       cardType: '十殿 TeamID',
       tokenId: token.id,
       tokenName: token.name,
@@ -823,9 +901,9 @@ const claimNightmareRewardsForCard = async (token) => {
 }
 
 // 批量领取十殿奖励
-const batchClaimNightmareRewards = async () => {
+const batchClaimNightmareRewards = async (operation = '批量领取', includeTurntable = true) => {
   if (isBatchClaiming.value) {
-    message.warning('批量领取正在进行中，请稍候...')
+    message.warning(`${operation}正在进行中，请稍候...`)
     return
   }
   
@@ -836,7 +914,7 @@ const batchClaimNightmareRewards = async () => {
   }
 
   isBatchClaiming.value = true
-  message.info('开始批量领取十殿奖励...')
+  message.info(`开始${operation}...`)
   
   try {
     // 先按名称排序
@@ -863,7 +941,7 @@ const batchClaimNightmareRewards = async () => {
         try {
           const tokenIndex = getTokenIndex(token)
           message.info(`处理Token ${tokenIndex}/${tokens.length}: ${token.name || token.id}`)
-          await claimNightmareRewardsForCard(token)
+          await claimNightmareRewardsForCard(token, operation, includeTurntable)
           return { success: true, message: '领取成功' }
         } catch (error) {
           return { success: false, message: error.message }
@@ -879,14 +957,14 @@ const batchClaimNightmareRewards = async () => {
             message.info(`正在处理: ${progress.tokenName} (${tokenIndex}/${progress.totalTokens})`)
           } else if (progress.type === 'token-success') {
             message.success(`${progress.tokenName} 处理成功`)
-            logOperation('shidian', '批量领取', {
+            logOperation('shidian', operation, {
               cardType: '十殿 TeamID',
               status: 'success',
               message: `【批量】[${tokenIndex}/${progress.totalTokens}] ${progress.tokenName} 领取成功`
             })
           } else if (progress.type === 'token-error') {
             message.error(`${progress.tokenName} 处理失败: ${progress.message}`)
-            logOperation('shidian', '批量领取', {
+            logOperation('shidian', operation, {
               cardType: '十殿 TeamID',
               status: 'error',
               message: `【批量】[${tokenIndex}/${progress.totalTokens}] ${progress.tokenName} 领取失败: ${progress.message}`
@@ -902,29 +980,32 @@ const batchClaimNightmareRewards = async () => {
       .filter(r => !r.success)
       .map(r => r.token?.name || r.token?.id || '未知')
     
-    let summaryMsg = `批量领取完成，成功${successCount}个，失败${failCount}个`
+    let summaryMsg = `${operation}完成，成功${successCount}个，失败${failCount}个`
     if (failedTokens.length > 0) {
       summaryMsg += `，失败token：${failedTokens.join('、')}`
     }
     
     message.success(summaryMsg)
-    logOperation('shidian', '批量领取', {
+    logOperation('shidian', operation, {
       cardType: '十殿 TeamID',
       status: 'success',
       message: `【批量】${summaryMsg}`
     })
   } catch (error) {
-    console.error('批量领取过程中发生错误:', error)
-    message.error(`批量领取失败: ${error.message}`)
-    logOperation('shidian', '批量领取', {
+    console.error(`${operation}过程中发生错误:`, error)
+    message.error(`${operation}失败: ${error.message}`)
+    logOperation('shidian', operation, {
       cardType: '十殿 TeamID',
       status: 'error',
-      message: `【批量】批量领取失败: ${error.message}`
+      message: `【批量】${operation}失败: ${error.message}`
     })
   } finally {
     isBatchClaiming.value = false
   }
 }
+
+// 领取次数：执行批量领取中的第1-5、7-8项命令（跳过转盘循环）
+const batchClaimNightmareTimes = () => batchClaimNightmareRewards('领取次数', false)
 
 // 批量刷新枕头数量和最高层数
 const batchRefreshPillowCount = async () => {
@@ -964,75 +1045,30 @@ const batchRefreshPillowCount = async () => {
 
             // 发送事件更新枕头数量
             emit('update-pillow-count', token.id, pillowQuantity)
+            console.log(`Token ${token.name || token.id} 枕头数量: ${pillowQuantity}（原始:`, pillowItem, '）')
             
             // 获取本周最高层数
-            let weekMaxLevel = 0
+            let weekMaxLevel = null
             if (roleId) {
               try {
                 const nightmareInfo = await tokenStore.sendNightmareGetRoleInfo(token.id, { roleId: parseInt(roleId) })
-                
-                if (nightmareInfo) {
-                  // 从weekAward中获取本周的maxLevel
-                  let weekAward = null
-                  
-                  // 优先从nightMareData.weekAward获取（注意大小写）
-                  const nightMareData = nightmareInfo.nightMareData || nightmareInfo.nightmareData
-                  if (nightMareData && nightMareData.weekAward) {
-                    weekAward = nightMareData.weekAward
-                  } else if (nightmareInfo.weekAward) {
-                    // 兼容旧格式：直接从nightmareInfo.weekAward获取
-                    weekAward = nightmareInfo.weekAward
-                  }
-                  
-                  if (weekAward && typeof weekAward === 'object') {
-                    // 获取当前日期
-                    const currentDate = new Date()
-                    
-                    // 获取当前周的周一日期
-                    const currentWeekStart = new Date(currentDate)
-                    const day = currentWeekStart.getDay()
-                    const diff = day === 0 ? -6 : 1 - day
-                    currentWeekStart.setDate(currentWeekStart.getDate() + diff)
-                    currentWeekStart.setHours(0, 0, 0, 0)
-                    
-                    // 获取当前周的周日日期
-                    const currentWeekEnd = new Date(currentWeekStart)
-                    currentWeekEnd.setDate(currentWeekEnd.getDate() + 6)
-                    currentWeekEnd.setHours(23, 59, 59, 999)
-                    
-                    // 检查weekAward中是否有本周的日期
-                    const dateKeys = Object.keys(weekAward)
-                    
-                    for (const dateKey of dateKeys) {
-                      const dateData = weekAward[dateKey]
-                      if (!dateData || dateData.maxLevel === undefined || dateData.maxLevel === null) {
-                        continue
-                      }
-                    
-                      // 解析日期
-                      const date = parseDateString(dateKey)
-                      if (!date) continue
-                    
-                      // 检查是否在本周范围内
-                      if (date >= currentWeekStart && date <= currentWeekEnd) {
-                        weekMaxLevel = dateData.maxLevel
-                        break
-                      }
-                    }
-                  }
-                }
+                console.log(`Token ${token.name || token.id} nightmare_getroleinfo 响应:`, nightmareInfo)
+                weekMaxLevel = extractWeekMaxLevel(nightmareInfo)
               } catch (error) {
                 console.warn(`获取Token ${token.name || token.id} 最高层数失败:`, error)
               }
             }
             
-            // 发送事件更新最高层数
-            emit('update-max-level', token.id, weekMaxLevel)
+            // 只有确实取到最高层数时才更新，避免把已有值覆盖为 0
+            if (weekMaxLevel !== null) {
+              emit('update-max-level', token.id, weekMaxLevel)
+            } else {
+              console.warn(`未获取到 Token ${token.name || token.id} 的最高层数，保留原值`)
+            }
             
-            return { success: true, message: `枕头数量: ${pillowQuantity}, 最高层数: ${weekMaxLevel}` }
+            return { success: true, message: `枕头数量: ${pillowQuantity}, 最高层数: ${weekMaxLevel ?? '未获取'}` }
           } else {
-            emit('update-pillow-count', token.id, 0)
-            emit('update-max-level', token.id, 0)
+            console.warn(`Token ${token.name || token.id} 未获取到角色信息:`, roleInfo)
             return { success: false, message: '未获取到角色信息' }
           }
         } catch (error) {
@@ -1324,6 +1360,7 @@ defineExpose({
   addMembersToTeams,
   executeNightmare8,
   batchClaimNightmareRewards,
+  batchClaimNightmareTimes,
   exportResources,
   batchRefreshPillowCount
 })

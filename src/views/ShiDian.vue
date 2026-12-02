@@ -127,12 +127,28 @@
               </template>
               添加Token
             </n-button>
+            <n-popover trigger="click" placement="top" style="max-width: 300px;">
+              <template #trigger>
+                <n-icon size="18" style="cursor: pointer; margin-right: 8px; color: #666;">
+                  <HelpCircleOutline />
+                </n-icon>
+              </template>
+              <div style="font-size: 12px; line-height: 1.6;">打开导入弹窗，可选择手动输入、URL 获取或 BIN 获取，确认后写入 Token 列表</div>
+            </n-popover>
             <n-button @click="refreshAllTokens" size="small">
               <template #icon>
                 <n-icon><Refresh /></n-icon>
               </template>
               刷新所有
             </n-button>
+            <n-popover trigger="click" placement="top" style="max-width: 300px;">
+              <template #trigger>
+                <n-icon size="18" style="cursor: pointer; color: #666;">
+                  <HelpCircleOutline />
+                </n-icon>
+              </template>
+              <div style="font-size: 12px; line-height: 1.6;">对所有 Token 逐个重新连接并刷新角色信息，全部完成后提示结果</div>
+            </n-popover>
           </div>
         </div>
 
@@ -441,6 +457,76 @@ const connectToken = (token) => {
   selectToken(token, true)
 }
 
+// 辅助函数：解析日期字符串（格式：yyMMdd 或 yyyyMMdd）
+const parseDateString = (dateStr) => {
+  if (!dateStr) return null
+  const str = String(dateStr)
+  // 兼容两种格式：YYYYMMDD（8位）和 yyMMdd（6位，游戏内 resetTime 同格式）
+  if (str.length === 8) {
+    const year = parseInt(str.substring(0, 4))
+    const month = parseInt(str.substring(4, 6)) - 1 // 月份从0开始
+    const day = parseInt(str.substring(6, 8))
+    return new Date(year, month, day)
+  }
+  if (str.length === 6) {
+    const year = 2000 + parseInt(str.substring(0, 2))
+    const month = parseInt(str.substring(2, 4)) - 1
+    const day = parseInt(str.substring(4, 6))
+    return new Date(year, month, day)
+  }
+  return null
+}
+
+// 从 nightmare_getroleinfo 响应中解析本周最高层数，取不到返回 null（不覆盖已有值）
+const extractWeekMaxLevel = (nightmareInfo) => {
+  if (!nightmareInfo) return null
+  
+  const nightMareData = nightmareInfo.nightMareData || nightmareInfo.nightmareData
+  let weekAward = null
+  if (nightMareData && nightMareData.weekAward) {
+    weekAward = nightMareData.weekAward
+  } else if (nightmareInfo.weekAward) {
+    weekAward = nightmareInfo.weekAward
+  }
+  
+  if (!weekAward || typeof weekAward !== 'object') {
+    const direct = nightMareData?.maxLevel ?? nightmareInfo.maxLevel
+    return (direct === undefined || direct === null) ? null : Number(direct)
+  }
+  
+  // 本周一 ~ 本周日
+  const currentDate = new Date()
+  const currentWeekStart = new Date(currentDate)
+  const day = currentWeekStart.getDay()
+  currentWeekStart.setDate(currentWeekStart.getDate() + (day === 0 ? -6 : 1 - day))
+  currentWeekStart.setHours(0, 0, 0, 0)
+  const currentWeekEnd = new Date(currentWeekStart)
+  currentWeekEnd.setDate(currentWeekEnd.getDate() + 6)
+  currentWeekEnd.setHours(23, 59, 59, 999)
+  
+  const dateKeys = Object.keys(weekAward)
+  for (const dateKey of dateKeys) {
+    const dateData = weekAward[dateKey]
+    if (!dateData || dateData.maxLevel === undefined || dateData.maxLevel === null) continue
+    const date = parseDateString(dateKey)
+    if (!date) continue
+    if (date >= currentWeekStart && date <= currentWeekEnd) {
+      return Number(dateData.maxLevel)
+    }
+  }
+  
+  // 本周无记录时，仅当最新日期无法解析才兜底取最新记录（兼容旧格式）
+  const sortedKeys = dateKeys.slice().sort().reverse()
+  for (const dateKey of sortedKeys) {
+    const dateData = weekAward[dateKey]
+    if (!dateData || dateData.maxLevel === undefined || dateData.maxLevel === null) continue
+    if (!parseDateString(dateKey)) return Number(dateData.maxLevel)
+    break
+  }
+  
+  return null
+}
+
 // 获取十殿枕头数量
 const getPillowCount = async (targetTokenId) => {
   const tokenId = targetTokenId || selectedTokenId.value
@@ -458,14 +544,28 @@ const getPillowCount = async (targetTokenId) => {
 
     message.info(`正在为 ${token.name || token.id} 获取十殿枕头数量...`)
     
-    // 确保token已连接
-    const connectionStatus = tokenStore.getWebSocketStatus(tokenId)
-    if (connectionStatus !== 'connected') {
-      await selectToken(token, true)
+    // 确保token已连接：连接是异步的，必须等待状态变为 connected 后再发命令
+    if (tokenStore.getWebSocketStatus(tokenId) !== 'connected') {
+      console.log(`[十殿枕头] Token ${token.name || tokenId} 未连接，开始连接...`)
+      tokenStore.selectToken(tokenId, false)
+      
+      const maxWaitMs = 10000
+      const stepMs = 200
+      let waited = 0
+      while (waited < maxWaitMs && tokenStore.getWebSocketStatus(tokenId) !== 'connected') {
+        await new Promise(resolve => setTimeout(resolve, stepMs))
+        waited += stepMs
+      }
+      
+      if (tokenStore.getWebSocketStatus(tokenId) !== 'connected') {
+        throw new Error('Token 连接超时，请重试')
+      }
+      console.log(`[十殿枕头] Token 连接成功，等待 ${waited}ms`)
     }
 
     // 使用role_getroleinfo获取角色信息
     const roleInfo = await tokenStore.sendGetRoleInfo(tokenId)
+    console.log(`[十殿枕头] role_getroleinfo 响应:`, roleInfo)
     
     if (roleInfo && roleInfo.role && roleInfo.role.items) {
       // 更新token的十殿数据
@@ -483,12 +583,9 @@ const getPillowCount = async (targetTokenId) => {
         if (!targetTokenId) {
           pillowCount.value = pillowItem.quantity
         }
-        // 更新 tokenPillowCount 并保存到本地存储
-        // 使用展开运算符确保响应式更新
-        tokenPillowCount.value = {
-          ...tokenPillowCount.value,
-          [tokenId]: pillowItem.quantity
-        }
+        // 更新 tokenPillowCount 并保存到本地存储（直接写响应式对象，确保 token 卡片实时刷新）
+        tokenPillowCount.value[tokenId] = pillowItem.quantity
+        console.log(`[十殿枕头] 已更新卡片数据 tokenId=${tokenId}，当前值=`, tokenPillowCount.value[tokenId], '全部=', { ...tokenPillowCount.value })
         
         // 如果枕头数量 < 5，自动将十殿队伍标签设置为已打
         if (pillowItem.quantity < 5) {
@@ -504,22 +601,37 @@ const getPillowCount = async (targetTokenId) => {
           pillowCount.value = 0
         }
         // 更新 tokenPillowCount 并保存到本地存储
-        tokenPillowCount.value = {
-          ...tokenPillowCount.value,
-          [tokenId]: 0
-        }
+        tokenPillowCount.value[tokenId] = 0
         await saveDropdownSettings()
         message.warning('未找到十殿枕头信息')
+      }
+      
+      // 同时获取并更新本周最高层数
+      const roleId = roleInfo.role.roleId
+      if (roleId) {
+        try {
+          const nightmareInfo = await tokenStore.sendNightmareGetRoleInfo(tokenId, { roleId: parseInt(roleId) })
+          console.log(`[十殿枕头] nightmare_getroleinfo 响应:`, nightmareInfo)
+          const weekMaxLevel = extractWeekMaxLevel(nightmareInfo)
+          
+          // 只有确实取到最高层数时才更新，避免把已有值覆盖为 0
+          if (weekMaxLevel !== null) {
+            tokenMaxLevel.value[tokenId] = weekMaxLevel
+            await saveDropdownSettings()
+            console.log(`Token ${tokenId} 本周最高层数: ${weekMaxLevel}`, { ...tokenMaxLevel.value })
+          } else {
+            console.warn(`未获取到 Token ${token.name || tokenId} 的本周最高层数，保留原值`)
+          }
+        } catch (error) {
+          console.warn(`获取Token ${token.name || token.id} 最高层数失败:`, error)
+        }
       }
     } else {
       if (!targetTokenId) {
         pillowCount.value = 0
       }
       // 更新 tokenPillowCount 并保存到本地存储
-      tokenPillowCount.value = {
-        ...tokenPillowCount.value,
-        [tokenId]: 0
-      }
+      tokenPillowCount.value[tokenId] = 0
       await saveDropdownSettings()
       message.warning('未获取到角色信息')
     }
@@ -765,8 +877,15 @@ const loadDropdownSettings = async () => {
   if (data.dropdownSettings) {
     // 加载 tokenNightmareTeam、tokenPillowCount、tokenMaxLevel 和 teamIds
     tokenNightmareTeam.value = data.dropdownSettings.tokenNightmareTeam || {}
-    tokenPillowCount.value = data.dropdownSettings.tokenPillowCount || {}
-    tokenMaxLevel.value = data.dropdownSettings.tokenMaxLevel || {}
+    // 合并而不是整体覆盖：避免加载时把内存中刚获取到的新值覆盖回旧值
+    tokenPillowCount.value = {
+      ...(data.dropdownSettings.tokenPillowCount || {}),
+      ...tokenPillowCount.value
+    }
+    tokenMaxLevel.value = {
+      ...(data.dropdownSettings.tokenMaxLevel || {}),
+      ...tokenMaxLevel.value
+    }
     if (data.dropdownSettings.teamIds) {
       teamIds.value = data.dropdownSettings.teamIds
     }
@@ -1078,39 +1197,50 @@ const autoJoinShiDian = async (executionRange = '', memberCount = 3) => {
           continue
         }
         
-        // 使用 tokenPillowCount 中已存储的枕头数量
+        // 使用 tokenPillowCount / tokenMaxLevel 中已存储的值
         const currentPillowCount = tokenPillowCount.value[token.id] ?? 0
+        const currentMaxLevel = tokenMaxLevel.value[token.id] ?? 0
         
-        console.log(`Token ${token.name} 枕头数量: ${currentPillowCount}（来自 tokenPillowCount）`)
+        // 跳过最高层数大于 6 的 token（本周已打过较高层数，无需再加入十殿）
+        if (currentMaxLevel > 6) {
+          console.log(`跳过 ${token.name}：最高层数 ${currentMaxLevel} > 6`)
+          continue
+        }
         
-        if (currentPillowCount === 5) {
+        console.log(`Token ${token.name} 枕头数量: ${currentPillowCount}，最高层数: ${currentMaxLevel}`)
+        
+        // 满足任一条件即可：枕头=5；或枕头=0 且最高层数=0
+        const isPillow5 = currentPillowCount === 5
+        const isPillow0AndMaxLevel0 = currentPillowCount === 0 && currentMaxLevel === 0
+        
+        if (isPillow5 || isPillow0AndMaxLevel0) {
           tokensWithPillow5.push(token)
-          console.log(`找到枕头=5的token: ${token.name}，当前已找到 ${tokensWithPillow5.length} 个`)
+          console.log(`找到符合条件的token: ${token.name}（枕头=${currentPillowCount}，最高层数=${currentMaxLevel}），当前已找到 ${tokensWithPillow5.length} 个`)
           
           // 找到足够数量后提前停止
           if (tokensWithPillow5.length >= requiredTokensCount) {
-            console.log(`已找到 ${requiredTokensCount} 个枕头=5的token，停止检查`)
+            console.log(`已找到 ${requiredTokensCount} 个符合条件的token，停止检查`)
             break
           }
         }
       }
       
-      console.log(`总共找到 ${tokensWithPillow5.length} 个枕头=5且十殿标签为空的token`)
+      console.log(`总共找到 ${tokensWithPillow5.length} 个符合条件（枕头=5，或枕头=0且最高层数=0）且十殿标签为空的token`)
       
       if (tokensWithPillow5.length === 0) {
-        message.info('没有找到枕头数量为 5 的 Token')
+        message.info('没有找到符合条件（枕头=5，或枕头=0且最高层数=0）的 Token')
         isAutoJoinRunning.value = false
         await connectionPool.destroy()
         return
       }
       
-      console.log(`找到 ${tokensWithPillow5.length} 个枕头数量为 5 的 Token`)
+      console.log(`找到 ${tokensWithPillow5.length} 个符合条件的 Token`)
       console.log(`需要 ${requiredTokensCount} 个，实际找到 ${tokensWithPillow5.length} 个`)
       
       // 检查数量是否足够
       if (tokensWithPillow5.length < requiredTokensCount) {
-        console.warn(`枕头=5的token数量不足！需要${requiredTokensCount}个，只找到${tokensWithPillow5.length}个`)
-        message.warning(`枕头=5的token数量不足！需要${requiredTokensCount}个，只找到${tokensWithPillow5.length}个，部分殿可能无法分配满${memberCount}个`)
+        console.warn(`符合条件的token数量不足！需要${requiredTokensCount}个，只找到${tokensWithPillow5.length}个`)
+        message.warning(`符合条件的token数量不足！需要${requiredTokensCount}个，只找到${tokensWithPillow5.length}个，部分殿可能无法分配满${memberCount}个`)
       }
       
       // 将枕头=5 的 token 分配到各殿（按殿一到殿十的顺序，token序号从前向后）
@@ -1139,117 +1269,104 @@ const autoJoinShiDian = async (executionRange = '', memberCount = 3) => {
         return
       }
       
-      // 使用连接池执行批量操作
+      // 使用连接池按顺序执行：确认某殿已满后，不再连接该殿剩余的 Token
       logOperation('shidian', '自动加入十殿', {
         cardType: '十殿 TeamID',
         status: 'info',
         message: `开始自动加入十殿，每殿${memberCount}个，共${allTokensToProcess.length}个Token`
       })
       
-      const results = await connectionPool.batchOperate(
-        allTokensToProcess.map(item => item.token),
-        async (token, globalIndex) => {
-          try {
-            const item = allTokensToProcess[globalIndex]
-            let teamIdx = item.teamIndex
-            let teamId = teamIds.value[teamIdx - 1]
-            
-            if (!teamId) {
-              return { success: false, message: 'TeamID 为空' }
-            }
-            
-            // 尝试加入十殿，如果队伍已满则顺移到下一个队伍
-            let joinSuccess = false
-            let attempts = 0
-            const maxAttempts = 10 // 最多尝试10个队伍
-            
-            while (!joinSuccess && attempts < maxAttempts) {
-              attempts++
-              
-              if (!teamId) {
-                break
-              }
-              
-              try {
-                // 发送加入十殿消息（使用 sendMessageWithPromise 等待响应）
-                const joinResult = await tokenStore.sendMessageWithPromise(token.id, 'matchteam_join', { 
-                  teamId: parseInt(teamId) 
-                }, 5000)
-                
-                // 检查响应是否包含"队伍人数已满"
-                const joinResultStr = JSON.stringify(joinResult || {})
-                if (joinResultStr.includes('队伍人数已满') || joinResult?.error?.includes('队伍人数已满')) {
-                  throw new Error('队伍人数已满')
-                }
-                
-                await new Promise(resolve => setTimeout(resolve, 500))
-                
-                // 发送准备消息
-                await tokenStore.sendMessageWithPromise(token.id, 'matchteam_memberprepare', { 
-                  teamId: parseInt(teamId),
-                  isPrepare: 1
-                }, 5000)
-                
-                // 设置信息显示状态
-                tokenInfoDisplay.value[token.id] = true
-                
-                // 更新 tokenNightmareTeam
-                tokenNightmareTeam.value[token.id] = teamIdx
-                
-                joinSuccess = true
-                return { success: true, message: `已加入十殿${DIAN_LABELS[teamIdx - 1]}` }
-              } catch (joinError) {
-                // 如果提示"队伍人数已满"，顺移到下一个队伍
-                if (joinError.message && joinError.message.includes('队伍人数已满')) {
-                  console.log(`Token ${token.name} 加入十殿${DIAN_LABELS[teamIdx - 1]}失败：队伍已满，尝试下一个队伍`)
-                  
-                  // 查找下一个有效的 teamId
-                  let nextTeamIdx = teamIdx + 1
-                  while (nextTeamIdx <= 10 && !teamIds.value[nextTeamIdx - 1]) {
-                    nextTeamIdx++
-                  }
-                  
-                  if (nextTeamIdx > 10) {
-                    return { success: false, message: '所有队伍都已满' }
-                  }
-                  
-                  teamIdx = nextTeamIdx
-                  teamId = teamIds.value[teamIdx - 1]
-                } else {
-                  // 其他错误直接抛出
-                  throw joinError
-                }
-              }
-            }
-            
-            if (!joinSuccess) {
-              return { success: false, message: '尝试多个队伍后仍失败' }
-            }
-          } catch (error) {
-            return { success: false, error: error.message }
+      const results = []
+      const fullTeamIds = new Set() // 已确认满员的 teamId（字符串）
+      
+      const isTeamFullResult = (joinResult) => {
+        const joinResultStr = JSON.stringify(joinResult || {})
+        return joinResultStr.includes('人数已满') || joinResultStr.includes('队伍已满')
+      }
+      
+      for (let globalIndex = 0; globalIndex < allTokensToProcess.length; globalIndex++) {
+        const item = allTokensToProcess[globalIndex]
+        const token = item.token
+        const teamIdx = item.teamIndex
+        const dianLabel = DIAN_LABELS[teamIdx - 1]
+        const teamId = teamIds.value[teamIdx - 1]
+        const teamKey = teamId ? String(teamId) : ''
+        let acquired = false
+        
+        if (!teamId) {
+          results.push({ token, index: globalIndex, success: false, message: 'TeamID 为空' })
+          continue
+        }
+        
+        // 该殿已确认满员：不再建立连接，直接跳过
+        if (fullTeamIds.has(teamKey)) {
+          console.log(`十殿${dianLabel}成员已满，跳过 Token ${token.name || token.id}（不建立连接）`)
+          results.push({ token, index: globalIndex, success: false, message: `十殿${dianLabel}成员已满，跳过` })
+          continue
+        }
+        
+        try {
+          message.info(`[${globalIndex + 1}/${allTokensToProcess.length}] ${token.name || token.id} 正在获取连接...`)
+          
+          const connected = await connectionPool.acquire(token.id)
+          if (!connected) {
+            results.push({ token, index: globalIndex, success: false, error: '连接失败' })
+            message.warning(`[${globalIndex + 1}] ${token.name || token.id} 连接失败，跳过`)
+            continue
           }
-        },
-        {
-          batchSize: 1,
-          delayBetween: 1000,
-          keepConnections: false,
-          onProgress: (progress) => {
-            if (progress.type === 'batch-start') {
-              message.info(`正在处理第 ${progress.batchIndex} 个 Token（共 ${progress.totalBatches} 个）...`)
-            } else if (progress.type === 'token-start') {
-              message.info(`[${progress.globalIndex}/${progress.totalTokens}] ${progress.tokenName} 正在获取连接...`)
-            } else if (progress.type === 'token-success') {
-              message.success(`[${progress.globalIndex}] ${progress.tokenName} 连接成功`)
-            } else if (progress.type === 'token-error') {
-              if (progress.status === 'warning') {
-                message.warning(`[${progress.globalIndex}] ${progress.tokenName} ${progress.message}`)
-              } else {
-                message.error(`[${progress.globalIndex}] ${progress.tokenName} ${progress.message}`)
-              }
+          acquired = true
+          message.success(`[${globalIndex + 1}] ${token.name || token.id} 连接成功`)
+          
+          // 等待游戏数据初始化完成
+          await new Promise(resolve => setTimeout(resolve, 500))
+          
+          // 发送加入十殿消息（使用 sendMessageWithPromise 等待响应）
+          const joinResult = await tokenStore.sendMessageWithPromise(token.id, 'matchteam_join', {
+            teamId: parseInt(teamId)
+          }, 5000)
+          
+          // 队伍已满：记录该殿并跳过该殿剩余 Token（不顺移到其他殿）
+          if (isTeamFullResult(joinResult)) {
+            fullTeamIds.add(teamKey)
+            console.log(`Token ${token.name} 加入十殿${dianLabel}失败：队伍人数已满，该殿剩余 Token 将不再连接`)
+            message.warning(`十殿${dianLabel}成员已满，跳过该殿剩余 Token`)
+            results.push({ token, index: globalIndex, success: false, message: '队伍人数已满' })
+            continue
+          }
+          
+          await new Promise(resolve => setTimeout(resolve, 500))
+          
+          // 发送准备消息
+          await tokenStore.sendMessageWithPromise(token.id, 'matchteam_memberprepare', {
+            teamId: parseInt(teamId),
+            isPrepare: 1
+          }, 5000)
+          
+          // 设置信息显示状态
+          tokenInfoDisplay.value[token.id] = true
+          
+          // 更新 tokenNightmareTeam
+          tokenNightmareTeam.value[token.id] = teamIdx
+          
+          results.push({ token, index: globalIndex, success: true, message: `已加入十殿${dianLabel}` })
+          message.success(`[${globalIndex + 1}] ${token.name || token.id} 已加入十殿${dianLabel}`)
+        } catch (error) {
+          results.push({ token, index: globalIndex, success: false, error: error.message || String(error) })
+          message.error(`[${globalIndex + 1}] ${token.name || token.id} 加入十殿失败：${error.message || error}`)
+        } finally {
+          if (acquired) {
+            try {
+              await connectionPool.release(token.id, true)
+            } catch (releaseError) {
+              console.error('释放连接失败:', releaseError)
+            }
+            // 保持 Token 之间的执行间隔
+            if (globalIndex < allTokensToProcess.length - 1) {
+              await new Promise(resolve => setTimeout(resolve, 1000))
             }
           }
         }
-      )
+      }
       
       // 统计结果
       const successCount = results.filter(r => r.success).length
@@ -2000,8 +2117,9 @@ const handleUpdatePillowCount = async (tokenId, pillowCount) => {
 // 处理清空枕头数量事件
 const handleClearPillowCount = async () => {
   tokenPillowCount.value = {}
+  tokenMaxLevel.value = {}
   await saveDropdownSettings()
-  console.log('已清空所有 Token 的十殿枕头数量')
+  console.log('已清空所有 Token 的十殿枕头数量和最高层数')
 }
 
 // 处理本周最高层数更新事件

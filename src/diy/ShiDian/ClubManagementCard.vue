@@ -16,16 +16,17 @@
         <!-- 俱乐部功能显示 - 使用一个CustomizedCard容器容纳主要操作按钮 -->
         <CustomizedCard mode="container">
           <!-- 功法图鉴功能区域 -->
-          <CustomizedCard mode="button" name="刷新图鉴信息" :disabled="!selectedTokenId || isRefreshLegacyInfoRunning" @button-click="handleRefreshLegacyInfo" />
-          <CustomizedCard mode="button" name="激活功法图鉴" :disabled="!selectedTokenId || isLegacyBookRunning" @button-click="handleLegacyBook" />
-          <CustomizedCard mode="button" :name="isExportLegacyDetailsRunning ? '导出中...' : '导出功法详情'" :disabled="isExportLegacyDetailsRunning || !selectedTokenId" @button-click="handleExportLegacyDetails" />
-          <CustomizedCard mode="button-count" :name="isGetFragmentCountRunning ? '获取中...' : '残卷数量'" :count="currentFragmentCount !== null ? `${(currentFragmentCount / 10000).toFixed(2)}万` : '0.00万'" :disabled="isGetFragmentCountRunning || !hasConnectedToken" @button-click="handleGetFragmentCount" />
+          <CustomizedCard mode="button" name="刷新图鉴信息" :disabled="!selectedTokenId || isRefreshLegacyInfoRunning" :help="'1. 校验当前Token已连接\n2. 执行 legacy_getinfo 取roleLegacy\n3. 按12种legacyId统计图鉴books与仓库legacyStorage数量\n4. 失败提示并记录日志'" @button-click="handleRefreshLegacyInfo" />
+          <CustomizedCard mode="button" name="激活功法图鉴" :disabled="!selectedTokenId || isLegacyBookRunning" :help="'1. 校验Token已连接并执行 legacy_getinfo\n2. 遍历12种legacyId，已在图鉴则跳过\n3. 仓库有同legacyId时取其uId执行 legacy_activatebook\n4. 单个失败继续，汇总激活数量'" @button-click="handleLegacyBook" />
+          <CustomizedCard mode="button" :name="isExportLegacyDetailsRunning ? '导出中...' : '导出功法详情'" :disabled="isExportLegacyDetailsRunning || !selectedTokenId" :help="'1. 校验Token并确保已连接\n2. 执行 legacy_getgifts typ=1 与 typ=2 取赠送与接收记录\n3. 按roleId与卡牌等级统计数量\n4. 生成CSV下载'" @button-click="handleExportLegacyDetails" />
+          <CustomizedCard mode="button-count" :name="isGetFragmentCountRunning ? '获取中...' : '残卷数量'" :count="currentFragmentCount !== null ? `${(currentFragmentCount / 10000).toFixed(2)}万` : '0.00万'" :disabled="isGetFragmentCountRunning || !hasConnectedToken" :help="'1. 取当前已连接的Token\n2. 执行 role_getroleinfo\n3. 读取物品37007功法残卷数量并显示\n4. 失败提示并记录日志'" @button-click="handleGetFragmentCount" />
           
           <!-- 俱乐部基本功能按钮 -->
           <CustomizedCard 
             mode="button" 
             name="获取俱乐部成员信息" 
             :disabled="isRunning || !hasConnectedToken"
+            :help="'1. 点击后通知父组件执行批量获取\n2. 由父组件按执行范围连接各Token并获取俱乐部成员信息\n3. 本按钮不直接发送游戏命令'"
             @button-click="batchFetchClubInfo"
           />
           <CustomizedCard 
@@ -34,6 +35,7 @@
             v-model:inputValue="legionId" 
             placeholder="输入俱乐部 ID" 
             @update:inputValue="handleLegionIdInput" 
+            :help="'1. 按执行范围筛选Token，每次处理1个\n2. 输入00时仅昵称含蟠桃的Token加入2781636\n3. 否则按昵称匹配锦衣、空山、天气、明月、海上、天涯对应俱乐部\n4. 未匹配则用输入ID，仍无则跳过\n5. 执行 legion_applyjoin 并汇总结果'"
             @button-click="joinLegion" 
             :disabled="!legionId"
           />
@@ -46,6 +48,7 @@
             mode="button" 
             :name="isExportClubInfoRunning ? '导出中...' : '导出俱乐部信息'" 
             :disabled="isExportClubInfoRunning"
+            :help="'1. 按执行范围筛选Token，逐个连接最多重试5次\n2. 执行 role_getroleinfo 取昵称、服务器号、roleId、残卷、VIP\n3. 执行 legion_getinfo 取俱乐部名称\n4. 连接或读取失败保留昵称继续\n5. 生成CSV下载'"
             @button-click="handleExportClubInfo"
           />
           <CustomizedCard 
@@ -53,6 +56,7 @@
             :name="isLegacyClaimGiftRunning ? '批量赠送中...' : '批量赠送功法'" 
             v-model:inputValue="legacyTargetId" 
             placeholder="输入赠送目标ID" 
+            :help="'1. 按执行范围筛选Token\n2. 每个Token先执行 legacy_claimhangup 领挂机奖励\n3. role_getroleinfo 查37007残卷，少于100跳过\n4. 提交密码后按残卷数执行一次 legacy_sendgift\n5. 单次最多9999个，失败记录后继续'"
             @button-click="handleBatchLegacyClaimGift" 
             :disabled="isLegacyClaimGiftRunning"
           />
@@ -60,15 +64,17 @@
             mode="button" 
             :name="isAcceptGiftRunning ? '批量加入中...' : '批量加入俱乐部'" 
             :disabled="isAcceptGiftRunning"
+            :help="'1. 按执行范围筛选Token，每次处理1个\n2. 按昵称匹配俱乐部ID：蟠桃、锦衣、空山、天气、明月、海上、天涯\n3. 输入00时仅蟠桃加入2781636，未匹配则跳过\n4. 执行 legion_applyjoin，已加入或未找到分别提示\n5. 汇总结果'"
             @button-click="joinLegion"
           />
-          <CustomizedCard mode="button" :name="isBatchLegacyBookRunning ? '批量功法图鉴中...' : '批量功法图鉴'" :disabled="isBatchLegacyBookRunning" @button-click="handleBatchLegacyBook" />
-          <CustomizedCard mode="button" :name="isBatchLegacyBeginHangupRunning ? '批量开启功法挂机中...' : '批量开启功法挂机'" :disabled="isBatchLegacyBeginHangupRunning" @button-click="handleBatchLegacyBeginHangup" />
+          <CustomizedCard mode="button" :name="isBatchLegacyBookRunning ? '批量功法图鉴中...' : '批量功法图鉴'" :disabled="isBatchLegacyBookRunning" :help="'1. 按执行范围筛选Token\n2. 每个Token执行 legacy_getinfo 统计图鉴与仓库\n3. 遍历12种legacyId，已激活跳过，仓库有则取uId执行 legacy_activatebook\n4. 单个失败继续，汇总激活数量'" @button-click="handleBatchLegacyBook" />
+          <CustomizedCard mode="button" :name="isBatchLegacyBeginHangupRunning ? '批量开启功法挂机中...' : '批量开启功法挂机'" :disabled="isBatchLegacyBeginHangupRunning" :help="'1. 按执行范围筛选Token\n2. 每个Token先执行 legacy_getinfo\n3. 再执行 legacy_beginhangup 开启挂机\n4. 单个失败继续并汇总'" @button-click="handleBatchLegacyBeginHangup" />
           <CustomizedCard 
             mode="button-number-input" 
             name="一键送功法" 
             v-model:inputValue="quickSendLegacyTargetId" 
             placeholder="输入接收目标ID" 
+            :help="'1. 取第一个已连接Token，次数取送功法次数，默认10\n2. 执行 role_commitpassword 提交密码\n3. 循环执行 legacy_sendgift，itemCnt=9999，targetId为输入ID\n4. 每次间隔3秒，单次失败记录后继续'"
             @update:inputValue="handleQuickSendLegacyTargetIdInput" 
             @button-click="handleQuickSendLegacy" 
             :disabled="!quickSendLegacyTargetId || isQuickSendLegacyRunning"
@@ -78,35 +84,48 @@
             name="送功法次数" 
             v-model:inputValue="quickSendLegacyCount" 
             placeholder="输入次数" 
+            :help="'1. 该按钮不发送游戏命令\n2. 仅设置一键送功法的循环次数\n3. 次数作为一键送功法参数，默认10'"
             @update:inputValue="handleQuickSendLegacyCountInput" 
           />
-          <CustomizedCard mode="button" :name="isBatchCollectPrivilegeRunning ? '批量收集特权中...' : '批量收集特权'" :disabled="isBatchCollectPrivilegeRunning" @button-click="handleBatchCollectPrivilege" />
-          <CustomizedCard mode="button" :name="isQuickAcceptGiftRunning ? '一键接受礼物中...' : '一键接受礼物'" :disabled="isQuickAcceptGiftRunning" @button-click="handleQuickAcceptGift" />
-          <CustomizedCard mode="button" :name="isBatchPetEggRunning ? '批量宠物蛋中...' : '批量宠物蛋'" :disabled="isBatchPetEggRunning" @button-click="handleBatchPetEgg" />
-          <CustomizedCard mode="button" :name="isBatchPetBookRunning ? '批量宠物图鉴中...' : '批量宠物图鉴'" :disabled="isBatchPetBookRunning" @button-click="handleBatchPetBook" />
+          <CustomizedCard mode="button" :name="isBatchCollectPrivilegeRunning ? '批量收集特权中...' : '批量收集特权'" :disabled="isBatchCollectPrivilegeRunning" :help="'1. 按执行范围筛选Token\n2. 每个Token执行 legacy_claimchargereward id=2，失败继续\n3. 执行 role_getroleinfo 查37007残卷，少于100跳过\n4. 提交密码 role_commitpassword 后循环 legacy_sendgift 每次9999个\n5. 余数再赠送一次，逐个Token继续'" @button-click="handleBatchCollectPrivilege" />
+          <CustomizedCard mode="button" :name="isQuickAcceptGiftRunning ? '一键接受礼物中...' : '一键接受礼物'" :disabled="isQuickAcceptGiftRunning" :help="'1. 取第一个已连接的Token\n2. 执行 legacy_claimgift，targetId为设置的目标ID\n3. 共执行3次，每次间隔10秒\n4. 单次失败记录后继续'" @button-click="handleQuickAcceptGift" />
+          <CustomizedCard mode="button" :name="isBatchPetEggRunning ? '批量宠物蛋中...' : '批量宠物蛋'" :disabled="isBatchPetEggRunning" :help="'1. 按执行范围筛选Token\n2. 每个Token执行 legion_storebuygoods，id=205，共4次\n3. 出现物品不存在或购买上限则跳过剩余次数\n4. 连接失败跳过继续'" @button-click="handleBatchPetEgg" />
+          <CustomizedCard mode="button" :name="isBatchPetBookRunning ? '批量宠物图鉴中...' : '批量宠物图鉴'" :disabled="isBatchPetBookRunning" :help="'1. 按执行范围筛选Token\n2. role_getroleinfo 取petData.books，找出状态为0的图鉴\n3. 逐个执行 pet_activatebook 激活，再 pet_claimbookreward 领奖\n4. 单个失败继续，已全部激活则跳过'" @button-click="handleBatchPetBook" />
           <CustomizedCard 
             mode="button-number-input" 
             :name="isCampSignupRunning ? '篝火营地报名中...' : '篝火营地报名'" 
             v-model:inputValue="campSignupRange" 
             placeholder="留空执行全部，或输入 1-20 或 1,2,3" 
             :disabled="isCampSignupRunning" 
+            :help="'1. 按输入范围筛选Token并保存该范围\n2. 逐个从连接池取连接，失败跳过\n3. 每个Token执行 club_signup 报名\n4. 单个失败记录后继续，汇总成功数'"
             @button-click="handleCampSignup" 
           />
-          <CustomizedCard mode="button" :name="isCampFightRunning ? '篝火营地上阵中...' : '篝火营地上阵'" :disabled="isCampFightRunning" @button-click="handleCampFight" />
+          <CustomizedCard mode="button" :name="isCampFightRunning ? '篝火营地上阵中...' : '篝火营地上阵'" :disabled="isCampFightRunning" :help="'1. 按执行范围筛选Token\n2. 每个Token执行 fight_startlevel 取当前阵容与武器、宠物\n3. 执行 team_setteam，teamType=16，写入battleTeam\n4. 连接或取阵容失败则跳过继续'" @button-click="handleCampFight" />
           <CustomizedCard 
             mode="button" 
             :name="isCampBattleRunning ? '篝火营地战斗中...' : '篝火营地战斗'" 
             :disabled="isCampBattleRunning"
+            :help="'1. 仅周二至周四可执行，先关闭其他连接\n2. 每个Token切阵容2，club_getinfo取当日对手与已挑战次数\n3. 已成功3次跳过挑战，否则优先打challengeCnt为1的对手，最多补到当日10次\n4. 次数不足用club_attackmonster补足3次，周四再升级领奖\n5. 领取未领任务奖励 club_taskclaim'"
             @button-click="handleCampBattle"
           />
-          <CustomizedCard mode="button" :name="isGetLegionLeaderRunning ? '获取团长中...' : '获取俱乐部团长'" :disabled="isGetLegionLeaderRunning" @button-click="handleGetLegionLeader" />
+          <CustomizedCard mode="button" :name="isGetLegionLeaderRunning ? '获取团长中...' : '获取俱乐部团长'" :disabled="isGetLegionLeaderRunning" :help="'1. 按执行范围筛选Token\n2. 每个Token执行 role_getroleinfo 取roleId\n3. 执行 legion_getinfo 取leaderId与俱乐部名\n4. roleId与leaderId相同才判定为团长\n5. 找到则导出CSV'" @button-click="handleGetLegionLeader" />
           <CustomizedCard 
             mode="button-number-input" 
             :name="isSaltroadCheerRunning ? '天宫助威中...' : '天宫助威'" 
             v-model:inputValue="saltroadCheerLegionId" 
             placeholder="输入军团 ID" 
             :disabled="isSaltroadCheerRunning || !saltroadCheerLegionId"
+            :help="'1. 按执行范围筛选Token\n2. 每个Token执行 saltroad_outcheer，legionId为输入军团ID\n3. 连接或助威失败计入失败并继续\n4. 汇总成功与失败数'"
             @button-click="handleSaltroadCheer" 
+          />
+          <CustomizedCard 
+            mode="button-number-input" 
+            :name="isWarguessCheerRunning ? '月赛助威中...' : '月赛助威'" 
+            v-model:inputValue="warguessCheerLegionId" 
+            placeholder="输入军团 ID" 
+            :disabled="isWarguessCheerRunning || !warguessCheerLegionId"
+            :help="'1. 按执行范围筛选Token\n2. 每个Token先执行 warguess_getguesscoinreward\n3. 再执行 warguess_startguess，legionId为输入军团ID，guessCoin=20\n4. 连接或执行失败计入失败并继续\n5. 汇总成功与失败数'"
+            @button-click="handleWarguessCheer" 
           />
         </CustomizedCard>
       </div>
@@ -115,7 +134,7 @@
       <OperationLogCard 
         page="shidian" 
         card-type="俱乐部管理"
-        :filter-operations="['批量赠送功法', '导出功法详情', '导出俱乐部信息', '刷新图鉴信息', '激活功法图鉴', '批量功法图鉴', '加入俱乐部', '批量招募周', '批量开启功法挂机', '批量收集特权', '一键接受礼物', '批量宠物蛋', '批量宠物图鉴', '一键送功法', '一键领取', '批量功法挂机', '批量收集功法', '接受礼物', '批量接受礼物', '图鉴', '批量图鉴', '获取残卷数量', '篝火营地报名', '篝火营地上阵', '篝火营地战斗', '获取俱乐部团长', '功法挂机', '天宫助威']"
+        :filter-operations="['批量赠送功法', '导出功法详情', '导出俱乐部信息', '刷新图鉴信息', '激活功法图鉴', '批量功法图鉴', '加入俱乐部', '批量招募周', '批量开启功法挂机', '批量收集特权', '一键接受礼物', '批量宠物蛋', '批量宠物图鉴', '一键送功法', '一键领取', '批量功法挂机', '批量收集功法', '接受礼物', '批量接受礼物', '图鉴', '批量图鉴', '获取残卷数量', '篝火营地报名', '篝火营地上阵', '篝火营地战斗', '获取俱乐部团长', '功法挂机', '天宫助威', '月赛助威']"
       />
     </template>
   </MyCard>
@@ -178,6 +197,7 @@ const legacyPassword = ref('946215') // 默认密码
 const quickSendLegacyTargetId = ref(localStorage.getItem('quickSendLegacyTargetId') || '') // 一键送功法目标ID
 const quickSendLegacyCount = ref('10') // 一键送功法次数
 const saltroadCheerLegionId = ref(localStorage.getItem('saltroadCheerLegionId') || '') // 盐场助威军团ID
+const warguessCheerLegionId = ref(localStorage.getItem('warguessCheerLegionId') || '') // 月赛助威军团ID
 const autoAcceptGiftTokenIndex = ref('13') // 一键领取的 Token 序号，默认 13
 
 // 监听赠送目标ID变化，持久化保存
@@ -187,6 +207,10 @@ watch(legacyTargetId, (newValue) => {
 // 监听盐场助威军团ID变化，持久化保存
 watch(saltroadCheerLegionId, (newValue) => {
   localStorage.setItem('saltroadCheerLegionId', newValue)
+})
+// 监听月赛助威军团ID变化，持久化保存
+watch(warguessCheerLegionId, (newValue) => {
+  localStorage.setItem('warguessCheerLegionId', newValue)
 })
 
 // 对手战力缓存：从 localStorage 读取
@@ -2096,6 +2120,149 @@ const handleSaltroadCheer = async () => {
   }
 }
 
+// 月赛助威
+const handleWarguessCheer = async () => {
+  if (!warguessCheerLegionId.value) {
+    message.warning('请输入军团 ID')
+    return
+  }
+
+  const legionIdNum = parseInt(warguessCheerLegionId.value)
+  if (isNaN(legionIdNum)) {
+    message.warning('军团 ID 必须是数字')
+    return
+  }
+
+  try {
+    isWarguessCheerRunning.value = true
+    message.info('开始月赛助威...')
+    logOperation('shidian', '月赛助威', {
+      cardType: '俱乐部管理',
+      status: 'info',
+      message: `开始月赛助威，军团ID: ${legionIdNum}，guessCoin: 20`
+    })
+
+    const tokenIndices = connectionPool.parseTokenRange(legionTokens.value)
+    const targetTokens = connectionPool.getTargetTokens(sortedTokens.value, tokenIndices)
+
+    if (targetTokens.length === 0) {
+      const rangeText = tokenIndices === null ? '全部' : `范围${legionTokens.value}`
+      message.warning(`执行范围${rangeText}内没有找到Token`)
+      logOperation('shidian', '月赛助威', {
+        cardType: '俱乐部管理',
+        status: 'warning',
+        message: `执行范围${rangeText}内没有找到Token`
+      })
+      return
+    }
+
+    const rangeText = tokenIndices === null ? '全部' : `范围${legionTokens.value}`
+    message.info(`找到${targetTokens.length}个Token（${rangeText}）`)
+
+    let successCount = 0
+    let failCount = 0
+    const failedTokens = []
+
+    for (let i = 0; i < targetTokens.length; i++) {
+      const token = targetTokens[i]
+      const tokenIndex = sortedTokens.value.findIndex(t => t.id === token.id) + 1
+
+      try {
+        const connected = await connectionPool.acquire(token.id)
+        if (!connected) {
+          logOperation('shidian', '月赛助威', {
+            cardType: '俱乐部管理',
+            tokenId: token.id,
+            tokenName: token.name,
+            status: 'warning',
+            message: `【序号${tokenIndex}】[${token.name || token.id}]连接失败，跳过`
+          })
+          failCount++
+          failedTokens.push(token.name || token.id)
+          continue
+        }
+
+        try {
+          // 1. 领取竞猜币
+          try {
+            message.info(`[序号${tokenIndex}] ${token.name || token.id} 正在领取竞猜币...`)
+            await tokenStore.sendWarGuessGetGuessCoinReward(token.id, {})
+            await waitCommandDelay()
+          } catch (error) {
+            console.error(`[序号${tokenIndex}] ${token.name || token.id} 领取竞猜币失败:`, error)
+            logOperation('shidian', '月赛助威', {
+              cardType: '俱乐部管理',
+              tokenId: token.id,
+              tokenName: token.name,
+              status: 'warning',
+              message: `【序号${tokenIndex}】[${token.name || token.id}]领取竞猜币失败: ${error.message || error}`
+            })
+          }
+
+          // 2. 助威
+          message.info(`[序号${tokenIndex}] ${token.name || token.id} 正在助威...`)
+          await tokenStore.sendWarGuessStartGuess(token.id, { legionId: legionIdNum, guessCoin: 20 })
+          logOperation('shidian', '月赛助威', {
+            cardType: '俱乐部管理',
+            tokenId: token.id,
+            tokenName: token.name,
+            status: 'success',
+            message: `【序号${tokenIndex}】[${token.name || token.id}]助威成功（legionId: ${legionIdNum}，guessCoin: 20）`
+          })
+          successCount++
+        } catch (error) {
+          console.error(`[序号${tokenIndex}] ${token.name || token.id} 助威失败:`, error)
+          logOperation('shidian', '月赛助威', {
+            cardType: '俱乐部管理',
+            tokenId: token.id,
+            tokenName: token.name,
+            status: 'warning',
+            message: `【序号${tokenIndex}】[${token.name || token.id}]助威失败: ${error.message || error}`
+          })
+          failCount++
+          failedTokens.push(token.name || token.id)
+        }
+
+        await connectionPool.release(token.id, true)
+      } catch (error) {
+        console.error(`[序号${tokenIndex}] ${token.name || token.id} 助威失败:`, error)
+        logOperation('shidian', '月赛助威', {
+          cardType: '俱乐部管理',
+          tokenId: token.id,
+          tokenName: token.name,
+          status: 'error',
+          message: `【序号${tokenIndex}】[${token.name || token.id}]助威失败: ${error.message || error}`
+        })
+        failCount++
+        failedTokens.push(token.name || token.id)
+        try {
+          await connectionPool.release(token.id, true)
+        } catch (e) {}
+      }
+
+      await waitCommandDelay()
+    }
+
+    const failInfo = failedTokens.length > 0 ? `，失败token：${failedTokens.join('、')}` : ''
+    logOperation('shidian', '月赛助威', {
+      cardType: '俱乐部管理',
+      status: failCount > 0 ? 'warning' : 'success',
+      message: `月赛助威完成，成功${successCount}个，失败${failCount}个${failInfo}`
+    })
+
+    message.success(`月赛助威完成，成功${successCount}个，失败${failCount}个`)
+  } catch (error) {
+    console.error('月赛助威失败:', error)
+    logOperation('shidian', '月赛助威', {
+      cardType: '俱乐部管理',
+      status: 'error',
+      message: `月赛助威失败: ${error.message || error}`
+    })
+  } finally {
+    isWarguessCheerRunning.value = false
+  }
+}
+
 // 一键领取的 Token 序号，默认 13
 const isLegacyHangupRunning = ref(false)
 const isLegacyCollectRunning = ref(false)
@@ -2124,6 +2291,7 @@ const isCampBattleRunning = ref(false)
 const campSignupRange = ref(localStorage.getItem('campSignupRange') || '')
 const isGetLegionLeaderRunning = ref(false)
 const isSaltroadCheerRunning = ref(false)
+const isWarguessCheerRunning = ref(false)
 const legacyBookInfo = ref({
   books: {},
   storage: {}
@@ -4082,6 +4250,7 @@ const handleExportClubInfo = async () => {
         if (status !== 'connected') {
           message.warning(`[${tokenIndex}] ${token.name || token.id} 连接失败，保留昵称`)
           clubInfoList.push({
+            tokenName: token.name || token.id,
             nickname: token.name || token.id,
             clubName: '',
             serverId: '',
@@ -4126,6 +4295,7 @@ const handleExportClubInfo = async () => {
         }
 
         clubInfoList.push({
+          tokenName: token.name || token.id,
           nickname,
           clubName,
           serverId,
@@ -4144,10 +4314,10 @@ const handleExportClubInfo = async () => {
     }
 
     const lines = []
-    lines.push('昵称,俱乐部名称,服务器号,角色号,综合,残卷数量,VIP等级')
+    lines.push('Token名称,昵称,俱乐部名称,服务器号,角色号,综合,残卷数量,VIP等级')
     
     clubInfoList.forEach(info => {
-      lines.push(`${info.nickname},${info.clubName},${info.serverId},${info.roleId},${info.combined},${info.legacyFragmentCount},${info.vipLevel}`)
+      lines.push(`${info.tokenName},${info.nickname},${info.clubName},${info.serverId},${info.roleId},${info.combined},${info.legacyFragmentCount},${info.vipLevel}`)
     })
 
     const content = lines.join('\n')

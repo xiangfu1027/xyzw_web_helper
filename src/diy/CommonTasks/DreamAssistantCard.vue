@@ -31,10 +31,10 @@
         
         <!-- 阵容操作按钮 -->
         <CustomizedCard mode="container">
-          <CustomizedCard mode="button" name="批量升级一" :disabled="tokenStore.gameTokens.length === 0" @button-click="batchUpgradeOne" />
-          <CustomizedCard mode="button" name="批量升级二" :disabled="tokenStore.gameTokens.length === 0" @button-click="batchUpgradeTwo" />
-          <CustomizedCard mode="button" :name="isBatchSwitchTowerRunning ? '批量切换爬塔中...' : '批量切换爬塔'" :disabled="isBatchSwitchTowerRunning" @button-click="batchSwitchTower" />
-          <CustomizedCard mode="button" :name="isBatchSwitchStoryRunning ? '批量切换推图中...' : '批量切换推图'" :disabled="isBatchSwitchStoryRunning" @button-click="batchSwitchStory" />
+          <CustomizedCard mode="button" name="批量升级一" :help="'1. 按执行范围遍历Token\n2. presetteam_saveteam 切阵容1\n3. fight_startlevel 取阵容，对每个武将循环 hero_heroupgradelevel 至6000级\n4. 未进阶发 hero_heroupgradeorder；物品不足停止该Token'" :disabled="tokenStore.gameTokens.length === 0" @button-click="batchUpgradeOne" />
+          <CustomizedCard mode="button" name="批量升级二" :help="'1. 按执行范围遍历Token\n2. presetteam_saveteam 切阵容2\n3. fight_startlevel 取阵容，对每个武将循环 hero_heroupgradelevel 至6000级\n4. 未进阶发 hero_heroupgradeorder；物品不足停止该Token'" :disabled="tokenStore.gameTokens.length === 0" @button-click="batchUpgradeTwo" />
+          <CustomizedCard mode="button" :name="isBatchSwitchTowerRunning ? '批量切换爬塔中...' : '批量切换爬塔'" :help="'1. 按执行范围遍历Token\n2. 当前实现仅记录日志，未发送游戏命令\n3. 逐Token返回成功，不做实际切换'" :disabled="isBatchSwitchTowerRunning" @button-click="batchSwitchTower" />
+          <CustomizedCard mode="button" :name="isBatchSwitchStoryRunning ? '批量切换推图中...' : '批量切换推图'" :help="'1. 按执行范围遍历Token\n2. 当前实现仅记录日志，未发送游戏命令\n3. 逐Token返回成功，不做实际切换'" :disabled="isBatchSwitchStoryRunning" @button-click="batchSwitchStory" />
           
           <CustomizedCard mode="execution-range" name="执行范围" v-model:inputValue="upgradeTokens" placeholder="留空执行全部，或输入 1-20 或 1,2,3" @update:inputValue="handleUpgradeTokensInput" />
         </CustomizedCard>
@@ -51,6 +51,7 @@
             <CustomizedCard 
               mode="button-with-select"
               :button-text="isRunning ? '梦境选择中...' : '梦境选择'"
+              :help="'1. 按梦境执行范围遍历Token\n2. 发送 dungeon_selecthero，battleTeam={0:所选英雄}\n3. 单个失败记录后继续下一个'"
               :select-value="selectedHeroForSelect"
               @update:select-value="(val) => selectedHeroForSelect = val"
               :select-options="heroOptions"
@@ -62,6 +63,7 @@
             <CustomizedCard 
               mode="button-with-select"
               :button-text="isRunning ? '梦境出战中...' : '梦境出战'"
+              :help="'1. 按执行范围遍历Token\n2. 循环 fight_startdungeon（heroId）最多200次\n3. 操作过快/400340等2分钟继续；武将阵亡停止\n4. 其他错误停止该Token'"
               :select-value="selectedHeroForFight"
               @update:select-value="(val) => selectedHeroForFight = val"
               :select-options="heroOptions"
@@ -73,6 +75,7 @@
             <CustomizedCard 
               mode="button-number-input"
               name="批量扭蛋"
+              :help="'1. 读取输入次数，逐个 gacha_drawreward\n2. gacha_getinfo 取 stageGachaCnt 与已领阶段\n3. 每10抽解锁一阶段，补领 gacha_claimstagereward\n4. 抽奖失败仅记录，继续领阶段奖励'"
               :disabled="isBatchGachaRunning || !tokenStore.hasTokens"
               v-model:input-value="batchGachaCount"
               @button-click="handleBatchGacha"
@@ -80,24 +83,28 @@
             <CustomizedCard
               mode="button"
               name="批量报名"
+              :help="'1. 按执行范围遍历Token\n2. 发送 saltcup26_signupleague\n3. 单个失败记录后继续下一个'"
               :disabled="isBatchSignupRunning || !tokenStore.hasTokens"
               @button-click="handleBatchSignupLeague"
             />
             <CustomizedCard
               mode="button"
               name="批量上阵球星"
+              :help="'1. saltcup26_getinfo 取球星卡与starIdList\n2. 无卡或已满则跳过\n3. 按11个槽位顺序逐次 saltcup26_selectstar（formationId=1，累积阵容）\n4. 单Token失败继续'"
               :disabled="isBatchSelectStarRunning || !tokenStore.hasTokens"
               @button-click="handleBatchSelectStar"
             />
             <CustomizedCard
               mode="button"
               name="批量开卡"
+              :help="'1. 按执行范围遍历Token\n2. 循环 saltcup26_openstarpack 直至失败\n3. 记录开卡次数，继续下一个Token'"
               :disabled="isBatchOpenCardRunning || !tokenStore.hasTokens"
               @button-click="handleBatchOpenCard"
             />
             <CustomizedCard
               mode="button-with-input"
               name="批量竞猜"
+              :help="'1. 输入matchId,pick，逗号分隔\n2. 逐个Token发 saltcup26_getbetinfo\n3. 再发 saltcup26_placebet（matchId、pick）\n4. 失败记录后继续下一个'"
               :disabled="isBatchBetRunning || !tokenStore.hasTokens"
               v-model:input-value="betInput"
               @button-click="handleBatchBet"
@@ -105,6 +112,7 @@
             <CustomizedCard
               mode="button-with-input"
               name="批量领奖"
+              :help="'1. 输入scheduleId\n2. 按执行范围遍历Token\n3. 发送 saltcup26_claimmatchreward\n4. 单个失败记录后继续'"
               :disabled="isBatchClaimRunning || !tokenStore.hasTokens"
               v-model:input-value="claimScheduleIdInput"
               @button-click="handleBatchClaimMatchReward"
@@ -112,6 +120,7 @@
             <CustomizedCard
               mode="button-with-input"
               name="批量周球星"
+              :help="'1. 输入weekId\n2. saltcup26_claimweeklypack 领取，失败仅警告\n3. 无论成败再 saltcup26_openstarpack 两次（packId=5501+weekId）\n4. 继续下一个Token'"
               :disabled="isBatchClaimWeeklyPackRunning || !tokenStore.hasTokens"
               v-model:input-value="weeklyPackInput"
               @button-click="handleBatchClaimWeeklyPack"
@@ -119,6 +128,7 @@
             <CustomizedCard
               mode="button-with-input"
               name="对战助威"
+              :help="'1. 输入teamId,round成对，逗号分隔\n2. apex_getroleinfo 取 voteItemCnt，为0则跳过\n3. 逐个执行 apex_vote（voteCnt=voteItemCnt）\n4. 单个Token失败继续'"
               :disabled="isBatchVoteRunning || !tokenStore.hasTokens"
               v-model:input-value="voteTeamIdInput"
               placeholder="输入teamId"
@@ -127,6 +137,7 @@
             <CustomizedCard
               mode="button-with-input"
               name="对战竞猜"
+              :help="'1. 输入teamId逗号分隔，最多16个\n2. apex_getguesslist（idx=20）取名单\n3. 逐个 apex_guess，单个失败不中断\n4. 继续下一个Token'"
               :disabled="isBatchGuessRunning || !tokenStore.hasTokens"
               v-model:input-value="guessTeamIdsInput"
               placeholder="输入teamId，逗号隔开，最多14个"

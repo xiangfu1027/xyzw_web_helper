@@ -30,6 +30,7 @@
           button-text="获取"
           :count="pillowCount"
           :disabled="!selectedTokenId"
+          :help="'1. 对当前选中Token执行 role_getroleinfo\n2. 读取物品5054的十殿枕头数量并显示\n3. 再用 nightmare_getroleinfo 读本周最高层数\n4. 任一步失败时数量归零并提示'"
           @button-click="getPillowCount()"
         />
         
@@ -39,18 +40,21 @@
           mode="button-placeholder"
           button-text="刷新信息"
           :disabled="!selectedTokenId || connectingTokens.has(selectedTokenId)"
+          :help="'1. 校验Token已连接，先执行 role_getroleinfo 取roleId\n2. 执行 nightmare_getroleinfo 并传入roleId\n3. 合并返回数据到本地十殿信息\n4. 显示层数与转盘次数，失败记录日志'"
           @button-click="selectedTokenId ? getNightmareRoleInfo(tokenStore.gameTokens.find(t => t.id === selectedTokenId)) : null"
         />
         <CustomizedCard 
           mode="button-placeholder"
           button-text="领取奖励"
           :disabled="!selectedTokenId || connectingTokens.has(selectedTokenId)"
+          :help="'1. 连接Token并执行 role_getroleinfo 取roleId\n2. 依次领转盘次数、十殿信息、图鉴与周奖励\n3. 转盘循环最多100次，次数为0则停\n4. bookScore为5的倍数领次数、为50领图鉴，再执行nightmare_clickturntable\n5. 单步失败提示后继续'"
           @button-click="selectedTokenId ? claimNightmareRewards(tokenStore.gameTokens.find(t => t.id === selectedTokenId)) : null"
         />
         <CustomizedCard 
           mode="button-placeholder"
           button-text="切换阵1"
           :disabled="!selectedTokenId || connectingTokens.has(selectedTokenId)"
+          :help="'1. 校验Token已连接\n2. 执行 presetteam_saveteam 传 teamId=1\n3. 再执行 matchteam_getroleteaminfo 刷新队伍号与房间号\n4. 失败记录日志并提示'"
           @button-click="selectedTokenId ? switchToTeam1(tokenStore.gameTokens.find(t => t.id === selectedTokenId)) : null"
         />
         <CustomizedCard 
@@ -58,6 +62,7 @@
           name="队伍号"
           button-text="队伍号"
           :count="displayTeamId"
+          :help="'1. 校验Token已连接，取 role_getroleinfo 的roleId\n2. 执行 matchteam_getroleteaminfo 传roleID\n3. 读取 roleMTData.gDMTData 首个队伍的teamId并保存\n4. 无数据则回退本地已保存的队伍号'"
           @button-click="selectedTokenId ? getTeamIdInfo(tokenStore.gameTokens.find(t => t.id === selectedTokenId)) : null"
         />
         <CustomizedCard 
@@ -65,6 +70,7 @@
           name="房间号"
           button-text="房间号"
           :count="displayRoomId"
+          :help="'1. 校验Token已连接，取 role_getroleinfo 的roleId\n2. 执行 nightmare_getroleinfo 传roleId\n3. 读取 nightMareData.roomId 并保存到本地\n4. 无数据则回退本地已保存的房间号'"
           @button-click="selectedTokenId ? getRoomIdInfo(tokenStore.gameTokens.find(t => t.id === selectedTokenId)) : null"
         />
         <CustomizedCard 
@@ -72,24 +78,28 @@
           name="当前殿级"
           button-text="当前殿级"
           :count="displayNightmareLevel"
+          :help="'1. 校验Token已连接，取 role_getroleinfo 的roleId\n2. 执行 nightmare_getroleinfo 传roleId\n3. 读取 nightmare.level 并显示当前殿级\n4. 失败或未返回时显示0并记录日志'"
           @button-click="selectedTokenId ? getNightmareLevelInfo(tokenStore.gameTokens.find(t => t.id === selectedTokenId)) : null"
         />
         <CustomizedCard 
           mode="button-placeholder"
           button-text="创建房间"
           :disabled="!selectedTokenId || connectingTokens.has(selectedTokenId)"
+          :help="'1. 校验Token已连接\n2. 执行 matchteam_create，teamCfgId=1\n3. 房间设置：名称相符的队伍、密码secret=1、apply=0\n4. 成功或失败均记录日志并提示'"
           @button-click="selectedTokenId ? createNightmareRoom(tokenStore.gameTokens.find(t => t.id === selectedTokenId)) : null"
         />
         <CustomizedCard 
           mode="button-placeholder"
           button-text="加入房间"
           :disabled="!selectedTokenId || !displayTeamId || connectingTokens.has(selectedTokenId)"
+          :help="'1. 未连接时先连接Token\n2. 执行 presetteam_saveteam 切阵1，失败继续\n3. 执行 matchteam_join 传入队伍号\n4. 再执行 matchteam_memberprepare 准备\n5. 队伍号优先取输入值，其次已获取值'"
           @button-click="selectedTokenId ? joinNightmareRoom(tokenStore.gameTokens.find(t => t.id === selectedTokenId)) : null"
         />
         <CustomizedCard 
           mode="button-placeholder"
           button-text="开始十殿"
           :disabled="!selectedTokenId || !displayTeamId"
+          :help="'1. 校验Token已连接且已有队伍号\n2. 执行 matchteam_openteam，teamId为当前队伍号，extParam=0\n3. 成功或失败均记录日志并提示'"
           @button-click="selectedTokenId ? startNightmareFight(tokenStore.gameTokens.find(t => t.id === selectedTokenId)) : null"
         />
         <!-- 出战人员 -->
@@ -101,6 +111,7 @@
           @update:selectValue="(value) => selectedFighterDian = value"
           :select-options="fighterDianOptions"
           placeholder="选择Token标签"
+          :help="'1. 按所选标签查找首个Token及其已记录roleId\n2. 无roleId时提示先执行加入房间\n3. 由房主Token执行 nightmare_setfighter\n4. roomId为当前队伍号，roleId为目标角色\n5. 失败记录日志并提示'"
           @button-click="executeFighter()"
         />
 
@@ -113,6 +124,7 @@
           @update:selectValue="(value) => selectedKickDian = value"
           :select-options="kickDianOptions"
           placeholder="选择Token标签"
+          :help="'1. 按所选标签查找Token及已记录roleId\n2. 标签为殿0时取前2个Token依次踢出\n3. 其余标签取首个Token\n4. 均由房主Token执行 matchteam_kick，传teamId与kickRoleId\n5. 缺roleId的Token跳过'"
           @button-click="executeKick()"
         />
 
@@ -125,6 +137,7 @@
           @update:selectValue="(value) => selectedTransferDian = value"
           :select-options="transferDianOptions"
           placeholder="选择Token标签"
+          :help="'1. 按标签查找首个Token及其roleId\n2. 房主Token执行 matchteam_openteam 打开队伍\n3. 再执行 matchteam_transferowner\n4. newOwnerId为目标roleId，失败记录日志'"
           @button-click="executeTransfer()"
         />
 
@@ -137,18 +150,21 @@
           @update:selectValue="(value) => selectedRestoreDian = value"
           :select-options="restoreDianOptions"
           placeholder="选择Token标签"
+          :help="'1. 按标签查找首个Token及其roleId\n2. 由房主Token执行 nightmare_restore\n3. 参数roomId为当前队伍号，roleId为目标角色\n4. 失败记录日志并提示'"
           @button-click="executeRestore()"
         />
         <CustomizedCard 
           mode="button-placeholder"
           button-text="解散十殿"
           :disabled="!selectedTokenId || !displayTeamId"
+          :help="'1. 校验Token已连接且已有队伍号\n2. 执行 nightmare_dismiss，roomId取当前队伍号\n3. 成功或失败均记录日志并提示'"
           @button-click="selectedTokenId ? nightmareDismiss(tokenStore.gameTokens.find(t => t.id === selectedTokenId)) : null"
         />
         <CustomizedCard 
           mode="button-placeholder"
           button-text="重置枕头"
           :disabled="!selectedTokenId"
+          :help="'1. 读取本地 pageTokenData_shidian\n2. 清空其中 tokenPillowCount 字段\n3. 写回本地并提示重置成功\n4. 失败记录日志'"
           @button-click="resetPillowCount"
         />
 
@@ -162,6 +178,7 @@
           @update:selectValue="(value) => selectedDianLevelToExecute = value"
           :select-options="dianLevelToExecuteOptions"
           placeholder="选择殿级"
+          :help="'1. 按所选殿级1至7调用对应流程\n2. 每步依次 nightmare_setfighter 出战、nightmare_fight 开战\n3. 按返回层数追加殿0出战、nightmare_restore或nightmare_dismiss\n4. 任一命令失败则终止并提示'"
           @button-click="executeSpecificDian()"
         />
       </CustomizedCard>
@@ -180,18 +197,21 @@
           mode="button-placeholder"
           button-text="导出资源"
           :disabled="isExportingResources"
+          :help="'1. 按执行范围筛选Token并逐个连接\n2. 执行 role_getroleinfo 读白玉、彩玉、灵贝、金砖、金竿、招募令与宝箱分数\n3. 再执行 nightmare_getroleinfo 取killAward最高殿级\n4. 失败Token标记后继续\n5. 汇总生成CSV下载'"
           @button-click="exportResources()"
         />
         <CustomizedCard 
           mode="button-placeholder"
           button-text="批量领取"
           :disabled="tokenStore.gameTokens.length === 0 || isBatchClaiming"
+          :help="'1. 按执行范围筛选并按名称排序Token\n2. 逐个从连接池取连接，失败记录后跳过\n3. 对每个Token执行领取奖励完整流程\n4. 单个失败继续下一个\n5. 结束后汇总成功与失败数'"
           @button-click="batchClaimNightmareRewards()"
         />
         <CustomizedCard 
           mode="button-placeholder"
           button-text="批量十殿"
           :disabled="tokenStore.gameTokens.length === 0"
+          :help="'1. 按名称排序筛选执行范围Token\n2. 循环找殿7、殿2、殿0标签，枕头为0或本周已打过则跳过\n3. 创建房间、加入准备后 matchteam_start 开战并等20秒\n4. 依次打殿1至7，按层数恢复、解散及殿0出战\n5. 踢出殿0并扣枕头，直到殿2或殿7枕头为0'"
           @button-click="batchNightmare()"
         />
       </CustomizedCard>

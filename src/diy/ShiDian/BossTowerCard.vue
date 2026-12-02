@@ -24,6 +24,7 @@
           mode="button-placeholder"
           button-text="助威连接游戏"
           :disabled="!helperTokenId || connectingTokens.has(helperTokenId)"
+          :help="'1. 已选中且已连接则只刷新资源数据\n2. 否则选择该Token建立WebSocket连接\n3. 3秒后检查状态，成功刷新资源，失败提示重试'"
           @button-click="connectHelperToken()"
         />
 
@@ -38,6 +39,7 @@
           mode="button-placeholder"
           button-text="被助连接游戏"
           :disabled="!helpedTokenId || connectingTokens.has(helpedTokenId)"
+          :help="'1. 已选中且已连接则只刷新资源数据\n2. 否则选择该Token建立WebSocket连接\n3. 3秒后检查状态，成功刷新资源，失败提示重试'"
           @button-click="connectHelpedToken()"
         />
 
@@ -69,12 +71,14 @@
           mode="button-placeholder"
           button-text="获取队伍"
           :disabled="!helpedTokenId || connectingTokens.has(helpedTokenId) || isRunning"
+          :help="'1. 校验被助Token已连接\n2. 取roleId与名称，缺失时执行 role_getroleinfo\n3. 执行 bosstower_getinfo 读宝库层数与队伍序号\n4. 失败提示并记录日志'"
           @button-click="getTeam()"
         />
         <CustomizedCard
           mode="button-placeholder"
           button-text="搜索队伍（助）"
           :disabled="!helperTokenId || connectingTokens.has(helperTokenId) || isRunning"
+          :help="'1. 校验助威Token已连接且已有队伍序号\n2. 执行 bosstower_searchteam，teamId为队伍序号\n3. 成功显示队伍列表\n4. 失败提示检查宝库界面与队伍序号'"
           @button-click="searchTeam()"
         />
 
@@ -83,12 +87,14 @@
           mode="button-placeholder"
           button-text="购买boom"
           :disabled="!helpedTokenId || connectingTokens.has(helpedTokenId) || isRunning"
+          :help="'1. 校验被助Token已连接\n2. 依次对goodsId 11、12、13执行 charge_createorder\n3. 单个失败（含200020）跳过继续\n4. 汇总成功次数并提示'"
           @button-click="buyBoom()"
         />
         <CustomizedCard
           mode="button-placeholder"
           button-text="创造队伍（助）"
           :disabled="!helperTokenId || connectingTokens.has(helperTokenId) || isRunning"
+          :help="'1. 校验助威与被助Token均已连接\n2. 取被助roleId与队伍序号，缺roleId先查角色信息\n3. 先查 matchteam_getroleteaminfo，已在队伍则退出\n4. 执行 matchteam_create_baoku，传leaderId与teamId\n5. 失败提示检查宝库界面'"
           @button-click="createTeam()"
         />
 
@@ -97,12 +103,14 @@
           mode="button-placeholder"
           button-text="领取奖励"
           :disabled="!helpedTokenId || connectingTokens.has(helpedTokenId) || isRunning"
+          :help="'1. 校验被助Token已连接\n2. 按暂存rewardList优先级排序：招募令、白玉、彩玉、金砖、扳手福袋\n3. 依次执行 bosstower_claimreward，idx取前5个\n4. 无暂存列表则直接领idx 0至4\n5. 单个失败继续，完成后清空缓存'"
           @button-click="claimReward()"
         />
         <CustomizedCard
           mode="button-placeholder"
           button-text="设置队伍（助）"
           :disabled="!helperTokenId || connectingTokens.has(helperTokenId) || isRunning"
+          :help="'1. 校验助威Token已连接\n2. 执行 presetteam_saveteam 切阵容1，失败继续\n3. 执行 presetteam_getinfo 取阵容英雄\n4. 无英雄则停止\n5. 执行 team_setteam，teamType=11、lordWeaponId=3'"
           @button-click="setTeam()"
         />
 
@@ -111,12 +119,14 @@
           mode="button-placeholder"
           button-text="使用钥匙"
           :disabled="!helpedTokenId || connectingTokens.has(helpedTokenId) || isRunning"
+          :help="'1. 校验被助Token已连接\n2. 最多10次执行 bosstower_startbox，直到boxCurHp为0且有rewardList\n3. 将rewardList按idx与value排序取前5\n4. 依次执行 bosstower_claimreward\n5. 单个领取失败继续，无奖励列表则停止'"
           @button-click="useKey()"
         />
         <CustomizedCard
           mode="button-placeholder"
           button-text="使用boom"
           :disabled="!helpedTokenId || connectingTokens.has(helpedTokenId) || isRunning"
+          :help="'1. 校验被助Token已连接\n2. 最多7次执行 bosstower_boom，num=1\n3. 每次检查boxCurHp为0且有rewardList时停止并缓存\n4. 单个失败继续，全部失败则提示失败'"
           @button-click="useBoom()"
         />
 
@@ -125,24 +135,28 @@
           mode="button-placeholder"
           button-text="一键5"
           :disabled="!helpedTokenId || isRunning"
+          :help="'1. 连接被助Token并获取队伍与宝库层数\n2. 层数大于5则跳过\n3. 层数为1时执行 bosstower_startboss 2次\n4. 再执行使用钥匙流程\n5. 最后再执行 bosstower_startboss 2次'"
           @button-click="oneKey5()"
         />
         <CustomizedCard
           mode="button-placeholder"
           button-text="一键14"
           :disabled="!helpedTokenId || isRunning"
+          :help="'1. 连接被助Token，获取队伍与宝库层数，14层则跳过\n2. 按层数执行 bosstower_startboss、使用钥匙、使用boom、领取奖励\n3. 5、7、8、10、11、13层先助威连接、搜索队伍、创造队伍或设置队伍\n4. 循环最多20次直至14层'"
           @button-click="oneKey14()"
         />
         <CustomizedCard
           mode="button-placeholder"
           button-text="批量5"
           :disabled="isRunning"
+          :help="'1. 按执行范围筛选Token\n2. 连接池每批20个逐个执行一键5\n3. 层数大于5或连接失败则记为失败\n4. 汇总成功与失败数'"
           @button-click="batch5()"
         />
         <CustomizedCard
           mode="button-placeholder"
           button-text="批量14"
           :disabled="isRunning"
+          :help="'1. 查找备注含宝库的Token作为助威Token，无则停止\n2. 按执行范围筛选，开启跳过标签时过滤备注含跳过的Token\n3. 每批20个逐个执行一键14\n4. 每执行6次更换一个助威Token，结束后清空宝库标签\n5. 汇总结果'"
           @button-click="batch14()"
         />
         <CustomizedCard
@@ -162,6 +176,7 @@
           mode="button"
           name="导出日志"
           :disabled="executionLogs.length === 0"
+          :help="'1. 收集当前宝库助威执行日志\n2. 按时间、操作类型、Token、状态生成文本\n3. 下载为txt文件\n4. 无日志时提示'"
           @button-click="exportLogs()"
         />
       </CustomizedCard>

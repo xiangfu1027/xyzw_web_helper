@@ -103,6 +103,7 @@
           mode="button-placeholder"
           button-text="批量战斗"
           :disabled="isRunning"
+          :help="'1. 按执行范围筛选Token\n2. 每个Token切阵容2，执行fight_startlevel取阵容并用team_setteam设置\n3. 指定BOSS时执行towers_start后最多10次towers_fight\n4. BOSS为0且周四时按未满6层BOSS数平分11次\n5. 次数大于7、已击杀或次数用完则跳过'"
           @button-click="batchBattle()"
         />
         <CustomizedCard
@@ -118,6 +119,7 @@
           :select-value="exchangeGoodsIndex"
           :select-options="exchangeGoodsOptions"
           :disabled="isRunning"
+          :help="'1. 校验已填兑换页ID\n2. 按执行范围筛选Token\n3. goodsId取兑换页ID拼接所选序号，activityId为兑换页ID\n4. 每个Token执行 activity_exchange，quantity=1\n5. 单个失败继续并汇总'"
           @button-click="batchExchangeGoods()"
           @update:select-value="exchangeGoodsIndex = $event"
         />
@@ -125,30 +127,35 @@
           mode="button-placeholder"
           button-text="批量使用福币"
           :disabled="isRunning"
+          :help="'1. 按执行范围筛选Token，读抽奖道具数量\n2. 周四时按10个一组执行 activity_maydaylottery，余数单次执行\n3. 其余日期只按10个一组执行\n4. 数量不足则跳过\n5. 单个失败继续并汇总'"
           @button-click="batchUseFuCoin()"
         />
         <CustomizedCard
           mode="button-placeholder"
           button-text="批量使用兑换码"
           :disabled="isRunning"
+          :help="'1. 校验已填兑换码\n2. 按执行范围筛选Token\n3. 每个Token执行 system_claimcdkreward，key为兑换码，platformType为h5\n4. 单个失败继续并汇总'"
           @button-click="batchUseCdk()"
         />
         <CustomizedCard
           mode="button-placeholder"
           button-text="批量领取免费道具"
           :disabled="isRunning"
+          :help="'1. 校验已填免费商品ID\n2. 按执行范围筛选Token\n3. 每个Token执行 activity_commonbuygoods，goodsId为免费商品ID\n4. 单个失败继续并汇总'"
           @button-click="batchClaimFreeGoods()"
         />
         <CustomizedCard
           mode="button-placeholder"
           button-text="批量领取累充道具"
           :disabled="isRunning"
+          :help="'1. 校验已填活动ID与累充道具ID\n2. 按执行范围筛选Token\n3. 每个Token执行 common_claimtotalreward，传activityId与configId\n4. 单个失败继续并汇总'"
           @button-click="batchClaimTotalCharge()"
         />
         <CustomizedCard
           mode="button-placeholder"
           button-text="周年祝福"
           :disabled="isRunning"
+          :help="'1. 按执行范围筛选Token\n2. 每个Token执行 celebrate_sign 签到，失败继续\n3. 取未领取个人奖励逐个 celebrate_claimpersonal 并 celebrate_share\n4. 对id 1至20执行 celebrate_claimfullserver，遇错停止\n5. 单Token失败继续'"
           @button-click="anniversaryBlessing()"
         />
         <CustomizedCard
@@ -157,6 +164,7 @@
           :select-value="lotteryRewardIndex"
           :select-options="lotteryRewardOptions"
           :disabled="isRunning"
+          :help="'1. 按执行范围筛选Token\n2. 每个Token执行 activity_maydayclaimbox，times=1\n3. 再执行 activity_maydayclaimreward，index取下拉值\n4. 单个失败继续并汇总'"
           @button-click="claimLotteryReward()"
           @update:select-value="lotteryRewardIndex = $event"
         />
@@ -164,6 +172,7 @@
           mode="button-placeholder"
           button-text="批量导出活动详情"
           :disabled="isRunning"
+          :help="'1. 校验道具ID，按执行范围筛选Token\n2. 逐个连接并执行 role_getroleinfo 取道具数量\n3. 8至20点再执行 towers_getinfo 统计各BOSS层数\n4. 失败Token标记失败继续\n5. 汇总生成CSV下载'"
           @button-click="batchExportItemCount()"
         />
       </CustomizedCard>

@@ -1311,6 +1311,21 @@ const sendApexGetroleinfo = (tokenId: string, params = {}) => {
   return sendMessageWithPromise(tokenId, "apex_getroleinfo", params);
 };
 
+// 获取蟠桃任务
+const sendLegionGetPayloadTask = (tokenId: string, params = {}) => {
+  return sendMessageWithPromise(tokenId, "legion_getpayloadtask", params);
+};
+
+// 领取蟠桃任务（参数：taskId）
+const sendLegionClaimPayloadTask = (tokenId: string, params: any = { taskId: 0 }) => {
+  return sendMessageWithPromise(tokenId, "legion_claimpayloadtask", params);
+};
+
+// 领取蟠桃任务奖励（参数：taskGroup）
+const sendLegionClaimPayloadTaskProgress = (tokenId: string, params: any = { taskGroup: 0 }) => {
+  return sendMessageWithPromise(tokenId, "legion_claimpayloadtaskprogress", params);
+};
+
   // 批量同意好友申请
   const sendFriendBatchAgree = (tokenId: string, params = {}) => {
     return sendMessageWithPromise(tokenId, "friend_batchagree", params);
@@ -1648,6 +1663,26 @@ const sendApexGetroleinfo = (tokenId: string, params = {}) => {
       typ: 2
     };
     return sendMessageWithPromise(tokenId, "activity_claimweekactreward", { ...defaultParams, ...params });
+  };
+
+  // 发送计算红萃（参数与 gameCommands.js 一致，透传 params）
+  const sendRoleBackClaimReward = (tokenId: string, params = {}) => {
+    return sendMessageWithPromise(tokenId, "role_backclaimreward", params);
+  };
+
+  // 发送领取红萃奖励（参数与 gameCommands.js 一致，透传 params）
+  const sendActivityClaimRedQuenchReward = (tokenId: string, params = {}) => {
+    return sendMessageWithPromise(tokenId, "activity_claimredquenchreward", params);
+  };
+
+  // 发送获取拍手器（参数与 gameCommands.js 一致，透传 params）
+  const sendWarGuessGetGuessCoinReward = (tokenId: string, params = {}) => {
+    return sendMessageWithPromise(tokenId, "warguess_getguesscoinreward", params);
+  };
+
+  // 发送盐场竞猜（参数与 gameCommands.js 一致：{ legionId, guessCoin }）
+  const sendWarGuessStartGuess = (tokenId: string, params = {}) => {
+    return sendMessageWithPromise(tokenId, "warguess_startguess", params);
   };
 
   // 发送领取任务奖励
@@ -2618,6 +2653,10 @@ const sendApexGetroleinfo = (tokenId: string, params = {}) => {
     sendActivityBuyGoods,
     sendArtifactUpgradeStar,
     sendActivityClaimWeekActReward,
+    sendRoleBackClaimReward,
+    sendActivityClaimRedQuenchReward,
+    sendWarGuessGetGuessCoinReward,
+    sendWarGuessStartGuess,
     sendActivityClaimTaskReward,
     sendActivityGetActeGameInfo,
     sendActivityActeGameStageClaim,
@@ -2722,6 +2761,9 @@ sendActivityClaimphotoreward,
 sendActivityMaydayclaimbox,
 sendActivityMaydayclaimreward,
 sendApexGetroleinfo,
+    sendLegionGetPayloadTask,
+    sendLegionClaimPayloadTask,
+    sendLegionClaimPayloadTaskProgress,
     sendFriendBatchAgree,
 
     // 工具方法

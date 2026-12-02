@@ -350,6 +350,14 @@ export function createTasksDungeon(deps) {
 
         const merchantData = roleInfo.role.dungeon.merchant;
         const levelId = roleInfo.role.levelId || 0;
+
+        // 获取金竿数量 (itemId: 1012)
+        const items = roleInfo.role.items || {};
+        const goldRodItem = items["1012"];
+        const goldRodCount = goldRodItem
+          ? (typeof goldRodItem === "object" ? goldRodItem.quantity : goldRodItem)
+          : 0;
+
         let successCount = 0;
         let failCount = 0;
 
@@ -386,6 +394,16 @@ export function createTasksDungeon(deps) {
               type: "warning",
             });
             break;
+          }
+
+          // 金竿>700时跳过中级商人(2)的黄金鱼竿(4)
+          if (op.merchantId === 2 && op.index === 4 && goldRodCount > 700) {
+            addLog({
+              time: new Date().toLocaleTimeString(),
+              message: `${token.name} 金竿${goldRodCount}个>700，跳过中级商人-黄金鱼竿`,
+              type: "info",
+            });
+            continue;
           }
 
           try {
@@ -582,6 +600,13 @@ export function createTasksDungeon(deps) {
     const merchantData = roleInfo.role.dungeon.merchant;
     const levelId = roleInfo.role.levelId || 0;
 
+    // 获取金竿数量 (itemId: 1012)
+    const items = roleInfo.role.items || {};
+    const goldRodItem = items["1012"];
+    const goldRodCount = goldRodItem
+      ? (typeof goldRodItem === "object" ? goldRodItem.quantity : goldRodItem)
+      : 0;
+
     const operations = [];
 
     for (const itemKey of purchaseList) {
@@ -608,6 +633,16 @@ export function createTasksDungeon(deps) {
     for (const op of operations) {
       if (levelId < 4000) {
         throw new Error("关卡数小于4000，无法购买");
+      }
+
+      // 金竿>700时跳过中级商人(2)的黄金鱼竿(4)
+      if (op.merchantId === 2 && op.index === 4 && goldRodCount > 700) {
+        logWithPrefix({
+          time: new Date().toLocaleTimeString(),
+          message: `金竿${goldRodCount}个>700，跳过中级商人-黄金鱼竿`,
+          type: "info",
+        });
+        continue;
       }
 
       await tokenStore.sendMessageWithPromise(

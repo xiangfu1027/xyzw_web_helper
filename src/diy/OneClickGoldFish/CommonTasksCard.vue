@@ -15,9 +15,11 @@
       <div class="resource-management-list">
         <!-- 资源管理按钮区域 -->
         <CustomizedCard mode="container">
-          <CustomizedCard mode="button" name="使用" @click="useAllResources" :loading="isUsingResources" />
-          <CustomizedCard mode="button" name="批量使用" @click="batchUseResources" :loading="isBatchUsingResources" />
-          <CustomizedCard mode="button" name="刷新" @click="refreshItemCounts" :loading="isRefreshingItems" />
+          <CustomizedCard mode="button" name="使用" @click="useAllResources" :loading="isUsingResources" :help="'1. 仅对当前选中Token执行，需WebSocket已连接\n2. 依次遍历13种袋子，数量为0跳过\n3. 金币袋子需开启开关才执行；每种袋子按999个分批调用item_openpack\n4. 每批间隔500ms，单个失败仅提示不中断\n5. 完成后发送role_getroleinfo刷新数量'" />
+          <CustomizedCard mode="button" name="批量使用" @click="batchUseResources" :loading="isBatchUsingResources" :help="'1. 按昵称排序，执行范围留空则全部Token\n2. 逐Token连接，最多重试5次，失败跳过继续\n3. 先role_getroleinfo刷新，再遍历13种袋子\n4. 金币袋子需开启开关；每种袋子按999个分批item_openpack\n5. 单个袋子失败继续下一个，最后刷新并统计成功失败'" />
+          <CustomizedCard mode="button" name="刷新" @click="refreshItemCounts" :loading="isRefreshingItems" :help="'1. 校验已选Token且WebSocket已连接\n2. 发送role_getroleinfo获取最新角色信息\n3. 等待500ms让物品数量同步\n4. 提示刷新结果，不执行任何消耗操作'" />
+          <CustomizedCard mode="button" name="领取活动免费" @click="handleClaimFreeActivity" :loading="isClaimingFreeActivity" :help="'1. 按执行范围批量执行，留空则全部Token，逐个连接（最多重试5次）\n2. 以周五~下周四为一周，每7天轮换一组参数，共3组循环\n3. 取本周对应参数执行 activity_buystoregoods\n4. 第1组：activityId=7、goodsIndex=0、buyNum=1；第2、3组暂未配置，命中则提示跳过'" />
+          <CustomizedCard mode="button" name="领取红萃奖励" @click="handleClaimRedQuench" :loading="isClaimingRedQuench" :help="'1. 按执行范围批量执行，留空则全部Token，逐个连接（最多重试5次）\n2. 依次执行 role_backclaimreward、activity_claimredquenchreward\n3. 再执行 item_openbox，参数 {itemId:6001,number:10,index:0}\n4. item_openbox 每个Token最多执行3次，任一次失败即停止该Token后续开箱'" />
           
           <!-- 执行范围输入框 -->
           <CustomizedCard 
@@ -85,6 +87,12 @@ const props = defineProps({
 const isUsingResources = ref(false)
 const isBatchUsingResources = ref(false)
 const isRefreshingItems = ref(false)
+const isClaimingFreeActivity = ref(false)
+const isClaimingRedQuench = ref(false)
+
+// 领取红萃奖励：item_openbox 参数与最大执行次数
+const redQuenchOpenBoxParams = { itemId: 6001, number: 10, index: 0 }
+const redQuenchOpenBoxMaxTimes = 3
 
 // 金币袋子开关（默认关闭）
 const useGoldCoinBag = ref(false)
@@ -699,6 +707,319 @@ const refreshItemCounts = async () => {
     message.error('刷新物品数量失败: ' + (error.message || '未知错误'))
   } finally {
     isRefreshingItems.value = false
+  }
+}
+
+// 领取活动免费：3组参数按周轮换（周五~下周四为一周，每7天切换一组）
+const freeActivityParamGroups = [
+  { activityId: 7, goodsIndex: 0, buyNum: 1 }, // 第1组
+  null, // 第2组（先空着，待后续配置）
+  null  // 第3组（先空着，待后续配置）
+]
+
+// 获取本周的周五（即“上周五”，周五~下周四属于同一周），使用本地时区避免日期错位
+const getThisWeekFriday = () => {
+  const today = new Date()
+  today.setHours(0, 0, 0, 0)
+  // getDay: 0周日 1周一 ... 5周五 6周六
+  const diff = (today.getDay() - 5 + 7) % 7
+  const friday = new Date(today)
+  friday.setDate(today.getDate() - diff)
+  return friday
+}
+
+// 基准周五：页面加载时取“本周周五”固定下来，使本周恒为第0组，之后每过一周 +1，对3取模循环
+const freeActivityAnchorFriday = getThisWeekFriday()
+
+// 计算当前应使用的参数组索引（0~2）
+const getFreeActivityGroupIndex = () => {
+  const friday = getThisWeekFriday()
+  const weekIndex = Math.floor((friday - freeActivityAnchorFriday) / (7 * 24 * 60 * 60 * 1000))
+  return ((weekIndex % 3) + 3) % 3
+}
+
+// 按执行范围解析目标Token（按昵称排序，留空则全部）
+const resolveRangeTokens = () => {
+  const sortedTokensList = [...tokenStore.gameTokens].sort((a, b) => {
+    const nameA = (a.name || '未命名').toLowerCase()
+    const nameB = (b.name || '未命名').toLowerCase()
+    return nameA.localeCompare(nameB)
+  })
+
+  const tokenIndices = parseTokenRange(resourceTokens.value)
+  let targetTokens = []
+
+  if (tokenIndices === null || tokenIndices.length === 0) {
+    targetTokens = sortedTokensList
+  } else {
+    targetTokens = tokenIndices
+      .map(index => {
+        const token = sortedTokensList[index - 1]
+        return token ? { token, index } : null
+      })
+      .filter(item => item !== null)
+      .sort((a, b) => a.index - b.index)
+      .map(item => item.token)
+  }
+
+  const getTokenIndex = (token) => sortedTokensList.findIndex(t => t.id === token.id) + 1
+  const rangeText = tokenIndices === null || tokenIndices.length === 0 ? '全部' : `范围${tokenIndices.join(',')}`
+
+  return { targetTokens, getTokenIndex, rangeText }
+}
+
+// 连接Token并等待可用，最多重试5次；成功返回true
+const ensureTokenConnected = async (token, tokenIndex, taskName) => {
+  message.info(`[序号${tokenIndex}] ${token.name || token.id} 正在连接...`)
+  logOperation('fish-helper', taskName, {
+    cardType: '资源管理',
+    tokenId: token.id,
+    tokenName: token.name,
+    status: 'info',
+    message: `【序号${tokenIndex}】[${token.name || token.id}] 正在连接...`
+  })
+  tokenStore.selectToken(token.id, true)
+
+  let retryCount = 0
+  const maxRetries = 5
+  let status = tokenStore.getWebSocketStatus(token.id)
+
+  while (status !== 'connected' && retryCount < maxRetries) {
+    await new Promise(resolve => setTimeout(resolve, 500))
+    status = tokenStore.getWebSocketStatus(token.id)
+    retryCount++
+
+    if (status !== 'connected' && retryCount < maxRetries) {
+      message.info(`[序号${tokenIndex}] 连接尝试 ${retryCount}/${maxRetries}...`)
+      tokenStore.selectToken(token.id, true)
+    }
+  }
+
+  if (status !== 'connected') {
+    message.warning(`[序号${tokenIndex}] ${token.name || token.id} 连接失败，跳过`)
+    logOperation('fish-helper', taskName, {
+      cardType: '资源管理',
+      tokenId: token.id,
+      tokenName: token.name,
+      status: 'error',
+      message: `【序号${tokenIndex}】[${token.name || token.id}] 连接失败，跳过`
+    })
+    return false
+  }
+
+  message.success(`[序号${tokenIndex}] ${token.name || token.id} 连接成功`)
+  return true
+}
+
+// 领取活动免费（按执行范围批量执行）
+const handleClaimFreeActivity = async () => {
+  const { targetTokens, getTokenIndex, rangeText } = resolveRangeTokens()
+  if (targetTokens.length === 0) {
+    message.warning('执行范围内没有有效的Token')
+    return
+  }
+
+  const groupIndex = getFreeActivityGroupIndex()
+  const params = freeActivityParamGroups[groupIndex]
+
+  // 本周日期范围文本：周五~下周四
+  const friday = getThisWeekFriday()
+  const thursday = new Date(friday)
+  thursday.setDate(friday.getDate() + 6)
+  const weekText = `${friday.getMonth() + 1}.${friday.getDate()}~${thursday.getMonth() + 1}.${thursday.getDate()}`
+
+  // 该组参数暂未配置，跳过
+  if (!params) {
+    const msg = `本周（${weekText}）为第${groupIndex + 1}组，参数暂未配置，无需领取`
+    message.info(msg)
+    logOperation('fish-helper', '领取活动免费', {
+      cardType: '资源管理',
+      tokenId: null,
+      tokenName: null,
+      status: 'info',
+      message: msg
+    })
+    return
+  }
+
+  try {
+    isClaimingFreeActivity.value = true
+    message.info(`开始领取活动免费（${rangeText}，第${groupIndex + 1}组，本周${weekText}），共${targetTokens.length}个Token...`)
+    logOperation('fish-helper', '领取活动免费', {
+      cardType: '资源管理',
+      tokenId: null,
+      tokenName: null,
+      status: 'info',
+      message: `开始领取活动免费，${rangeText}，第${groupIndex + 1}组，本周${weekText}，共${targetTokens.length}个Token`
+    })
+
+    let successCount = 0
+    let failCount = 0
+    const failedTokens = []
+
+    for (const token of targetTokens) {
+      const tokenIndex = getTokenIndex(token)
+      const connected = await ensureTokenConnected(token, tokenIndex, '领取活动免费')
+      if (!connected) {
+        failCount++
+        failedTokens.push(token.name || token.id)
+        continue
+      }
+
+      try {
+        message.info(`[序号${tokenIndex}] ${token.name || token.id} 正在领取活动免费...`)
+        await tokenStore.sendMessageWithPromise(token.id, 'activity_buystoregoods', params, 5000)
+        successCount++
+        message.success(`[序号${tokenIndex}] ${token.name || token.id} 领取活动免费成功`)
+        logOperation('fish-helper', '领取活动免费', {
+          cardType: '资源管理',
+          tokenId: token.id,
+          tokenName: token.name,
+          status: 'success',
+          message: `【序号${tokenIndex}】[${token.name || token.id}] 领取活动免费成功（第${groupIndex + 1}组，本周${weekText}，参数: ${JSON.stringify(params)}）`
+        })
+      } catch (error) {
+        console.error(`[序号${tokenIndex}] 领取活动免费失败:`, error)
+        failCount++
+        failedTokens.push(token.name || token.id)
+        message.error(`[序号${tokenIndex}] ${token.name || token.id} 领取活动免费失败: ${error.message || '未知错误'}`)
+        logOperation('fish-helper', '领取活动免费', {
+          cardType: '资源管理',
+          tokenId: token.id,
+          tokenName: token.name,
+          status: 'error',
+          message: `【序号${tokenIndex}】[${token.name || token.id}] 领取活动免费失败（第${groupIndex + 1}组，本周${weekText}）: ${error.message || '未知错误'}`
+        })
+      }
+
+      await new Promise(resolve => setTimeout(resolve, 500))
+    }
+
+    const summary = `领取活动免费完成：成功${successCount}个，失败${failCount}个${failCount > 0 ? `（失败：${failedTokens.join('、')}）` : ''}`
+    if (failCount > 0) {
+      message.warning(summary)
+    } else {
+      message.success(summary)
+    }
+    logOperation('fish-helper', '领取活动免费', {
+      cardType: '资源管理',
+      tokenId: null,
+      tokenName: null,
+      status: failCount > 0 ? 'warning' : 'success',
+      message: summary
+    })
+  } finally {
+    isClaimingFreeActivity.value = false
+  }
+}
+
+// 领取红萃奖励（按执行范围批量执行）：依次执行 role_backclaimreward、activity_claimredquenchreward，再 item_openbox 最多3次（失败即停）
+const handleClaimRedQuench = async () => {
+  const { targetTokens, getTokenIndex, rangeText } = resolveRangeTokens()
+  if (targetTokens.length === 0) {
+    message.warning('执行范围内没有有效的Token')
+    return
+  }
+
+  try {
+    isClaimingRedQuench.value = true
+    message.info(`开始领取红萃奖励（${rangeText}），共${targetTokens.length}个Token...`)
+    logOperation('fish-helper', '领取红萃奖励', {
+      cardType: '资源管理',
+      tokenId: null,
+      tokenName: null,
+      status: 'info',
+      message: `开始领取红萃奖励，${rangeText}，共${targetTokens.length}个Token`
+    })
+
+    let successCount = 0
+    let failCount = 0
+    const failedTokens = []
+
+    for (const token of targetTokens) {
+      const tokenIndex = getTokenIndex(token)
+      const connected = await ensureTokenConnected(token, tokenIndex, '领取红萃奖励')
+      if (!connected) {
+        failCount++
+        failedTokens.push(token.name || token.id)
+        continue
+      }
+
+      const logMeta = { cardType: '资源管理', tokenId: token.id, tokenName: token.name }
+      const prefix = `【序号${tokenIndex}】[${token.name || token.id}]`
+      let tokenFailed = false
+
+      // 1. 计算红萃
+      try {
+        message.info(`${prefix} 正在计算红萃（role_backclaimreward）...`)
+        await tokenStore.sendMessageWithPromise(token.id, 'role_backclaimreward', {}, 5000)
+        message.success(`${prefix} 计算红萃成功`)
+        logOperation('fish-helper', '领取红萃奖励', { ...logMeta, status: 'success', message: `${prefix} role_backclaimreward 执行成功` })
+      } catch (error) {
+        console.error(`${prefix} 计算红萃失败:`, error)
+        message.warning(`${prefix} 计算红萃失败，继续下一步：${error.message || '未知错误'}`)
+        logOperation('fish-helper', '领取红萃奖励', { ...logMeta, status: 'warning', message: `${prefix} role_backclaimreward 失败: ${error.message || '未知错误'}` })
+      }
+      await new Promise(r => setTimeout(r, 500))
+
+      // 2. 领取红萃奖励
+      try {
+        message.info(`${prefix} 正在领取红萃奖励（activity_claimredquenchreward）...`)
+        await tokenStore.sendMessageWithPromise(token.id, 'activity_claimredquenchreward', {}, 5000)
+        message.success(`${prefix} 领取红萃奖励成功`)
+        logOperation('fish-helper', '领取红萃奖励', { ...logMeta, status: 'success', message: `${prefix} activity_claimredquenchreward 执行成功` })
+      } catch (error) {
+        console.error(`${prefix} 领取红萃奖励失败:`, error)
+        message.warning(`${prefix} 领取红萃奖励失败，继续下一步：${error.message || '未知错误'}`)
+        logOperation('fish-helper', '领取红萃奖励', { ...logMeta, status: 'warning', message: `${prefix} activity_claimredquenchreward 失败: ${error.message || '未知错误'}` })
+      }
+      await new Promise(r => setTimeout(r, 500))
+
+      // 3. 开启宝箱（item_openbox），最多执行 maxTimes 次，任一次失败即停止
+      for (let i = 0; i < redQuenchOpenBoxMaxTimes; i++) {
+        const attempt = i + 1
+        try {
+          message.info(`${prefix} 正在开启宝箱（item_openbox 第${attempt}/${redQuenchOpenBoxMaxTimes}次）...`)
+          await tokenStore.sendMessageWithPromise(token.id, 'item_openbox', redQuenchOpenBoxParams, 5000)
+          message.success(`${prefix} 开启宝箱成功（第${attempt}/${redQuenchOpenBoxMaxTimes}次）`)
+          logOperation('fish-helper', '领取红萃奖励', { ...logMeta, status: 'success', message: `${prefix} item_openbox 第${attempt}次成功，参数: ${JSON.stringify(redQuenchOpenBoxParams)}` })
+        } catch (error) {
+          console.error(`${prefix} 开启宝箱失败:`, error)
+          tokenFailed = true
+          message.warning(`${prefix} 开启宝箱失败（第${attempt}次），停止后续开箱：${error.message || '未知错误'}`)
+          logOperation('fish-helper', '领取红萃奖励', { ...logMeta, status: 'warning', message: `${prefix} item_openbox 第${attempt}次失败，已停止: ${error.message || '未知错误'}` })
+          break // 执行失败停止
+        }
+        if (attempt < redQuenchOpenBoxMaxTimes) {
+          await new Promise(r => setTimeout(r, 500))
+        }
+      }
+
+      if (tokenFailed) {
+        failCount++
+        failedTokens.push(token.name || token.id)
+      } else {
+        successCount++
+      }
+
+      await new Promise(resolve => setTimeout(resolve, 500))
+    }
+
+    const summary = `领取红萃奖励完成：成功${successCount}个，失败${failCount}个${failCount > 0 ? `（失败：${failedTokens.join('、')}）` : ''}`
+    if (failCount > 0) {
+      message.warning(summary)
+    } else {
+      message.success(summary)
+    }
+    logOperation('fish-helper', '领取红萃奖励', {
+      cardType: '资源管理',
+      tokenId: null,
+      tokenName: null,
+      status: failCount > 0 ? 'warning' : 'success',
+      message: summary
+    })
+  } finally {
+    isClaimingRedQuench.value = false
   }
 }
 

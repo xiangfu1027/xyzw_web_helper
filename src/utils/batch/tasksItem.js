@@ -995,6 +995,38 @@ export function createTasksItem(deps) {
       await new Promise(resolve => setTimeout(resolve, 500));
     }
 
+    // 每周一额外执行 genieId 5 扫荡 1 次
+    if (new Date().getDay() === 1) {
+      if (!isTodayAvailable(statisticsTime["genie:daily:free:5"])) {
+        logWithPrefix({
+          time: new Date().toLocaleTimeString(),
+          message: `${token.name} 灯神5今日已扫荡，跳过`,
+          type: "info",
+        });
+      } else {
+        try {
+          await tokenStore.sendMessageWithPromise(
+            tokenId,
+            'genie_sweep',
+            { genieId: 5, sweepCnt: 1 },
+            5000
+          );
+          logWithPrefix({
+            time: new Date().toLocaleTimeString(),
+            message: `${token.name} 灯神5（周一）扫荡成功`,
+            type: "success",
+          });
+        } catch (error) {
+          logWithPrefix({
+            time: new Date().toLocaleTimeString(),
+            message: `${token.name} genie_sweep 灯神5 失败: ${error.message}`,
+            type: "warning",
+          });
+        }
+        await new Promise(resolve => setTimeout(resolve, 500));
+      }
+    }
+
     logWithPrefix({
       time: new Date().toLocaleTimeString(),
       message: `${token.name} 灯神扫荡完成`,
@@ -1093,6 +1125,30 @@ export function createTasksItem(deps) {
             }
             await new Promise(resolve => setTimeout(resolve, 500));
           }
+
+          // 每周一额外执行 genieId 5 扫荡 1 次
+          if (new Date().getDay() === 1) {
+            try {
+              await tokenStore.sendMessageWithPromise(
+                tokenId,
+                'genie_sweep',
+                { genieId: 5, sweepCnt: 1 },
+                5000
+              );
+              addLog({
+                time: new Date().toLocaleTimeString(),
+                message: `${token.name} genie_sweep 灯神5（周一）成功`,
+                type: "success",
+              });
+            } catch (error) {
+              addLog({
+                time: new Date().toLocaleTimeString(),
+                message: `${token.name} genie_sweep 灯神5 失败: ${error.message}`,
+                type: "warning",
+              });
+            }
+            await new Promise(resolve => setTimeout(resolve, 500));
+          }
         }
 
         // 刷新信息
@@ -1123,6 +1179,120 @@ export function createTasksItem(deps) {
     isRunning.value = false;
     currentRunningTokenId.value = null;
     message.success("一键灯神扫荡结束");
+  };
+
+  /**
+   * 一键深海扫荡（genieId=5，每次1次）
+   */
+  const batchDeepSeaSweep = async () => {
+    if (selectedTokens.value.length === 0) return;
+
+    isRunning.value = true;
+    shouldStop.value = false;
+
+    selectedTokens.value.forEach((id) => {
+      tokenStatus.value[id] = "waiting";
+    });
+
+    const taskPromises = selectedTokens.value.map(async (tokenId) => {
+      if (shouldStop.value) return;
+
+      tokenStatus.value[tokenId] = "running";
+      const token = tokens.value.find((t) => t.id === tokenId);
+
+      try {
+        addLog({
+          time: new Date().toLocaleTimeString(),
+          message: `=== 开始深海扫荡: ${token.name} ===`,
+          type: "info",
+        });
+
+        await ensureConnection(tokenId);
+
+        await tokenStore.sendMessageWithPromise(
+          tokenId,
+          'genie_sweep',
+          { genieId: 5, sweepCnt: 1 },
+          5000
+        );
+
+        addLog({
+          time: new Date().toLocaleTimeString(),
+          message: `${token.name} 深海扫荡成功`,
+          type: "success",
+        });
+
+        // 刷新信息
+        await tokenStore.sendMessage(tokenId, "role_getroleinfo");
+        tokenStatus.value[tokenId] = "completed";
+        addLog({
+          time: new Date().toLocaleTimeString(),
+          message: `${token.name} === 深海扫荡完成 ===`,
+          type: "success",
+        });
+      } catch (error) {
+        console.error(error);
+        tokenStatus.value[tokenId] = "failed";
+        addLog({
+          time: new Date().toLocaleTimeString(),
+          message: `${token.name} 深海扫荡失败: ${error.message}`,
+          type: "error",
+        });
+      } finally {
+        tokenStore.closeWebSocketConnection(tokenId);
+        releaseConnectionSlot();
+      }
+    });
+
+    await Promise.all(taskPromises);
+
+    isRunning.value = false;
+    currentRunningTokenId.value = null;
+    message.success("一键深海扫荡结束");
+  };
+
+  /**
+   * 一键深海扫荡 - 单token
+   */
+  const batchDeepSeaSweepForToken = async (tokenId, taskName = "") => {
+    const logWithPrefix = (log) => {
+      const prefix = taskName ? `【${taskName}】` : "";
+      addLog({
+        ...log,
+        message: `${prefix}${log.message}`,
+      });
+    };
+
+    const token = tokens.value.find((t) => t.id === tokenId);
+    if (!token) return;
+
+    logWithPrefix({
+      time: new Date().toLocaleTimeString(),
+      message: `${token.name} 开始深海扫荡`,
+      type: "info",
+    });
+
+    await tokenStore.sendMessageWithPromise(
+      tokenId,
+      'genie_sweep',
+      { genieId: 5, sweepCnt: 1 },
+      5000
+    );
+
+    logWithPrefix({
+      time: new Date().toLocaleTimeString(),
+      message: `${token.name} 深海扫荡成功`,
+      type: "success",
+    });
+
+    // 刷新信息
+    await tokenStore.sendMessage(tokenId, "role_getroleinfo");
+
+    logWithPrefix({
+      time: new Date().toLocaleTimeString(),
+      message: `${token.name} 深海扫荡完成`,
+      type: "success",
+    });
   };
 
   const getTodayBossId = () => {
@@ -5106,6 +5276,8 @@ export function createTasksItem(deps) {
     batchClaimPeachTasksForToken,
     batchGenieSweep,
     batchGenieSweepForToken,
+    batchDeepSeaSweep,
+    batchDeepSeaSweepForToken,
     batchLegionBoss,
     batchLegionBossForToken,
     batchFreeGift,

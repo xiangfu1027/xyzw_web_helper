@@ -69,10 +69,10 @@
       <!-- 阵容操作按钮 - 另起一行 -->
       <CustomizedCard mode="container">
         <!-- 批量操作按钮 -->
-        <CustomizedCard mode="button" name="批量升级一" :disabled="tokenStore.gameTokens.length === 0" @button-click="batchUpgradeOne" />
-        <CustomizedCard mode="button" name="批量升级二" :disabled="tokenStore.gameTokens.length === 0" @button-click="batchUpgradeTwo" />
-        <CustomizedCard mode="button" :name="isBatchSwitchTowerRunning ? '批量切换爬塔中...' : '批量切换爬塔'" :disabled="isBatchSwitchTowerRunning" @button-click="batchSwitchTower" />
-        <CustomizedCard mode="button" :name="isBatchSwitchStoryRunning ? '批量切换推图中...' : '批量切换推图'" :disabled="isBatchSwitchStoryRunning" @button-click="batchSwitchStory" />
+        <CustomizedCard mode="button" name="批量升级一" :disabled="tokenStore.gameTokens.length === 0" :help="'1. 按执行范围筛选Token\n2. 每个Token先 presetteam_saveteam teamId=1 切阵1\n3. 执行 fight_startlevel 取当前阵容\n4. 从4号位到0号位升级，满6000级跳过\n5. 执行hero_heroupgradelevel，未进阶先hero_heroupgradeorder，资源不足停止'" @button-click="batchUpgradeOne" />
+        <CustomizedCard mode="button" name="批量升级二" :disabled="tokenStore.gameTokens.length === 0" :help="'1. 按执行范围筛选Token\n2. 每个Token先 presetteam_saveteam teamId=2 切阵2\n3. 执行 fight_startlevel 取当前阵容\n4. 从4号位到0号位升级，满6000级跳过\n5. 执行hero_heroupgradelevel，未进阶先hero_heroupgradeorder，资源不足停止'" @button-click="batchUpgradeTwo" />
+        <CustomizedCard mode="button" :name="isBatchSwitchTowerRunning ? '批量切换爬塔中...' : '批量切换爬塔'" :disabled="isBatchSwitchTowerRunning" :help="'1. 按执行范围筛选Token\n2. 逐个获取连接后仅输出待实现提示\n3. 当前不发送任何游戏命令，直接计为成功\n4. 汇总结果'" @button-click="batchSwitchTower" />
+        <CustomizedCard mode="button" :name="isBatchSwitchStoryRunning ? '批量切换推图中...' : '批量切换推图'" :disabled="isBatchSwitchStoryRunning" :help="'1. 按执行范围筛选Token\n2. 逐个获取连接后仅输出待实现提示\n3. 当前不发送任何游戏命令，直接计为成功\n4. 汇总结果'" @button-click="batchSwitchStory" />
         
         <!-- 执行范围输入框 -->
         <CustomizedCard mode="execution-range" name="执行范围" v-model:inputValue="upgradeTokens" placeholder="留空执行全部，或输入 1-20 或 1,2,3" @update:inputValue="handleUpgradeTokensInput" />

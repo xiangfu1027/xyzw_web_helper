@@ -31,18 +31,21 @@
           <CustomizedCard 
             mode="button-switch"
             name="阵容一"
+            :help="'1. 开启后批量换将/上阵/下阵会先发 presetteam_saveteam 切到阵容一\n2. 阵容一优先于阵容二\n3. 两者都关闭则不切换阵容'"
             :switch-value="team1Enabled"
             @update:switch-value="(val) => team1Enabled = val"
           />
           <CustomizedCard 
             mode="button-switch"
             name="阵容二"
+            :help="'1. 开启后批量换将/上阵/下阵会先发 presetteam_saveteam 切到阵容二\n2. 仅当阵容一未开启时生效\n3. 两者都关闭则不切换阵容'"
             :switch-value="team2Enabled"
             @update:switch-value="(val) => team2Enabled = val"
           />
           <CustomizedCard 
             mode="button"
             :name="isBatchReplacingHero ? '批量换将中...' : '批量换将'"
+            :help="'1. 按开关切换阵容后 fight_startlevel 取当前阵容\n2. 逐位置比对所选武将\n3. 不同则 hero_exchange（heroId、targetHeroId）\n4. 相同跳过，单Token失败记录后继续'"
             @button-click="handleBatchReplaceHero"
             :disabled="isBatchReplacingHero"
             :loading="isBatchReplacingHero"
@@ -50,6 +53,7 @@
           <CustomizedCard 
             mode="button"
             :name="isBatchHeroBattle ? '批量上阵中...' : '批量上阵'"
+            :help="'1. 按开关切阵容后 fight_startlevel 取当前阵容\n2. 表格为空则 hero_gobackbattle 下阵该位置\n3. 表格有将且不同则 hero_gointobattle 上阵到该slot\n4. 相同跳过，单Token失败继续'"
             @button-click="handleBatchHeroBattle"
             :disabled="isBatchHeroBattle"
             :loading="isBatchHeroBattle"
@@ -57,6 +61,7 @@
           <CustomizedCard 
             mode="button"
             :name="isBatchUnloadingHeroes ? '批量下阵中...' : '批量下阵'"
+            :help="'1. 按开关切阵容并取当前阵容\n2. 仅处理表格已选且有武将的位置\n3. 发送 hero_gobackbattle 下阵该位置\n4. 未选或空位跳过，失败继续'"
             @button-click="handleBatchUnloadHeroes"
             :disabled="isBatchUnloadingHeroes"
             :loading="isBatchUnloadingHeroes"
@@ -64,6 +69,7 @@
           <CustomizedCard 
             mode="button-with-select"
             button-text="批量升级水晶"
+            :help="'1. 遍历执行范围Token\n2. 对所选英雄循环 trump_upgrade，heroId、isLocked:true、isTrans:false，最多20次\n3. 某次失败即停止该Token剩余次数\n4. 继续下一个Token'"
             :select-value="selectedCrystalHero"
             @update:select-value="(val) => selectedCrystalHero = val"
             :select-options="heroOptions"
@@ -75,6 +81,7 @@
           <CustomizedCard
             mode="button-with-select"
             button-text="批量使用万能红"
+            :help="'1. role_getroleinfo 读万能红3201、星级与碎片\n2. 吕布目标30星，其他红将28星，按星级表算缺口\n3. 分批发 item_openpack（itemId=3201，每批最多999）\n4. 再循环 hero_heroupgradestar，碎片不足即停'"
             :select-value="selectedUniversalRedHero"
             @update:select-value="(val) => selectedUniversalRedHero = val"
             :select-options="redHeroOptions"
@@ -86,6 +93,7 @@
           <CustomizedCard 
             mode="button-with-select"
             :button-text="isUpgradingLuBuStar ? '批量升星中...' : '批量升星'"
+            :help="'1. role_getroleinfo 读取英雄星级\n2. 已30星跳过，否则循环 hero_heroupgradestar 最多10次\n3. 碎片不足或失败即停止该英雄\n4. 被动模式依次处理全部紫将'"
             :select-value="selectedUpgradeStarHero"
             @update:select-value="(val) => selectedUpgradeStarHero = val"
             :select-options="upgradeStarHeroOptions"
@@ -97,6 +105,7 @@
           <CustomizedCard 
             mode="button-with-select"
             :button-text="isBatchHeroSynthetic ? '批量英雄合成中...' : '批量英雄合成'"
+            :help="'1. 按选择映射itemId：吕布107、张飞204、太史慈120、郭嘉102\n2. 选择全部则遍历红101-120、橙201-228、紫301-314\n3. 逐个发送 hero_synthetic\n4. 单个英雄失败忽略，继续下一个'"
             :select-value="selectedSyntheticHero"
             @update:select-value="(val) => selectedSyntheticHero = val"
             :select-options="syntheticHeroOptions"
@@ -108,6 +117,7 @@
           <CustomizedCard 
             mode="button-with-select"
             :button-text="isBatchAwakingSkill ? '批量觉醒中...' : '批量觉醒'"
+            :help="'1. role_getroleinfo 读取武将星级\n2. 灯神模式取id以1开头的红将，否则仅所选英雄\n3. 按星级触发index：22星→0、27星→1、30星→2\n4. 逐个 hero_skillawake，失败记录后继续'"
             :select-value="selectedAwakenHero"
             @update:select-value="(val) => selectedAwakenHero = val"
             :select-options="awakenHeroOptions"
@@ -119,6 +129,7 @@
           <CustomizedCard 
             mode="button"
             :name="isBatchUpgradingLord ? '批量升级主公武将中...' : '批量升级主公武将'"
+            :help="'1. role_getroleinfo 取主公与吕布等级、阶数\n2. 都满6000级跳过，否则按阶数决定先升主公或吕布\n3. 用 hero_lordupgradelevel / hero_heroupgradelevel 升级\n4. 需升阶发对应upgradeorder，物品不足停止该Token'"
             @button-click="handleBatchUpgradeLord"
             :disabled="isBatchUpgradingLord"
             :loading="isBatchUpgradingLord"
@@ -126,6 +137,7 @@
           <CustomizedCard 
             mode="button"
             :name="isBatchActivatingToyTeam ? '批量激活玩具阵容中...' : '批量激活玩具阵容'"
+            :help="'1. presetteam_saveteam 切阵容1，失败继续\n2. role_getroleinfo 取红将101-121（排除107）与紫将301-314星级\n3. 选星级最高4个\n4. 依次 hero_gointobattle 上阵到slot1-slot4'"
             @button-click="handleBatchActivateToyTeam"
             :disabled="isBatchActivatingToyTeam"
             :loading="isBatchActivatingToyTeam"
@@ -133,6 +145,7 @@
           <CustomizedCard 
             mode="button-with-select"
             :button-text="isBatchUpgradingToys ? '批量升级玩具中...' : '批量升级玩具'"
+            :help="'1. lordweapon_get 读取玩具\n2. 激活：lordweapon_unlock（weaponId=3）\n3. 主动：lordweapon_upgradeactiveskilllevel 最多60次\n4. 被动1-4：对应passiveskilllevel（skillId 9-12）最多60次，失败即停'"
             :select-value="selectedToyUpgradeMode"
             @update:select-value="(val) => selectedToyUpgradeMode = val"
             :select-options="[
@@ -151,6 +164,7 @@
           <CustomizedCard 
             mode="button"
             :name="isBatchUpgrading900 ? '批量升级中...' : '批量升级'"
+            :help="'1. role_getroleinfo 读取所选武将等级\n2. 魏延217目标250级，其余900级，已达标跳过\n3. 循环 hero_heroupgradelevel 按阶梯升级\n4. 遇未进阶先 hero_heroupgradeorder，物品不足停止'"
             @button-click="handleBatchUpgrade900"
             :disabled="isBatchUpgrading900"
             :loading="isBatchUpgrading900"
@@ -158,6 +172,7 @@
           <CustomizedCard 
             mode="button"
             :name="isExportingDetails ? '导出详情中...' : '导出详情'"
+            :help="'1. role_getroleinfo 读取玩具与武将\n2. 统计每个玩具最高被动及激活状态\n3. 取星级前5武将及星级之和\n4. 生成CSV下载，单个失败继续'"
             @button-click="handleExportDetails"
             :disabled="isExportingDetails"
             :loading="isExportingDetails"
@@ -176,6 +191,7 @@
           <CustomizedCard 
             mode="button-number-input" 
             name="执行间隔(ms)" 
+            :help="'1. 本项为输入框，单位毫秒\n2. 用作每条游戏命令之间的等待时间\n3. 默认600ms，值越大越慢越稳'"
             v-model:inputValue="commandDelay" 
             placeholder="输入间隔毫秒" 
             @update:inputValue="handleCommandDelayInput" 

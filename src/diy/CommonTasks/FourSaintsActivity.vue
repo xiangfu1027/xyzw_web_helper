@@ -32,54 +32,68 @@
             v-model:inputValue="exchangeItemId"
             placeholder="兑换道具ID"
           />
+          <CustomizedCard
+            mode="execution-range"
+            name="累抽起始ID"
+            v-model:inputValue="lotteryStartId"
+            placeholder="如70，留空默认1"
+          />
         </CustomizedCard>
 
         <CustomizedCard mode="container">
           <CustomizedCard
             mode="button"
             name="一键四圣"
+            :help="'1. 按昵称排序遍历执行范围Token\n2. 签到奖励→一次十抽→领累计抽奖奖励\n3. 再本日任务→领通行证→领抽奖任务奖励\n4. 单步失败仅记录并继续下一步或下一个Token'"
             :disabled="isRunning || !tokenStore.hasTokens"
             @button-click="handleOneKeyFourSaints"
           />
           <CustomizedCard
             mode="button"
             name="领取签到奖励"
+            :help="'1. 遍历执行范围内的Token\n2. 发送 activity_claimsignreward，activityId=活动日期+5，patchDay=0\n3. 单个Token失败记录后继续下一个'"
             :disabled="isRunning || !tokenStore.hasTokens"
             @button-click="handleClaimSignReward"
           />
           <CustomizedCard
             mode="button"
             name="领取免费"
+            :help="'1. 遍历执行范围内的Token\n2. 发送 activity_commonbuygoods，goodsId=活动日期+41\n3. 失败记录后继续下一个Token'"
             :disabled="isRunning || !tokenStore.hasTokens"
             @button-click="handleClaimFreeGoods"
           />
           <CustomizedCard
             mode="button"
             name="领取通行证"
+            :help="'1. 遍历执行范围内的Token\n2. 发送 activity_warorderrewardclaim，actId=输入的活动id\n3. 失败记录后继续下一个Token'"
             :disabled="isRunning || !tokenStore.hasTokens"
             @button-click="handleClaimWarOrder"
           />
           <CustomizedCard
             mode="button"
             name="本期任务"
+            :help="'1. activity_warorderget 读取 complete 与 taskClaimed\n2. 取 complete 中未领取的 missionId\n3. 逐个 activity_warordertaskclaim；未完成或已领取跳过并继续下一个'"
             :disabled="isRunning || !tokenStore.hasTokens"
             @button-click="handleClaimPeriodTasks"
           />
           <CustomizedCard
             mode="button"
             name="本日任务"
+            :help="'1. activity_warorderget 读取 taskClaimed\n2. 筛选值为 false 的 missionId\n3. 逐个 activity_warordertaskclaim\n4. 未完成或已领取均跳过，继续下一个'"
             :disabled="isRunning || !tokenStore.hasTokens"
             @button-click="handleClaimDailyTasks"
           />
           <CustomizedCard
             mode="button"
             name="四圣抽奖"
+            :help="'1. 先 activity_lottery times=10，最多3次，失败转单抽\n2. 单抽 times=1 最多10次\n3. 单抽失败则 activity_claimlotterycumulative 从已领最大id+1连续领至失败\n4. 领取成功回到单抽，否则停止该Token'"
             :disabled="isRunning || !tokenStore.hasTokens"
             @button-click="handleLottery"
           />
           <CustomizedCard
             mode="button-with-input"
             name="一键兑换"
+            :help="'1. 解析输入X,Y，Y只能是2或3\n2. role_getroleinfo 读取道具X数量Z\n3. activity_exchange，activityId=日期+3，goodsId=日期+30+Y\n4. Y=2每份耗5个，Y=3耗3个，quantity=Z/消耗取整；不足跳过'"
             v-model:inputValue="cookieExchangeParam"
             placeholder="如5284,2"
             :disabled="isRunning || !tokenStore.hasTokens"
@@ -88,14 +102,23 @@
           <CustomizedCard
             mode="button"
             name="激活照片"
+            :help="'1. 5290道具不足10个跳过，可执行次数=数量/10\n2. activity_get 取 photoActivityInfo 的 pieceId\n3. 按11-14…71-74顺序执行 activity_photo，每次10个\n4. 成功即 activity_claimphotoreward，失败下次补领'"
             :disabled="isRunning || !tokenStore.hasTokens"
             @button-click="handleActivatePhoto"
           />
           <CustomizedCard
             mode="button"
             name="批量兑换道具"
+            :help="'1. role_getroleinfo 读取输入道具ID的数量\n2. activity_get 统计已兑换数量\n3. 按16→17→12→13→14顺序 activity_exchange，换满限额或数量不足则跳过\n4. 兑换失败记录后继续下一规则'"
             :disabled="isRunning || !tokenStore.hasTokens"
             @button-click="handleBatchExchangeItems"
+          />
+          <CustomizedCard
+            mode="button"
+            name="批量更换四圣道具"
+            :help="'1. 依次 activity_exchange，quantity固定1\n2. 日期+6/+609 最多2次\n3. 日期+3/+302 最多9次\n4. 日期+3/+303 执行1次；任一失败即跳到下一命令'"
+            :disabled="isRunning || !tokenStore.hasTokens"
+            @button-click="handleBatchChangeItems"
           />
         </CustomizedCard>
       </div>
@@ -104,7 +127,7 @@
       <OperationLogCard
         page="fish-helper"
         card-type="四圣活动"
-        :filter-operations="['一键四圣', '领取签到奖励', '领取免费', '领取通行证', '本期任务', '本日任务', '四圣抽奖', '一键兑换', '激活照片', '批量兑换道具']"
+        :filter-operations="['一键四圣', '领取签到奖励', '领取免费', '领取通行证', '本期任务', '本日任务', '四圣抽奖', '一键兑换', '激活照片', '批量兑换道具', '批量更换四圣道具']"
       />
     </template>
   </MyCard>
@@ -170,6 +193,8 @@ const executionRange = ref(localStorage.getItem('four_saints_execution_range') |
 const cookieExchangeParam = ref(localStorage.getItem('four_saints_cookie_exchange') || '')
 // 批量兑换道具的道具ID
 const exchangeItemId = ref(localStorage.getItem('four_saints_exchange_item_id') || '')
+// 累抽起始ID：cumulativeClaimedMap 为空时，从该 id 开始领取累计抽奖奖励
+const lotteryStartId = ref(localStorage.getItem('four_saints_lottery_start_id') || '')
 
 watch(activityDate, (val) => {
   localStorage.setItem('four_saints_activity_date', val)
@@ -182,6 +207,9 @@ watch(cookieExchangeParam, (val) => {
 })
 watch(exchangeItemId, (val) => {
   localStorage.setItem('four_saints_exchange_item_id', val)
+})
+watch(lotteryStartId, (val) => {
+  localStorage.setItem('four_saints_lottery_start_id', val)
 })
 
 // 活动参数：活动id即actId，其他参数基于活动id计算
@@ -311,84 +339,96 @@ const stepClaimSignReward = async (operation, token, tokenIndex, params) => {
   addLog(operation, 'success', `【序号${tokenIndex}】[${token.name || token.id}]领取签到奖励成功 (activityId=${params.activityId}, patchDay=0)`, token)
 }
 
+// 步骤：领取累计抽奖奖励
+// 先执行 activity_getlotteryinfo：
+// - cumulativeClaimedMap 中没有任何 true（视为空）→ 从“累抽起始ID”开始领取
+// - 否则从最后一个值为 true 的 id + 1 开始领取（如 69 为 true，则从 70 开始）
+// 之后连续领取，直到领取失败为止，返回本次成功领取的个数
+const claimCumulativeRewards = async (operation, token, tokenIndex) => {
+  const tokenName = token.name || token.id
+  const startId = Number(lotteryStartId.value) || 1
+  let nextId = startId
+
+  try {
+    const lotteryInfoResp = await tokenStore.sendActivityGetLotteryInfo(token.id)
+    const cumulativeClaimedMap = lotteryInfoResp?.lotteryInfo?.cumulativeClaimedMap || {}
+    const claimedIds = Object.keys(cumulativeClaimedMap)
+      .filter((id) => cumulativeClaimedMap[id] === true)
+      .map((id) => Number(id))
+      .filter((id) => Number.isFinite(id))
+
+    if (claimedIds.length > 0) {
+      nextId = Math.max(...claimedIds) + 1
+    }
+    addLog(operation, 'info', `【序号${tokenIndex}】[${tokenName}]累计抽奖奖励起始id=${nextId}（累抽起始ID=${startId}）`, token)
+  } catch (error) {
+    addLog(operation, 'warning', `【序号${tokenIndex}】[${tokenName}]获取抽奖信息失败: ${error.message || error}，使用起始id=${nextId}`, token)
+  }
+
+  let claimedCount = 0
+  while (true) {
+    try {
+      await tokenStore.sendActivityClaimLotteryCumulative(token.id, { id: nextId })
+      claimedCount++
+      addLog(operation, 'success', `【序号${tokenIndex}】[${tokenName}]领取累计抽奖奖励成功（id=${nextId}，本次第${claimedCount}个）`, token)
+      nextId++
+      await delay()
+    } catch (error) {
+      addLog(operation, 'info', `【序号${tokenIndex}】[${tokenName}]领取累计抽奖奖励失败（id=${nextId}）: ${error.message || error}，停止领取`, token)
+      break
+    }
+  }
+  return claimedCount
+}
+
 // 步骤：四圣抽奖
-// 流程：十抽（times=10，执行1次，成功与否都继续单抽）→ 单抽（times=1，最多10次）→
-// 单抽失败则领取累计抽奖奖励（id=1，最多5次）→ 领奖成功回到单抽；
-// 停止条件：单抽失败后紧接着领累计奖励也失败（连续两次失败，中间没有成功）。
-// 中间任意一次成功都会清除上一次失败记录，重新回到单抽
+// 流程：十抽（times=10，最多3次，失败即转单抽）→ 单抽（times=1，最多10次）→
+// 单抽失败则领取累计抽奖奖励（从已领取最大id+1或累抽起始ID开始，直到领取失败）→
+// 领取成功则回到单抽；单抽次数用尽且领取失败时停止该Token
 const stepLottery = async (operation, token, tokenIndex) => {
   const tokenName = token.name || token.id
 
-  // 1. 十抽1次（成功与否都继续执行单抽）
-  try {
-    await tokenStore.sendActivityLottery(token.id, { times: 10 })
-    addLog(operation, 'success', `【序号${tokenIndex}】[${tokenName}]十抽成功（times=10）`, token)
-  } catch (error) {
-    addLog(operation, 'warning', `【序号${tokenIndex}】[${tokenName}]十抽失败: ${error.message || error}，继续单抽`, token)
+  // 1. 十抽最多3次，某次失败则转单抽
+  let tenCnt = 0
+  while (tenCnt < 3) {
+    try {
+      await tokenStore.sendActivityLottery(token.id, { times: 10 })
+      tenCnt++
+      addLog(operation, 'success', `【序号${tokenIndex}】[${tokenName}]十抽成功（第${tenCnt}/3次）`, token)
+      await delay()
+    } catch (error) {
+      addLog(operation, 'warning', `【序号${tokenIndex}】[${tokenName}]十抽第${tenCnt + 1}/3次失败: ${error.message || error}，转单抽`, token)
+      break
+    }
   }
   await delay()
 
   // 2. 单抽与领取累计抽奖奖励交替执行
-  // 单抽成功 → 继续单抽；单抽失败 → 领累计奖励，领奖成功 → 回到单抽；
-  // 只有单抽刚失败、紧接着领累计奖励也失败（连续两次失败，中间没有成功），才停止该Token
+  // 单抽成功 → 继续单抽；单抽失败或次数用尽 → 领取累计奖励，成功领取过则回到单抽
   let singleCnt = 0
-  let claimCnt = 0
-  // 紧邻的上一次单抽是否失败
-  let singleJustFailed = false
 
   while (true) {
-    // 单抽（最多10次）
     if (singleCnt < 10) {
       try {
         await tokenStore.sendActivityLottery(token.id, { times: 1 })
         singleCnt++
-        singleJustFailed = false
         addLog(operation, 'success', `【序号${tokenIndex}】[${tokenName}]单抽成功（第${singleCnt}/10次）`, token)
         await delay()
         continue
       } catch (error) {
-        singleJustFailed = true
         addLog(operation, 'warning', `【序号${tokenIndex}】[${tokenName}]单抽第${singleCnt + 1}/10次失败: ${error.message || error}，尝试领取累计抽奖奖励`, token)
       }
     }
 
-    // 领取累计抽奖奖励（最多20次），成功则回到单抽
-    if (claimCnt < 20) {
-      try {
-        // 先获取抽奖信息，找到下一个未领取的累计奖励 id
-        const lotteryInfoResp = await tokenStore.sendActivityGetLotteryInfo(token.id)
-        const cumulativeClaimedMap = lotteryInfoResp?.lotteryInfo?.cumulativeClaimedMap || {}
-        
-        // 找到第一个值不为 true 的 id（id 从 1 开始累加）
-        let nextClaimId = null
-        for (let id = 1; id <= 20; id++) {
-          if (cumulativeClaimedMap[id] !== true) {
-            nextClaimId = id
-            break
-          }
-        }
-        
-        if (nextClaimId === null) {
-          addLog(operation, 'warning', `【序号${tokenIndex}】[${tokenName}]所有累计抽奖奖励已领取完毕`, token)
-          break
-        }
-        
-        await tokenStore.sendActivityClaimLotteryCumulative(token.id, { id: nextClaimId })
-        claimCnt++
-        singleJustFailed = false
-        addLog(operation, 'success', `【序号${tokenIndex}】[${tokenName}]领取累计抽奖奖励成功（id=${nextClaimId}，第${claimCnt}/20次），回到单抽`, token)
-        await delay()
-        continue
-      } catch (error) {
-        addLog(operation, 'warning', `【序号${tokenIndex}】[${tokenName}]领取累计抽奖奖励第${claimCnt + 1}/20次失败: ${error.message || error}`, token)
-      }
+    const claimedCount = await claimCumulativeRewards(operation, token, tokenIndex)
+    if (claimedCount > 0 && singleCnt < 10) {
+      continue
     }
 
-    // 到这里说明单抽失败（或次数用尽）且领累计奖励也失败（或次数用尽），停止该Token
     addLog(
       operation,
       'error',
-      `【序号${tokenIndex}】[${tokenName}]单抽${singleJustFailed ? '失败' : '次数已用尽'}且领取累计抽奖奖励${claimCnt >= 20 ? '次数已用尽' : '失败'}，停止该Token抽奖`,
+      `【序号${tokenIndex}】[${tokenName}]单抽${singleCnt >= 10 ? '次数已用尽' : '失败'}且领取累计抽奖奖励未成功，停止该Token抽奖`,
       token
     )
     break
@@ -489,7 +529,7 @@ const handleExchangeCookie = () => {
   })
 }
 
-// 一键四圣：依次执行 领取签到奖励 → 本日任务 → 本期任务 → 领取通行证 → 四圣抽奖 → 领取抽奖任务奖励
+// 一键四圣：依次执行 领取签到奖励 → 四圣抽奖（一次十抽）→ 领取累计抽奖奖励 → 本日任务 → 领取通行证 → 领取抽奖任务奖励
 const handleOneKeyFourSaints = () => runBatchTask('一键四圣', async (token, tokenIndex, params) => {
   const operation = '一键四圣'
 
@@ -501,16 +541,24 @@ const handleOneKeyFourSaints = () => runBatchTask('一键四圣', async (token, 
   await delay()
 
   try {
-    await stepClaimDailyTasks(operation, token, tokenIndex, params)
+    await tokenStore.sendActivityLottery(token.id, { times: 10 })
+    addLog(operation, 'success', `【序号${tokenIndex}】[${token.name || token.id}]十抽成功（times=10）`, token)
   } catch (error) {
-    addLog(operation, 'warning', `【序号${tokenIndex}】[${token.name || token.id}]本日任务失败: ${error.message || error}，继续下一步`, token)
+    addLog(operation, 'warning', `【序号${tokenIndex}】[${token.name || token.id}]十抽失败: ${error.message || error}，继续下一步`, token)
   }
   await delay()
 
   try {
-    await stepClaimPeriodTasks(operation, token, tokenIndex, params)
+    await claimCumulativeRewards(operation, token, tokenIndex)
   } catch (error) {
-    addLog(operation, 'warning', `【序号${tokenIndex}】[${token.name || token.id}]本期任务失败: ${error.message || error}，继续下一步`, token)
+    addLog(operation, 'warning', `【序号${tokenIndex}】[${token.name || token.id}]领取累计抽奖奖励失败: ${error.message || error}，继续下一步`, token)
+  }
+  await delay()
+
+  try {
+    await stepClaimDailyTasks(operation, token, tokenIndex, params)
+  } catch (error) {
+    addLog(operation, 'warning', `【序号${tokenIndex}】[${token.name || token.id}]本日任务失败: ${error.message || error}，继续下一步`, token)
   }
   await delay()
 
@@ -519,9 +567,6 @@ const handleOneKeyFourSaints = () => runBatchTask('一键四圣', async (token, 
   } catch (error) {
     addLog(operation, 'warning', `【序号${tokenIndex}】[${token.name || token.id}]领取通行证失败: ${error.message || error}，继续下一步`, token)
   }
-  await delay()
-
-  await stepLottery(operation, token, tokenIndex)
   await delay()
 
   try {
@@ -743,6 +788,56 @@ const handleBatchExchangeItems = () => {
     }
 
     addLog(operation, 'success', `【序号${tokenIndex}】[${tokenName}]批量兑换道具完成，共兑换${totalExchanged}次，剩余道具${remainCount}个`, token)
+  })
+}
+
+// 批量更换四圣道具
+// 依次执行 activity_exchange（quantity 固定 1），某条命令出错则跳到下一条：
+// - activityId = 活动日期前6位 + "6"，goodsId = 活动日期前6位 + "609"，最多2次
+// - activityId = 活动日期前6位 + "3"，goodsId = 活动日期前6位 + "302"，最多9次
+// - activityId = 活动日期前6位 + "3"，goodsId = 活动日期前6位 + "303"，执行1次
+const handleBatchChangeItems = () => {
+  runBatchTask('批量更换四圣道具', async (token, tokenIndex, params) => {
+    const operation = '批量更换四圣道具'
+    const tokenName = token.name || token.id
+    const baseStr = params.baseStr
+
+    const commands = [
+      { activityId: Number(`${baseStr}6`), goodsId: Number(`${baseStr}609`), maxTimes: 2 },
+      { activityId: Number(`${baseStr}3`), goodsId: Number(`${baseStr}302`), maxTimes: 9 },
+      { activityId: Number(`${baseStr}3`), goodsId: Number(`${baseStr}303`), maxTimes: 1 }
+    ]
+
+    for (const command of commands) {
+      let successCount = 0
+      while (successCount < command.maxTimes) {
+        try {
+          await tokenStore.sendActivityExchange(token.id, {
+            activityId: command.activityId,
+            goodsId: command.goodsId,
+            quantity: 1
+          })
+          successCount++
+          addLog(
+            operation,
+            'success',
+            `【序号${tokenIndex}】[${tokenName}]更换成功 (activityId=${command.activityId}, goodsId=${command.goodsId}, 第${successCount}/${command.maxTimes}次)`,
+            token
+          )
+          await delay()
+        } catch (error) {
+          addLog(
+            operation,
+            'warning',
+            `【序号${tokenIndex}】[${tokenName}]更换失败 (activityId=${command.activityId}, goodsId=${command.goodsId}): ${error.message || error}，执行下一个命令`,
+            token
+          )
+          break
+        }
+      }
+    }
+
+    addLog(operation, 'success', `【序号${tokenIndex}】[${tokenName}]批量更换四圣道具完成`, token)
   })
 }
 </script>

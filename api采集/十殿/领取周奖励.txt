@@ -1,0 +1,112 @@
+
+记录 #3:
+----------------------------------------
+时间: 2026/12/1 18:55:30
+服务: NightMareService
+方法: claimWeekReward
+参数: [{}]
+结果:
+{
+  "_raw": {
+    "seq": 51,
+    "ack": 0,
+    "time": 1796122531299,
+    "resp": 51,
+    "cmd": "nightmare_claimweekrewardresp",
+    "body": {
+      "role": {
+        "items": {
+          "1037": {
+            "quantity": 4215
+          }
+        },
+        "statistics": {
+          "nm:t:red:dot": 1796122531,
+          "nm:w:red:dot": null
+        }
+      },
+      "reward": [
+        {
+          "type": 3,
+          "itemId": 1037,
+          "value": 5,
+          "ext": 0
+        },
+        {
+          "type": 3,
+          "itemId": 1037,
+          "value": 5,
+          "ext": 0
+        },
+        {
+          "type": 3,
+          "itemId": 1037,
+          "value": 5,
+          "ext": 0
+        },
+        {
+          "type": 3,
+          "itemId": 1037,
+          "value": 5,
+          "ext": 0
+        },
+        {
+          "type": 3,
+          "itemId": 1037,
+          "value": 5,
+          "ext": 0
+        },
+        {
+          "type": 3,
+          "itemId": 1037,
+          "value": 5,
+          "ext": 0
+        },
+        {
+          "type": 3,
+          "itemId": 1037,
+          "value": 5,
+          "ext": 0
+        },
+        {
+          "type": 3,
+          "itemId": 1037,
+          "value": 5,
+          "ext": 0
+        }
+      ],
+      "weekAward": {
+        "maxLevel": 8,
+        "levelReward": {
+          "1": 1796122531,
+          "2": 1796122531,
+          "3": 1796122531,
+          "4": 1796122531,
+          "5": 1796122531,
+          "6": 1796122531,
+          "7": 1796122531,
+          "8": 1796122531
+        },
+        "turntableReward": {},
+        "turntableCnt": 0,
+        "turntableLeftCnt": 8
+      },
+      "rewardLevelList": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ]
+    },
+    "_note": "body已使用rawData解码"
+  },
+  "_rawData": "[循环引用]",
+  "rtt": 90
+}
+异步: 是
+调用ID: call_1796122530885_t3b1frek2
+

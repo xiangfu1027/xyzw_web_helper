@@ -65,6 +65,7 @@
             @button-click="handleSetBlackMarket"
             :disabled="!selectedTokenId || isSetting"
             :loading="isSetting"
+            :help="'1. 要求已选Token且WebSocket已连接\n2. 校验次数0-999、各折扣0-10\n3. 折扣为0的项目不加入清单，仅保留青铜2002、黄金2003、铂金2004、金竿1012、紫碎3005\n4. 发送store_setpurchase(purchaseCnt+purchaseItemList)，成功后保存本地设置'"
           />
           <CustomizedCard 
             mode="button"
@@ -72,6 +73,7 @@
             @button-click="handleBatchSetBlackMarket"
             :disabled="isBatchSetting"
             :loading="isBatchSetting"
+            :help="'1. 校验次数与折扣范围，构建非0折扣清单\n2. 按昵称排序取执行范围，留空则全部\n3. 逐Token连接(重试5次)后发送store_setpurchase，失败跳过继续\n4. 运行中再次点击可中途停止；结束保存设置并汇总成功失败'"
           />
           
           <!-- 执行范围输入框 -->
@@ -90,6 +92,7 @@
             @button-click="exportBlackMarketSettings"
             :disabled="isExportingBlackMarket"
             :loading="isExportingBlackMarket"
+            :help="'1. 按昵称排序取执行范围，逐Token连接(重试5次)\n2. 发送store_getpurchase读取purchaseCnt与purchaseItemList\n3. 提取青铜/黄金/铂金/金竿/紫碎折扣，失败记为获取失败\n4. 汇总导出CSV：昵称,购买次数及各折扣'"
           />
           <CustomizedCard 
             mode="button"
@@ -97,10 +100,15 @@
             @button-click="exportResourceInfo"
             :disabled="isExportingResourceInfo"
             :loading="isExportingResourceInfo"
+            :help="'1. 按昵称排序取范围，逐Token连接(重试5次)\n2. role_getroleinfo读金砖、招募令1001、金竿1012\n3. 宝箱总分=木质×1+青铜×10+黄金×20+铂金×50\n4. 失败记获取失败，汇总导出资源信息txt'"
           />
           <CustomizedCard 
-            mode="button"
+            mode="button-with-input"
             name="智能补金竿"
+            class="supplement-rod-card"
+            v-model:inputValue="supplementTargetDate"
+            placeholder="目标日期，如1.1或6.15"
+            :help="'1. 输入目标日期（月.日），如 1.1、6.15，早于今天则按下一年计算\n2. 读取每个 Token 的金竿数量 Y\n3. Y ≥ 600：金砖<250000 且原设置购买了金竿，才改为购买1次（青铜5折、黄金4折、铂金6折、金竿7折），否则不做操作\n4. Y < 600：X=距目标天数，5X+Y > 600 时购买1次，否则2次（青铜4折、黄金4折、铂金6折、金竿8折）'"
             @button-click="handleSupplementRod"
             :disabled="isSupplementingRod"
             :loading="isSupplementingRod"
@@ -158,6 +166,42 @@ const isSupplementingRod = ref(false)
 
 // 执行范围
 const blackMarketTokens = ref(localStorage.getItem('blackMarketPurchase_tokens') || '')
+
+// 金竿目标日期（格式 M.D，如 1.1 表示1月1日，6.15 表示6月15日）
+const supplementTargetDate = ref(localStorage.getItem('blackMarketPurchase_targetDate') || '')
+
+// 自动保存目标日期
+watch(supplementTargetDate, (newValue) => {
+  localStorage.setItem('blackMarketPurchase_targetDate', newValue)
+})
+
+// 解析目标日期，返回下一次出现的日期（早于今天则视为下一年）
+const parseTargetDate = (value) => {
+  const str = String(value || '').trim()
+  const match = str.match(/^(\d{1,2})\.(\d{1,2})$/)
+  if (!match) return null
+
+  const month = Number(match[1])
+  const day = Number(match[2])
+  const now = new Date()
+  const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate())
+
+  let target = new Date(now.getFullYear(), month - 1, day)
+  // 校验日期合法性（如 2.30 视为无效）
+  if (target.getMonth() !== month - 1 || target.getDate() !== day) return null
+
+  if (target < todayStart) {
+    target = new Date(now.getFullYear() + 1, month - 1, day)
+  }
+  return target
+}
+
+// 计算今天到目标日期的天数差
+const getDaysUntil = (targetDate) => {
+  const now = new Date()
+  const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate())
+  return Math.max(0, Math.round((targetDate - todayStart) / 86400000))
+}
 
 // 处理执行范围输入
 const handleBlackMarketTokensInput = (value) => {
@@ -914,7 +958,9 @@ const exportResourceInfo = async () => {
   }
 }
 
-// 智能补金竿：对金竿<600且金砖>20万且招募令>2000的token设置购买次数3，青铜5折金竿8折
+// 智能补金竿：根据金竿数量与目标日期（输入格式 M.D）设置黑市购买
+// - 金竿>=600：金砖<250000 且原设置购买金竿才改为 购买次数1，青铜5折、黄金4折、铂金6折、金竿7折；否则不做操作
+// - 金竿<600：X=距目标日期天数，Y=当前金竿；5X+Y>600 时购买次数1，否则2，青铜4折、金竿8折
 const handleSupplementRod = async () => {
   // 按token昵称排序的token列表
   const sortedTokensList = [...tokenStore.gameTokens].sort((a, b) => {
@@ -951,6 +997,14 @@ const handleSupplementRod = async () => {
     return
   }
 
+  // 解析金竿目标日期
+  const targetDate = parseTargetDate(supplementTargetDate.value)
+  if (!targetDate) {
+    message.warning('请输入金竿目标日期，如 1.1 或 6.15（月.日）')
+    return
+  }
+  const daysUntilTarget = getDaysUntil(targetDate)
+
   if (isSupplementingRod.value) {
     isSupplementingRod.value = false
     message.info('智能补金竿已停止')
@@ -970,7 +1024,6 @@ const handleSupplementRod = async () => {
 
     let successCount = 0
     let failCount = 0
-    let skipCount = 0
     const failedTokens = []
 
     for (let i = 0; i < targetTokens.length; i++) {
@@ -1022,36 +1075,78 @@ const handleSupplementRod = async () => {
         const goldRodItem = items['1012']
         const goldRodCount = goldRodItem ? (typeof goldRodItem === 'object' ? goldRodItem.quantity : goldRodItem) : 0
 
-        // 获取金砖数量
-        const diamond = roleInfo.role.diamond || 0
+        // 根据金竿数量与目标日期确定购买设置
+        let purchaseCnt
+        let purchaseItemList
+        let ruleText
+        if (goldRodCount >= 600) {
+          // 金竿>=600：仅当金砖不足25万且原设置购买了金竿时才修改，否则不做操作
+          const diamond = roleInfo.role.diamond || 0
+          let currentHasRod = false
+          let skipReason = ''
 
-        // 获取招募令数量 (itemId: 1001)
-        const recruitItem = items['1001']
-        const recruitCount = recruitItem ? (typeof recruitItem === 'object' ? recruitItem.quantity : recruitItem) : 0
+          if (diamond >= 250000) {
+            skipReason = `金砖${diamond}不少于250000`
+          } else {
+            try {
+              const purchaseInfo = await tokenStore.sendStoreGetPurchase(token.id, {})
+              const currentList = purchaseInfo?.purchaseItemList || []
+              currentHasRod = currentList.some(item => Number(item.itemId) === 1012)
+            } catch (error) {
+              console.warn(`[序号${tokenIndex}] ${token.name || token.id} 获取黑市购买设置失败:`, error)
+            }
+            if (!currentHasRod) {
+              skipReason = '原设置未购买金竿'
+            }
+          }
 
-        // 判断是否需要补充：金竿<600 且 金砖>200000 且 招募令>2000
-        if (goldRodCount >= 600 || diamond <= 200000 || recruitCount <= 2000) {
-          message.info(`[序号${tokenIndex}] ${token.name || token.id} 金竿${goldRodCount}个，金砖${diamond}，招募令${recruitCount}，不符合条件，跳过`)
-          skipCount++
-          continue
+          if (skipReason) {
+            message.info(`[序号${tokenIndex}] ${token.name || token.id} 金竿${goldRodCount}个，${skipReason}，不做操作`)
+            logStore.addLog({
+              page: 'fish-helper',
+              cardType: '黑市购买设置',
+              operation: '智能补金竿',
+              tokenId: token.id,
+              tokenName: token.name,
+              status: 'info',
+              message: `【序号${tokenIndex}】[${token.name || token.id}] 金竿${goldRodCount}个，${skipReason}，不做操作`
+            })
+            await new Promise(resolve => setTimeout(resolve, 500))
+            continue
+          }
+
+          // 购买1次，青铜5折、黄金4折、铂金6折、金竿7折
+          purchaseCnt = 1
+          purchaseItemList = [
+            { discount: 5, itemId: 2002 },  // 青铜宝箱5折
+            { discount: 4, itemId: 2003 },  // 黄金宝箱4折
+            { discount: 6, itemId: 2004 },  // 铂金宝箱6折
+            { discount: 7, itemId: 1012 }   // 金竿7折
+          ]
+          ruleText = '金竿>=600，金砖<250000且原设置已购买金竿'
+        } else {
+          // 金竿<600：计算 5X+Y（X为距目标日期天数，Y为当前金竿）
+          const projectedRodCount = 5 * daysUntilTarget + goldRodCount
+          purchaseCnt = projectedRodCount > 600 ? 1 : 2
+          purchaseItemList = [
+            { discount: 4, itemId: 2002 },  // 青铜宝箱4折
+            { discount: 4, itemId: 2003 },  // 黄金宝箱4折
+            { discount: 6, itemId: 2004 },  // 铂金宝箱6折
+            { discount: 8, itemId: 1012 }   // 金竿8折
+          ]
+          ruleText = `金竿<600，距目标${daysUntilTarget}天，5X+Y=${projectedRodCount}`
         }
-
-        // 设置购买：购买次数3，青铜5折，金竿8折
-        const purchaseItemList = [
-          { discount: 5, itemId: 2002 },  // 青铜宝箱5折
-          { discount: 8, itemId: 1012 }   // 金竿8折
-        ]
 
         const result = await tokenStore.sendStoreSetPurchase(
           token.id,
           {
-            purchaseCnt: 3,
+            purchaseCnt: purchaseCnt,
             purchaseItemList: purchaseItemList
           }
         )
 
         if (result && (result.code === 0 || result.code === undefined || result.success === true)) {
-          message.success(`[序号${tokenIndex}] ${token.name || token.id} 智能补金竿设置成功（金竿${goldRodCount}个，金砖${diamond}，招募令${recruitCount}）`)
+          message.success(`[序号${tokenIndex}] ${token.name || token.id} 智能补金竿设置成功（金竿${goldRodCount}个，购买次数${purchaseCnt}，${ruleText}）`)
           successCount++
 
           logStore.addLog({
@@ -1061,7 +1156,7 @@ const handleSupplementRod = async () => {
             tokenId: token.id,
             tokenName: token.name,
             status: 'success',
-            message: `【序号${tokenIndex}】[${token.name || token.id}] 智能补金竿设置成功（金竿${goldRodCount}个，金砖${diamond}，招募令${recruitCount}）`
+            message: `【序号${tokenIndex}】[${token.name || token.id}] 智能补金竿设置成功（金竿${goldRodCount}个，购买次数${purchaseCnt}，${ruleText}）`
           })
         } else {
           failCount++
@@ -1102,7 +1197,7 @@ const handleSupplementRod = async () => {
       })
     }
 
-    const summaryMsg = `补充金竿完成: 成功 ${successCount} 个, 跳过 ${skipCount} 个, 失败 ${failCount} 个${failedTokens.length > 0 ? '，失败Token: ' + failedTokens.join(', ') : ''}`
+    const summaryMsg = `补充金竿完成: 成功 ${successCount} 个, 失败 ${failCount} 个${failedTokens.length > 0 ? '，失败Token: ' + failedTokens.join(', ') : ''}`
     message.success(summaryMsg)
   } catch (error) {
     console.error('补充金竿失败:', error)
@@ -1118,5 +1213,16 @@ const handleSupplementRod = async () => {
   display: flex;
   flex-direction: column;
   gap: 1rem;
+}
+
+/* 智能补金竿：按钮 + 输入框 + 问号一行显示 */
+.supplement-rod-card :deep(.n-button) {
+  width: auto;
+  flex: 1 1 0;
+}
+
+.supplement-rod-card :deep(.button-input-field) {
+  width: auto;
+  flex: 1 1 0;
 }
 </style>
