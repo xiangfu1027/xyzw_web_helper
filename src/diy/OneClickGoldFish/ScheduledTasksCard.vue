@@ -875,11 +875,8 @@ const handleExecuteScheduledTasks = async () => {
               // 一键俱乐部 BOSS：先切换到阵容 1，再执行俱乐部 BOSS
               // 切换阵 1
               try {
-                await tokenStore.sendPresetteamSaveTeam(
-                  token.id,
-                  { teamId: 1 },
-                  5000
-                )
+                await tokenStore.sendMessageWithPromise(token.id, 'presetteam_saveteam', { teamId: 1 },
+                  5000)
                 await new Promise(resolve => setTimeout(resolve, 500))
                 console.log(`[${tokenIndex}] ${token.name || token.id} - 切换阵容 1 成功`)
               } catch (switchError) {

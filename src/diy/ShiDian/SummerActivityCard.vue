@@ -1343,7 +1343,7 @@ const oneKeyBattleInternal = async (tokenId, towerTypeValue) => {
       tokenStore.gameTokens.find(t => t.id === tokenId)?.name || '',
       'fight_startlevel',
       {},
-      tokenStore.sendFightStartLevel(tokenId, {}),
+      tokenStore.sendMessageWithPromise(tokenId, 'fight_startlevel', {}),
       true,
       '暑期活动'
     );
@@ -1519,7 +1519,7 @@ const oneKeyBattleInternal = async (tokenId, towerTypeValue) => {
       tokenStore.gameTokens.find(t => t.id === tokenId)?.name || '',
       'fight_startlevel',
       {},
-      tokenStore.sendFightStartLevel(tokenId, {}),
+      tokenStore.sendMessageWithPromise(tokenId, 'fight_startlevel', {}),
       true,
       '暑期活动'
     );
@@ -2928,7 +2928,7 @@ const oneKeyBattle = async () => {
         tokenStore.gameTokens.find(t => t.id === selectedTokenId.value)?.name || '',
         'fight_startlevel',
         {},
-        tokenStore.sendFightStartLevel(selectedTokenId.value, {}),
+        tokenStore.sendMessageWithPromise(selectedTokenId.value, 'fight_startlevel', {}),
         true,
         '暑期活动'
       );
@@ -3164,7 +3164,7 @@ const oneKeyBattle = async () => {
         tokenStore.gameTokens.find(t => t.id === selectedTokenId.value)?.name || '',
         'fight_startlevel',
         {},
-        tokenStore.sendFightStartLevel(selectedTokenId.value, {}),
+        tokenStore.sendMessageWithPromise(selectedTokenId.value, 'fight_startlevel', {}),
         true,
         '暑期活动'
       );
@@ -3694,7 +3694,7 @@ const switchToTeam2 = async (tokenId = null) => {
       tokenStore.gameTokens.find(t => t.id === actualTokenId)?.name || '',
       'presetteam_saveteam',
       { teamId: 2 },
-      tokenStore.sendPresetteamSaveTeam(actualTokenId, { teamId: 2 }),
+      tokenStore.sendMessageWithPromise(actualTokenId, 'presetteam_saveteam', { teamId: 2 }),
       true,
       '暑期活动'
     );

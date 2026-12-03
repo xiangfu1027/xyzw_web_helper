@@ -105,7 +105,7 @@
             mode="button" 
             :name="isCampBattleRunning ? '篝火营地战斗中...' : '篝火营地战斗'" 
             :disabled="isCampBattleRunning"
-            :help="'1. 仅周二至周四可执行，先关闭其他连接\n2. 每个Token切阵容2，club_getinfo取当日对手与已挑战次数\n3. 已成功3次跳过挑战，否则优先打challengeCnt为1的对手，最多补到当日10次\n4. 次数不足用club_attackmonster补足3次，周四再升级领奖\n5. 领取未领任务奖励 club_taskclaim'"
+            :help="'1. 仅周二至周四可执行，先关闭其他连接\n2. 每个Token切阵容2，club_getinfo取当日对手与已挑战次数\n3. 已成功3次跳过挑战，否则按昵称规则选对手：\n   - 昵称含Z：阶段1打 nodeId11~20 且 challengeCnt=4，club_attack固定failCnt=5，累计失败5次或队列空切阶段2；阶段2打 nodeId21~30 不限challengeCnt，按challengeCnt降序\n   - 昵称不含Z：单阶段打 nodeId11~30 且 challengeCnt<4，failCnt用defender自带\n4. 次数不足用club_attackmonster补足3次，周四再升级领奖\n5. 领取未领任务奖励 club_taskclaim'"
             @button-click="handleCampBattle"
           />
           <CustomizedCard mode="button" :name="isGetLegionLeaderRunning ? '获取团长中...' : '获取俱乐部团长'" :disabled="isGetLegionLeaderRunning" :help="'1. 按执行范围筛选Token\n2. 每个Token执行 role_getroleinfo 取roleId\n3. 执行 legion_getinfo 取leaderId与俱乐部名\n4. roleId与leaderId相同才判定为团长\n5. 找到则导出CSV'" @button-click="handleGetLegionLeader" />
@@ -881,7 +881,7 @@ const handleCampSignup = async () => {
           continue
         }
 
-        await tokenStore.sendClubSignup(token.id, {})
+        await tokenStore.sendMessageWithPromise(token.id, 'club_signup', {})
         successTokens.push(tokenIndex)
         
         logOperation('shidian', '篝火营地报名', {
@@ -980,7 +980,7 @@ const handleCampFight = async () => {
         }
 
         // 1. 执行fight_startlevel获取战斗数据
-        const fightResult = await tokenStore.sendFightStartLevel(token.id, {})
+        const fightResult = await tokenStore.sendMessageWithPromise(token.id, 'fight_startlevel', {})
         const battleData = fightResult?.battleData?.leftTeam
         
         if (!battleData) {
@@ -1142,7 +1142,7 @@ const handleCampBattle = async () => {
         // 步骤1：presetteam_saveteam切换阵容2（出错也继续）
         try {
           await executeWithRetry(
-            () => tokenStore.sendPresetteamSaveTeam(token.id, { teamId: 2 }),
+            () => tokenStore.sendMessageWithPromise(token.id, 'presetteam_saveteam', { teamId: 2 }),
             'presetteam_saveteam',
             tokenIndex,
             token.name || token.id
@@ -1166,7 +1166,7 @@ const handleCampBattle = async () => {
 
         // 步骤2：club_getinfo获取篝火营地信息
         const clubInfo = await executeWithRetry(
-          () => tokenStore.sendClubGetInfo(token.id, {}),
+          () => tokenStore.sendMessageWithPromise(token.id, 'club_getinfo', {}),
           'club_getinfo',
           tokenIndex,
           token.name || token.id
@@ -1253,58 +1253,77 @@ const handleCampBattle = async () => {
         
         // 步骤3-5：只在未跳过时执行
         if (!skipBattle) {
-          // 步骤3：筛选对手，优先挑战 challengeCnt = 1 的对手
-          // 从 defenders 构建挑战队列：优先队列（challengeCnt = 1，failCnt升序，前3个）、普通队列（challengeCnt < 5，failCnt升序，前10个）
-          const buildChallengeCaches = (defenders) => {
-            const defenderList = []
+          // 步骤3：构建挑战队列（按 Token 昵称区分两套规则）
+          //   Z Token（昵称含 z）：
+          //     阶段1：nodeId 11~20 且 challengeCnt === 4，club_attack 固定传 failCnt=5
+          //             累计失败 ≥ 5 次或队列空了 → 进入阶段2
+          //     阶段2：nodeId 21~30（不限 challengeCnt），按 challengeCnt 降序
+          //   非 Z Token：nodeId 11~30 且 challengeCnt < 4，单阶段，club_attack 用 defender.failCnt
+          const buildDefenderList = (defenders) => {
+            const list = []
             for (const [nodeId, def] of Object.entries(defenders || {})) {
-              defenderList.push({
+              list.push({
                 nodeId: parseInt(nodeId),
                 roleId: def.roleId,
                 challengeCnt: def.challengeCnt,
                 failCnt: def.failCnt,
                 name: def.name,
-                mirror: def.mirror
+                mirror: def.mirror,
               })
             }
-            const pick = (d) => ({
-              nodeId: d.nodeId,
-              roleId: d.roleId,
-              challengeCnt: d.challengeCnt,
-              failCnt: d.failCnt,
-              name: d.name,
-              mirror: d.mirror
-            })
-            return {
-              priorityCache: defenderList
-                .filter(d => d.challengeCnt === 1)
-                .sort((a, b) => a.failCnt - b.failCnt)
-                .slice(0, 3)
-                .map(pick),
-              defenderCache: defenderList
-                .filter(d => d.challengeCnt < 5)
-                .sort((a, b) => a.failCnt - b.failCnt)
-                .slice(0, 10)
-                .map(pick)
-            }
+            return list
           }
+          const pick = (d) => ({
+            nodeId: d.nodeId,
+            roleId: d.roleId,
+            challengeCnt: d.challengeCnt,
+            failCnt: d.failCnt,
+            name: d.name,
+            mirror: d.mirror,
+          })
+          const isZToken = (token.name || token.id || '').toLowerCase().includes('z')
+          const buildStage1Queue = (list) =>
+            list
+              .filter((d) => d.nodeId >= 11 && d.nodeId <= 20 && d.challengeCnt === 4)
+              .sort((a, b) => a.failCnt - b.failCnt)
+              .map(pick)
+          const buildStage2Queue = (list) =>
+            list
+              .filter((d) => d.nodeId >= 21 && d.nodeId <= 30)
+              .sort((a, b) => b.challengeCnt - a.challengeCnt)
+              .map(pick)
+          const buildNonZQueue = (list) =>
+            list
+              .filter((d) => d.nodeId >= 11 && d.nodeId <= 30 && d.challengeCnt < 4)
+              .sort((a, b) => a.failCnt - b.failCnt)
+              .map(pick)
 
-          const { priorityCache, defenderCache } = buildChallengeCaches(oppoData.defenders)
-          
-          console.log('[步骤3] priorityCache:', JSON.stringify(priorityCache, null, 2))
-          console.log('[步骤3] defenderCache:', JSON.stringify(defenderCache, null, 2))
+          let stage1Queue = []
+          let stage2Queue = []
+          let nonZQueue = []
+          const allDefenders = buildDefenderList(oppoData.defenders)
+          if (isZToken) {
+            stage1Queue = buildStage1Queue(allDefenders)
+            stage2Queue = buildStage2Queue(allDefenders)
+          } else {
+            nonZQueue = buildNonZQueue(allDefenders)
+          }
 
           logOperation('shidian', '篝火营地战斗', {
             cardType: '俱乐部管理',
             tokenId: token.id,
             tokenName: token.name,
             status: 'info',
-            message: `【序号${tokenIndex}】[${token.name || token.id}]步骤3：优先队列${priorityCache.length}个[${priorityCache.map(d => `${d.name}(挑战${d.challengeCnt}次,失败${d.failCnt}次)`).join(',')}],普通队列${defenderCache.length}个[${defenderCache.map(d => `${d.name}(挑战${d.challengeCnt}次,失败${d.failCnt}次)`).join(',')}]`
+            message: `【序号${tokenIndex}】[${token.name || token.id}]步骤3：isZToken=${isZToken}, ${
+              isZToken
+                ? `阶段1=${stage1Queue.length}个, 阶段2=${stage2Queue.length}个`
+                : `队列=${nonZQueue.length}个`
+            }`,
           })
 
           // 步骤4：fight_startlevel获取当前阵容
           const fightResult = await executeWithRetry(
-            () => tokenStore.sendFightStartLevel(token.id, {}),
+            () => tokenStore.sendMessageWithPromise(token.id, 'fight_startlevel', {}),
             'fight_startlevel',
             tokenIndex,
             token.name || token.id
@@ -1324,196 +1343,245 @@ const handleCampBattle = async () => {
             tokenId: token.id,
             tokenName: token.name,
             status: 'info',
-            message: `【序号${tokenIndex}】[${token.name || token.id}]步骤4：获取当前阵容完成`
+            message: `【序号${tokenIndex}】[${token.name || token.id}]步骤4：获取当前阵容完成`,
           })
 
           // 步骤5：循环挑战
-          // 当日挑战次数上限10次，已用 attackCnt 次，本轮最多执行 10 - attackCnt 次
           const maxChallenges = Math.max(0, 10 - attackCnt)
-          let stopChallenge = false // 遇到"今日成功挑战次数已用完"（aSuccessCnt已满3次）
+          let stopChallenge = false
+          // Z Token：阶段1累计失败 ≥ 5 次就切阶段2
+          const MAX_Z_FAIL_TO_SWITCH = 5
 
           logOperation('shidian', '篝火营地战斗', {
             cardType: '俱乐部管理',
             tokenId: token.id,
             tokenName: token.name,
             status: 'info',
-            message: `【序号${tokenIndex}】[${token.name || token.id}]步骤5：今日已挑战${attackCnt}次，成功${aSuccessCnt}次，本轮最多挑战${maxChallenges}次`
+            message: `【序号${tokenIndex}】[${token.name || token.id}]步骤5：今日已挑战${attackCnt}次，成功${aSuccessCnt}次，本轮最多挑战${maxChallenges}次`,
           })
-          
-          // 封装循环挑战逻辑
-          const runChallengeLoop = async (queues, startCount) => {
-            let count = startCount
-            // 先挑战优先队列（challengeCnt = 1），再挑战普通队列（challengeCnt < 5）
-            for (const queue of queues) {
-              while (count < maxChallenges && queue.length > 0 && !stopChallenge) {
-                const target = queue[0]
 
-              try {
-                const attackResult = await executeWithRetry(
-                  () => tokenStore.sendClubAttack(token.id, {
-                    nodeId: target.nodeId,
-                    targetId: target.roleId,
-                    targetIsMirror: target.mirror,
-                    challengeCnt: target.challengeCnt,
-                    failCnt: target.failCnt,
-                    useItem: false,
-                    teamSetParams: {
-                      lordWeaponId: weaponId,
-                      petUId: petUId,
-                      battleTeam: battleTeam
-                    }
-                  }),
-                  'club_attack',
-                  tokenIndex,
-                  token.name || token.id
-                )
-                
-                count++
-                
-                const resultStr = JSON.stringify(attackResult || {})
-                // 检查是否"今日成功挑战次数已用完"
-                if (resultStr.includes('今日成功挑战次数已用完')) {
+          // 循环挑战
+          // queues: [{ queue, failCntParam, isStage1ForZ }]
+          // failCntParam: 数字则固定传这个值；null/undefined 则用 target.failCnt
+          const runChallengeLoop = async (queues, startCount, zFailCountRef) => {
+            let count = startCount
+            for (const { queue, failCntParam, isStage1ForZ } of queues) {
+              while (count < maxChallenges && queue.length > 0 && !stopChallenge) {
+                // Z Token 阶段1累计失败已达上限 → 切阶段2
+                if (isStage1ForZ && zFailCountRef.value >= MAX_Z_FAIL_TO_SWITCH) {
                   logOperation('shidian', '篝火营地战斗', {
                     cardType: '俱乐部管理',
                     tokenId: token.id,
                     tokenName: token.name,
-                    status: 'warning',
-                    message: `【序号${tokenIndex}】[${token.name || token.id}]步骤5：收到提示"今日成功挑战次数已用完"，停止挑战`
-                  })
-                  stopChallenge = true
-                  break
-                }
-                
-                // 检查是否"今日挑战次数已用完"
-                if (resultStr.includes('今日挑战次数已用完')) {
-                  logOperation('shidian', '篝火营地战斗', {
-                    cardType: '俱乐部管理',
-                    tokenId: token.id,
-                    tokenName: token.name,
-                    status: 'warning',
-                    message: `【序号${tokenIndex}】[${token.name || token.id}]步骤5：收到提示"今日挑战次数已用完"，结束循环，进入空投流程`
+                    status: 'info',
+                    message: `【序号${tokenIndex}】[${token.name || token.id}]步骤5：阶段1累计失败${zFailCountRef.value}次，达到上限${MAX_Z_FAIL_TO_SWITCH}，切换阶段2`,
                   })
                   break
                 }
-                
-                if (resultStr.includes('failCnt')) {
+                const target = queue[0]
+                try {
+                  const failCntValue =
+                    typeof failCntParam === 'number' ? failCntParam : target.failCnt
+                  const attackResult = await executeWithRetry(
+                    () => tokenStore.sendMessageWithPromise(token.id, 'club_attack', {
+                      nodeId: target.nodeId,
+                      targetId: target.roleId,
+                      targetIsMirror: target.mirror,
+                      challengeCnt: target.challengeCnt,
+                      failCnt: failCntValue,
+                      useItem: false,
+                      teamSetParams: {
+                        lordWeaponId: weaponId,
+                        petUId: petUId,
+                        battleTeam: battleTeam,
+                      },
+                    }),
+                    'club_attack',
+                    tokenIndex,
+                    token.name || token.id
+                  )
+                  count++
+                  const resultStr = JSON.stringify(attackResult || {})
+                  if (resultStr.includes('今日成功挑战次数已用完')) {
+                    logOperation('shidian', '篝火营地战斗', {
+                      cardType: '俱乐部管理',
+                      tokenId: token.id,
+                      tokenName: token.name,
+                      status: 'warning',
+                      message: `【序号${tokenIndex}】[${token.name || token.id}]步骤5：收到提示"今日成功挑战次数已用完"，停止挑战`,
+                    })
+                    stopChallenge = true
+                    break
+                  }
+                  if (resultStr.includes('今日挑战次数已用完')) {
+                    logOperation('shidian', '篝火营地战斗', {
+                      cardType: '俱乐部管理',
+                      tokenId: token.id,
+                      tokenName: token.name,
+                      status: 'warning',
+                      message: `【序号${tokenIndex}】[${token.name || token.id}]步骤5：收到提示"今日挑战次数已用完"，结束循环，进入空投流程`,
+                    })
+                    break
+                  }
+                  if (resultStr.includes('failCnt')) {
+                    zFailCountRef.value++
+                    logOperation('shidian', '篝火营地战斗', {
+                      cardType: '俱乐部管理',
+                      tokenId: token.id,
+                      tokenName: token.name,
+                      status: 'warning',
+                      message: `【序号${tokenIndex}】[${token.name || token.id}]步骤5：挑战${target.name}(roleId=${target.roleId})失败${isStage1ForZ ? `，累计失败${zFailCountRef.value}/${MAX_Z_FAIL_TO_SWITCH}` : ''} (挑战${count}/${maxChallenges})`,
+                    })
+                  } else {
+                    logOperation('shidian', '篝火营地战斗', {
+                      cardType: '俱乐部管理',
+                      tokenId: token.id,
+                      tokenName: token.name,
+                      status: 'success',
+                      message: `【序号${tokenIndex}】[${token.name || token.id}]步骤5：挑战${target.name}(roleId=${target.roleId})成功 (挑战${count}/${maxChallenges})`,
+                    })
+                  }
+                  queue.shift()
+                } catch (e) {
+                  const errorMsg = e.message || String(e)
+                  if (errorMsg.includes('13000090') || errorMsg.includes('今日成功挑战次数已用完')) {
+                    logOperation('shidian', '篝火营地战斗', {
+                      cardType: '俱乐部管理',
+                      tokenId: token.id,
+                      tokenName: token.name,
+                      status: 'warning',
+                      message: `【序号${tokenIndex}】[${token.name || token.id}]步骤5：收到提示"今日成功挑战次数已用完"，停止挑战`,
+                    })
+                    stopChallenge = true
+                    break
+                  }
+                  if (errorMsg.includes('今日挑战次数已用完')) {
+                    logOperation('shidian', '篝火营地战斗', {
+                      cardType: '俱乐部管理',
+                      tokenId: token.id,
+                      tokenName: token.name,
+                      status: 'warning',
+                      message: `【序号${tokenIndex}】[${token.name || token.id}]步骤5：收到提示"今日挑战次数已用完"，结束循环，进入空投流程`,
+                    })
+                    break
+                  }
+                  zFailCountRef.value++
                   logOperation('shidian', '篝火营地战斗', {
                     cardType: '俱乐部管理',
                     tokenId: token.id,
                     tokenName: token.name,
-                    status: 'warning',
-                    message: `【序号${tokenIndex}】[${token.name || token.id}]步骤5：挑战${target.name}(roleId=${target.roleId})失败 (挑战${count}/${maxChallenges})`
+                    status: 'error',
+                    message: `【序号${tokenIndex}】[${token.name || token.id}]步骤5：挑战${target.name}异常: ${errorMsg}${isStage1ForZ ? `，累计失败${zFailCountRef.value}/${MAX_Z_FAIL_TO_SWITCH}` : ''}，继续挑战下一个`,
                   })
-                } else {
-                  logOperation('shidian', '篝火营地战斗', {
-                    cardType: '俱乐部管理',
-                    tokenId: token.id,
-                    tokenName: token.name,
-                    status: 'success',
-                    message: `【序号${tokenIndex}】[${token.name || token.id}]步骤5：挑战${target.name}(roleId=${target.roleId})成功 (挑战${count}/${maxChallenges})`
-                  })
+                  queue.shift()
+                  continue
                 }
-                
-                // 将对手从缓存中移除
-                queue.shift()
-                
-              } catch (e) {
-                const errorMsg = e.message || String(e)
-                // 检查是否"今日成功挑战次数已用完"
-                if (errorMsg.includes('13000090') || errorMsg.includes('今日成功挑战次数已用完')) {
-                  logOperation('shidian', '篝火营地战斗', {
-                    cardType: '俱乐部管理',
-                    tokenId: token.id,
-                    tokenName: token.name,
-                    status: 'warning',
-                    message: `【序号${tokenIndex}】[${token.name || token.id}]步骤5：收到提示"今日成功挑战次数已用完"，停止挑战`
-                  })
-                  stopChallenge = true
-                  break
-                }
-                // 检查是否"今日挑战次数已用完"
-                if (errorMsg.includes('今日挑战次数已用完')) {
-                  logOperation('shidian', '篝火营地战斗', {
-                    cardType: '俱乐部管理',
-                    tokenId: token.id,
-                    tokenName: token.name,
-                    status: 'warning',
-                    message: `【序号${tokenIndex}】[${token.name || token.id}]步骤5：收到提示"今日挑战次数已用完"，结束循环，进入空投流程`
-                  })
-                  break
-                }
-                logOperation('shidian', '篝火营地战斗', {
-                  cardType: '俱乐部管理',
-                  tokenId: token.id,
-                  tokenName: token.name,
-                  status: 'error',
-                  message: `【序号${tokenIndex}】[${token.name || token.id}]步骤5：挑战${target.name}异常: ${errorMsg}，继续挑战下一个`
-                })
-                queue.shift()
-                continue
+                await waitCommandDelay()
+                // 阶段2 按 challengeCnt 降序优先，重排用 failCnt 升序维持稳定（用户给的第一阶段规则）
+                if (isStage1ForZ) queue.sort((a, b) => a.failCnt - b.failCnt)
+                else queue.sort((a, b) => b.challengeCnt - a.challengeCnt)
               }
-              
-              await waitCommandDelay()
-              queue.sort((a, b) => a.failCnt - b.failCnt)
-            }
             }
             return count
           }
-          
-          // 首轮循环挑战：先打优先队列，再打普通队列
-          let challengeCount = await runChallengeLoop([priorityCache, defenderCache], 0)
-          
+
+          // 首轮循环挑战
+          const zFailCountRef = { value: 0 }
+          let challengeCount = 0
+          if (isZToken) {
+            // Z Token：阶段1 → 阶段2
+            const queues = []
+            // 阶段1若为空，直接跳阶段2
+            if (stage1Queue.length > 0) {
+              queues.push({ queue: stage1Queue, failCntParam: 5, isStage1ForZ: true })
+            } else {
+              logOperation('shidian', '篝火营地战斗', {
+                cardType: '俱乐部管理',
+                tokenId: token.id,
+                tokenName: token.name,
+                status: 'info',
+                message: `【序号${tokenIndex}】[${token.name || token.id}]步骤5：阶段1无匹配对手，直接进入阶段2`,
+              })
+            }
+            if (stage2Queue.length > 0) {
+              queues.push({ queue: stage2Queue, failCntParam: null, isStage1ForZ: false })
+            }
+            if (queues.length > 0) {
+              challengeCount = await runChallengeLoop(queues, 0, zFailCountRef)
+            }
+          } else {
+            // 非 Z Token：单阶段
+            if (nonZQueue.length > 0) {
+              challengeCount = await runChallengeLoop(
+                [{ queue: nonZQueue, failCntParam: null, isStage1ForZ: false }],
+                0,
+                zFailCountRef
+              )
+            }
+          }
+
           logOperation('shidian', '篝火营地战斗', {
             cardType: '俱乐部管理',
             tokenId: token.id,
             tokenName: token.name,
             status: 'info',
-            message: `【序号${tokenIndex}】[${token.name || token.id}]步骤5：循环挑战完成，共执行${challengeCount}次`
+            message: `【序号${tokenIndex}】[${token.name || token.id}]步骤5：循环挑战完成，共执行${challengeCount}次`,
           })
 
-          // 队列打完但当日次数没用满且未收到"今日成功挑战次数已用完"时，重新拉取对手继续挑战（最多刷新2次）
+          // 刷新重拉对手（最多 2 次）
           let refreshRound = 0
           const maxRefreshRounds = 2
           while (!stopChallenge && challengeCount < maxChallenges && refreshRound < maxRefreshRounds) {
+            // Z Token 阶段1累计失败已到上限 → 不再刷新
+            if (isZToken && zFailCountRef.value >= MAX_Z_FAIL_TO_SWITCH && stage2Queue.length === 0) break
+
             refreshRound++
             logOperation('shidian', '篝火营地战斗', {
               cardType: '俱乐部管理',
               tokenId: token.id,
               tokenName: token.name,
               status: 'info',
-              message: `【序号${tokenIndex}】[${token.name || token.id}]步骤5：队列已打完，剩余${maxChallenges - challengeCount}次，重新拉取对手（第${refreshRound}次）`
+              message: `【序号${tokenIndex}】[${token.name || token.id}]步骤5：队列已打完，剩余${maxChallenges - challengeCount}次，重新拉取对手（第${refreshRound}次）`,
             })
-
             const refreshClubInfo = await executeWithRetry(
-              () => tokenStore.sendClubGetInfo(token.id, {}),
+              () => tokenStore.sendMessageWithPromise(token.id, 'club_getinfo', {}),
               'club_getinfo',
               tokenIndex,
               token.name || token.id
             )
             const refreshDefenders = refreshClubInfo?.club?.oppoMap?.[oppoKey]?.defenders || {}
-            const { priorityCache: newPriorityCache, defenderCache: newDefenderCache } = buildChallengeCaches(refreshDefenders)
-            if (newPriorityCache.length === 0 && newDefenderCache.length === 0) {
+            const refreshList = buildDefenderList(refreshDefenders)
+
+            const refreshQueues = []
+            if (isZToken) {
+              const q1 = buildStage1Queue(refreshList)
+              const q2 = buildStage2Queue(refreshList)
+              if (q1.length > 0) refreshQueues.push({ queue: q1, failCntParam: 5, isStage1ForZ: true })
+              if (q2.length > 0) refreshQueues.push({ queue: q2, failCntParam: null, isStage1ForZ: false })
+            } else {
+              const q = buildNonZQueue(refreshList)
+              if (q.length > 0) refreshQueues.push({ queue: q, failCntParam: null, isStage1ForZ: false })
+            }
+            if (refreshQueues.length === 0) {
               logOperation('shidian', '篝火营地战斗', {
                 cardType: '俱乐部管理',
                 tokenId: token.id,
                 tokenName: token.name,
                 status: 'warning',
-                message: `【序号${tokenIndex}】[${token.name || token.id}]步骤5：未获取到可挑战的对手，停止挑战`
+                message: `【序号${tokenIndex}】[${token.name || token.id}]步骤5：未获取到可挑战的对手，停止挑战`,
               })
               break
             }
 
             const beforeCount = challengeCount
-            challengeCount = await runChallengeLoop([newPriorityCache, newDefenderCache], challengeCount)
-
+            challengeCount = await runChallengeLoop(refreshQueues, challengeCount, zFailCountRef)
             logOperation('shidian', '篝火营地战斗', {
               cardType: '俱乐部管理',
               tokenId: token.id,
               tokenName: token.name,
               status: 'info',
-              message: `【序号${tokenIndex}】[${token.name || token.id}]步骤5：第${refreshRound}次刷新后新增挑战${challengeCount - beforeCount}次`
+              message: `【序号${tokenIndex}】[${token.name || token.id}]步骤5：第${refreshRound}次刷新后新增挑战${challengeCount - beforeCount}次`,
             })
-
             if (challengeCount === beforeCount) break
           }
 
@@ -1538,7 +1606,7 @@ const handleCampBattle = async () => {
             })
             
             const newClubInfo = await executeWithRetry(
-              () => tokenStore.sendClubGetInfo(token.id, {}),
+              () => tokenStore.sendMessageWithPromise(token.id, 'club_getinfo', {}),
               'club_getinfo',
               tokenIndex,
               token.name || token.id
@@ -1563,7 +1631,7 @@ const handleCampBattle = async () => {
                 let success = false
                 for (let retry = 0; retry < maxRetries && !success; retry++) {
                   try {
-                    await tokenStore.sendClubAttackMonster(token.id, {
+                    await tokenStore.sendMessageWithPromise(token.id, 'club_attackmonster', {
                       useItem: false,
                       teamSetParams: {
                         lordWeaponId: weaponId,
@@ -1621,7 +1689,7 @@ const handleCampBattle = async () => {
           // 执行club_upgradelevel，出错也继续
           try {
             await executeWithRetry(
-              () => tokenStore.sendClubUpgradeLevel(token.id, {}),
+              () => tokenStore.sendMessageWithPromise(token.id, 'club_upgradelevel', {}),
               'club_upgradelevel',
               tokenIndex,
               token.name || token.id
@@ -1647,7 +1715,7 @@ const handleCampBattle = async () => {
           // 执行club_claimlevelreward 1次，出错也继续
           try {
             await executeWithRetry(
-              () => tokenStore.sendClubClaimLevelReward(token.id, {}),
+              () => tokenStore.sendMessageWithPromise(token.id, 'club_claimlevelreward', {}),
               'club_claimlevelreward',
               tokenIndex,
               token.name || token.id
@@ -1674,7 +1742,7 @@ const handleCampBattle = async () => {
           for (let drawCount = 1; drawCount <= 3; drawCount++) {
             try {
               await executeWithRetry(
-                () => tokenStore.sendClubDraw(token.id, {}),
+                () => tokenStore.sendMessageWithPromise(token.id, 'club_draw', {}),
                 'club_draw',
                 tokenIndex,
                 token.name || token.id
@@ -1719,7 +1787,7 @@ const handleCampBattle = async () => {
           })
           
           const finalClubInfo = await executeWithRetry(
-            () => tokenStore.sendClubGetInfo(token.id, {}),
+            () => tokenStore.sendMessageWithPromise(token.id, 'club_getinfo', {}),
             'club_getinfo',
             tokenIndex,
             token.name || token.id
@@ -1771,7 +1839,7 @@ const handleCampBattle = async () => {
         for (const confId of confIdsToClaim) {
           try {
             await executeWithRetry(
-              () => tokenStore.sendClubTaskClaim(token.id, { confId }),
+              () => tokenStore.sendMessageWithPromise(token.id, 'club_taskclaim', { confId }),
               'club_taskclaim',
               tokenIndex,
               token.name || token.id

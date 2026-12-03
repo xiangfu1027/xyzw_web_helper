@@ -1439,7 +1439,7 @@ const handleBatchTower = async () => {
         // 2. 切换阵容
         const teamId = parseInt(batchTowerTeam.value)
         try {
-          await tokenStore.sendPresetteamSaveTeam(token.id, { teamId })
+          await tokenStore.sendMessageWithPromise(token.id, 'presetteam_saveteam', { teamId })
           await new Promise(resolve => setTimeout(resolve, 500))
           logStore.addLog({
             page: 'fish-helper',

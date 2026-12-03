@@ -144,9 +144,9 @@ import { useRouter } from 'vue-router'
 import { useTokenStore } from '@/stores/tokenStore'
 import { useMessage } from 'naive-ui'
 import { Add, Refresh, TrashBin, EllipsisHorizontal, Star, Home, Create, SyncCircle, HelpCircleOutline } from '@vicons/ionicons5'
-import ManualTokenForm from '@/views/TokenImport/manual.vue'
-import UrlTokenForm from '@/views/TokenImport/url.vue'
-import BinTokenForm from '@/views/TokenImport/bin.vue'
+import ManualTokenForm from '@/views/TokenImport/ManualTokenForm.vue'
+import UrlTokenForm from '@/views/TokenImport/UrlTokenForm.vue'
+import BinTokenForm from '@/views/TokenImport/BinTokenForm.vue'
 
 // 导入模块化卡片组件
 import HeroManagementCard from '@/diy/CommonTasks/HeroManagementCard.vue'

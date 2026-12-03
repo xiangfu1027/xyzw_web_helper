@@ -453,6 +453,7 @@
                   :disabled="isRunning || selectedTokens.length === 0"
                 >
                   盐场布阵
+                </n-button>
                 <n-popselect
                   :value="campChallengeMode"
                   :options="campChallengeModeOptions"
@@ -3151,6 +3152,7 @@ import { goldItemsConfig, merchantConfig } from "@/utils/dreamConstants";
 import { isSameGameValue } from "@/utils/gameValue.js";
 
 import { DEFAULT_WEIRD_TOWER_MAX_CLIMB } from "@/utils/towerClimbLimit.js";
+import ConnectionPoolManager from "@/utils/connectionPoolManager";
 
 // Initialize token store, message service, and task runner
 const tokenStore = useTokenStore();
@@ -6389,7 +6391,7 @@ const startBatch = async () => {
         message: "账号已移除，跳过执行",
         type: "error",
       });
-      return;
+      continue;
     }
     let ownsSlot = false;
     try {
@@ -6445,14 +6447,10 @@ const startBatch = async () => {
         type: "info",
       });
     }
-  });
-
-  try {
-    await Promise.all(taskPromises);
-  } finally {
-    isRunning.value = false;
-    currentRunningTokenId.value = null;
   }
+
+  isRunning.value = false;
+  currentRunningTokenId.value = null;
   if (shouldStop.value)
     message.info("批量任务已停止，再次开始将按服务器任务列表补差");
   else if (

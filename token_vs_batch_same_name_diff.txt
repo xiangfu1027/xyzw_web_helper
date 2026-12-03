@@ -1,0 +1,1764 @@
+批量日常(BatchDailyTasks.vue) 与 Token分组(TokenGroup.vue) 同名但代码不同的清单
+左侧 <- 为 BatchDailyTasks，右侧 -> 为 TokenGroup
+生成时间: 2026/12/3 09:17:14
+============================================================
+
+【仅批量日常有 / 仅Token分组有】供参考（本次不处理）
+  仅 BatchDailyTasks (4): checkAndResumeRetryTask, connectionPool, getScheduledTask, weirdTowerMaxClimb
+  仅 TokenGroup (24): MAX_CONCURRENT_TASKS, MAX_CONNECTIONS_PER_TASK, addTokenRange, currentGuessCount, currentTowerId, evoTowerInfo, getGroupTokenList, groupOptions, handleAddTokensToGroup, handleClearGroupTokens, importMethod, openTaskTemplateModal, runningTaskCount, selectedAddGroupId, selectedClearGroupId, showGroupSelectModal, showImportForm, startBatchForToken, taskConnectionPools, taskFunctionMap, towerEnergy, validateRecipientId, waitForConnection, weirdTowerData
+
+============================================================
+【同名但代码不同，共 52 项 —— 需你逐个决定】
+============================================================
+
+
+##############################
+# batchSettings
+##############################
+
+index d3a9e55..1a954cd 100644
+--- "a/C:\\Users\\ADMINI~1\\AppData\\Local\\Temp/BatchDailyTasks.vue"
++++ "b/C:\\Users\\ADMINI~1\\AppData\\Local\\Temp/TokenGroup.vue"
+@@ -1,11 +1,11 @@
+ const batchSettings = reactive({
+   dreamPurchaseList: defaultDreamPurchaseList,
+   blackMarketPurchaseList: createDefaultBlackMarketPurchaseList(),
++  cdkCodes: "",
++  cdkPlatformType: "h5",
+   boxCount: 100,
+   fishCount: 100,
+   recruitCount: 100,
+-  cdkCodes: "",
+-  cdkPlatformType: "h5",
+   defaultBoxType: 2001,
+   defaultFishType: 1,
+   targetBoxPoints: 1000,
+@@ -13,14 +13,14 @@ const batchSettings = reactive({
+   password: "",
+   tokenListColumns: 2,
+   // 延迟配置（毫秒）
+-  commandDelay: 500, // 命令间延迟
+-  taskDelay: 500, // 任务间延迟
+-  actionDelay: 300, // 一般操作延迟（开箱、钓鱼、招募等）
+-  battleDelay: 500, // 战斗延迟（宝库、竞技场等）
+-  refreshDelay: 1000, // 刷新延迟
++  commandDelay: 600, // 命令间延迟
++  taskDelay: 600, // 任务间延迟
++  actionDelay: 600, // 一般操作延迟（开箱、钓鱼、招募等）
++  battleDelay: 600, // 战斗延迟（宝库、竞技场等）
++  refreshDelay: 1000, // 刷新延迟（发车刷新等）
+   longDelay: 3000, // 长延迟（功法赠送等）
+   // 其他配置
+-  maxActive: 2,
++  maxActive: 1,
+   connectionTimeout: 10000,
+   reconnectDelay: 1000,
+   maxLogEntries: 1000,
+
+
+##############################
+# clearLogs
+##############################
+
+index 5900ee1..9b3f47b 100644
+--- "a/C:\\Users\\ADMINI~1\\AppData\\Local\\Temp/BatchDailyTasks.vue"
++++ "b/C:\\Users\\ADMINI~1\\AppData\\Local\\Temp/TokenGroup.vue"
+@@ -3,4 +3,3 @@ const clearLogs = () => {
+   message.success("日志已清空");
+ };
+ 
+-// 使用 ConnectionPoolManager 管理连接
+
+
+##############################
+# clearRecipientError
+##############################
+
+index ccbe4f9..fd8712f 100644
+--- "a/C:\\Users\\ADMINI~1\\AppData\\Local\\Temp/BatchDailyTasks.vue"
++++ "b/C:\\Users\\ADMINI~1\\AppData\\Local\\Temp/TokenGroup.vue"
+@@ -2,4 +2,3 @@ const clearRecipientError = () => {
+   recipientIdError.value = "";
+ };
+ 
+-// 头像处理方法
+
+
+##############################
+# copyLogs
+##############################
+
+index b5f783b..5796795 100644
+--- "a/C:\\Users\\ADMINI~1\\AppData\\Local\\Temp/BatchDailyTasks.vue"
++++ "b/C:\\Users\\ADMINI~1\\AppData\\Local\\Temp/TokenGroup.vue"
+@@ -12,7 +12,7 @@ const copyLogs = () => {
+       message.success("日志已复制到剪贴板");
+     })
+     .catch((err) => {
+-      message.error(`复制日志失败: ${err.message}`);
++      message.error("复制日志失败: " + err.message);
+     });
+ };
+ 
+
+
+##############################
+# createTaskDeps
+##############################
+
+index 6021cf3..bf5c34f 100644
+--- "a/C:\\Users\\ADMINI~1\\AppData\\Local\\Temp/BatchDailyTasks.vue"
++++ "b/C:\\Users\\ADMINI~1\\AppData\\Local\\Temp/TokenGroup.vue"
+@@ -29,7 +29,6 @@ const createTaskDeps = () => ({
+   // 设置相关
+   currentSettings,
+   helperSettings,
+-  weirdTowerMaxClimb,
+   // 功法赠送相关
+   recipientIdInput,
+   recipientInfo,
+
+
+##############################
+# cronNextRuns
+##############################
+
+index f261eb9..4762611 100644
+--- "a/C:\\Users\\ADMINI~1\\AppData\\Local\\Temp/BatchDailyTasks.vue"
++++ "b/C:\\Users\\ADMINI~1\\AppData\\Local\\Temp/TokenGroup.vue"
+@@ -1,5 +1,7 @@
+ const cronNextRuns = ref([]);
+ 
++// 注: availableTasks, taskColumns 已从 @/utils/batch 导入
++
+ // ======================
+ // Scheduled Tasks Storage
+ // ======================
+
+
+##############################
+# deleteGroup
+##############################
+
+index bb7c4d2..06a7feb 100644
+--- "a/C:\\Users\\ADMINI~1\\AppData\\Local\\Temp/BatchDailyTasks.vue"
++++ "b/C:\\Users\\ADMINI~1\\AppData\\Local\\Temp/TokenGroup.vue"
+@@ -1,5 +1,4 @@
+ const deleteGroup = (groupId) => {
+-  // eslint-disable-next-line no-alert -- Preserve the existing native notification or confirmation flow.
+   if (confirm("确定要删除这个分组吗？分组中的token不会被删除。")) {
+     tokenStore.deleteTokenGroup(groupId);
+     message.success("分组已删除");
+
+
+##############################
+# deleteTaskTemplate
+##############################
+
+index 9ae6f40..a06515f 100644
+--- "a/C:\\Users\\ADMINI~1\\AppData\\Local\\Temp/BatchDailyTasks.vue"
++++ "b/C:\\Users\\ADMINI~1\\AppData\\Local\\Temp/TokenGroup.vue"
+@@ -1,6 +1,5 @@
+ const deleteTaskTemplate = (templateId) => {
+   // 确认删除
+-  // eslint-disable-next-line no-alert -- Preserve the existing native notification or confirmation flow.
+   if (confirm("确定要删除这个模板吗？")) {
+     // 找到并删除模板
+     const templates = loadTaskTemplates();
+
+
+##############################
+# dreamBuyList
+##############################
+
+index b34dfd6..6e39e3c 100644
+--- "a/C:\\Users\\ADMINI~1\\AppData\\Local\\Temp/BatchDailyTasks.vue"
++++ "b/C:\\Users\\ADMINI~1\\AppData\\Local\\Temp/TokenGroup.vue"
+@@ -1,3 +1,2 @@
+ const dreamBuyList = ref([]);
+ 
+-// Black Market Purchase Modal Logic
+
+
+##############################
+# editTask
+##############################
+
+index f202cb3..c6064af 100644
+--- "a/C:\\Users\\ADMINI~1\\AppData\\Local\\Temp/BatchDailyTasks.vue"
++++ "b/C:\\Users\\ADMINI~1\\AppData\\Local\\Temp/TokenGroup.vue"
+@@ -16,16 +16,6 @@ const editTask = (task) => {
+       minutes,
+     );
+   }
+-  Object.assign(taskForm, {
+-    name: "",
+-    runType: "daily",
+-    runTime: undefined,
+-    cronExpression: "",
+-    selectedTokens: [],
+-    selectedTasks: [],
+-    legionApplyTargetId: null,
+-    enabled: true,
+-  });
+   Object.assign(taskForm, taskData);
+   taskScheduleSelectedGroupIds.value = [];
+   showTaskModal.value = true;
+
+
+##############################
+# ensureConnection
+##############################
+
+index a099854..a9d8b36 100644
+--- "a/C:\\Users\\ADMINI~1\\AppData\\Local\\Temp/BatchDailyTasks.vue"
++++ "b/C:\\Users\\ADMINI~1\\AppData\\Local\\Temp/TokenGroup.vue"
+@@ -1,20 +1,15 @@
+-const ensureConnection = async (
+-  tokenId,
+-  maxRetries = 2,
+-  onSlotChange = null,
+-) => {
++const ensureConnection = async (tokenId, maxRetries = 2) => {
+   const latestToken = tokens.value.find((t) => t.id === tokenId);
+   if (!latestToken) {
+     throw new Error(`Token not found: ${tokenId}`);
+   }
+ 
+-  const status = tokenStore.getWebSocketStatus(tokenId);
++  let status = tokenStore.getWebSocketStatus(tokenId);
+   let connected = status === "connected";
+ 
+   if (!connected) {
+     // 等待连接槽位，限制并发连接数
+     await waitForConnectionSlot();
+-    onSlotChange?.(true);
+ 
+     addLog({
+       time: new Date().toLocaleTimeString(),
+@@ -57,12 +52,7 @@ const ensureConnection = async (
+ 
+     if (!connected) {
+       // 连接失败，释放槽位
+-      try {
+-        tokenStore.closeWebSocketConnection(tokenId);
+-      } finally {
+-        releaseConnectionSlot();
+-        onSlotChange?.(false);
+-      }
++      releaseConnectionSlot();
+       throw new Error("连接失败 (重试后仍超时)");
+     }
+   }
+
+
+##############################
+# executeHelper
+##############################
+
+index 2404f15..0461105 100644
+--- "a/C:\\Users\\ADMINI~1\\AppData\\Local\\Temp/BatchDailyTasks.vue"
++++ "b/C:\\Users\\ADMINI~1\\AppData\\Local\\Temp/TokenGroup.vue"
+@@ -17,3 +17,4 @@ const executeHelper = () => {
+   }
+ };
+ 
++// Dream Buy Modal Logic
+
+
+##############################
+# executeRedeemCodes
+##############################
+
+index 63f7a9e..bc16d60 100644
+--- "a/C:\\Users\\ADMINI~1\\AppData\\Local\\Temp/BatchDailyTasks.vue"
++++ "b/C:\\Users\\ADMINI~1\\AppData\\Local\\Temp/TokenGroup.vue"
+@@ -9,4 +9,4 @@ const executeRedeemCodes = async () => {
+   await batchRedeemCodes();
+ };
+ 
+-// Dream Buy Modal Logic
++// Black Market Purchase Modal Logic
+
+
+##############################
+# executeScheduledTask
+##############################
+
+index db135d8..3392089 100644
+--- "a/C:\\Users\\ADMINI~1\\AppData\\Local\\Temp/BatchDailyTasks.vue"
++++ "b/C:\\Users\\ADMINI~1\\AppData\\Local\\Temp/TokenGroup.vue"
+@@ -1,7 +1,29 @@
+ const executeScheduledTask = async (task) => {
++  // 检查并发限制
++  if (runningTaskCount >= MAX_CONCURRENT_TASKS) {
++    addLog({
++      time: new Date().toLocaleTimeString(),
++      message: `=== 定时任务 ${task.name} 等待执行：已达最大并发任务数(${MAX_CONCURRENT_TASKS}) ===`,
++      type: "warning",
++    });
++    return;
++  }
++
++  // 增加并发任务计数
++  runningTaskCount++;
++
++  // 为该任务创建独立的连接池
++  const taskPool = new ConnectionPoolManager(tokenStore, {
++    maxConnections: MAX_CONNECTIONS_PER_TASK,
++    connectionTimeout: batchSettings.connectionTimeout,
++    reconnectDelay: batchSettings.reconnectDelay,
++    maxRetries: 3
++  });
++  taskConnectionPools.set(task.id, taskPool);
++
+   addLog({
+     time: new Date().toLocaleTimeString(),
+-    message: `=== 开始执行定时任务: ${task.name} ===`,
++    message: `=== 开始执行定时任务: ${task.name} (连接池: ${MAX_CONNECTIONS_PER_TASK}连接, 并发任务: ${runningTaskCount}/${MAX_CONCURRENT_TASKS}) ===`,
+     type: "info",
+   });
+ 
+@@ -17,8 +39,20 @@ const executeScheduledTask = async (task) => {
+       return;
+     }
+ 
++    if (
++      task.selectedTasks.includes("batchApplyLegion") &&
++      !Number(task.legionApplyTargetId)
++    ) {
++      addLog({
++        time: new Date().toLocaleTimeString(),
++        message: `=== 定时任务 ${task.name} 缺少目标俱乐部ID ===`,
++        type: "error",
++      });
++      return;
++    }
++
+     // Filter out tokens that don't exist in current tokens.value
+-    const availableTokens = (
++    const availableTokenIds = (
+       task.connectedTokens || task.selectedTokens
+     ).filter((tokenId) => {
+       return tokens.value.some((t) => t.id === tokenId);
+@@ -38,7 +72,7 @@ const executeScheduledTask = async (task) => {
+       });
+     }
+ 
+-    if (availableTokens.length === 0) {
++    if (availableTokenIds.length === 0) {
+       addLog({
+         time: new Date().toLocaleTimeString(),
+         message: `=== 定时任务 ${task.name} 没有可用的Token，取消执行 ===`,
+@@ -47,13 +81,9 @@ const executeScheduledTask = async (task) => {
+       return;
+     }
+ 
+-    // Always use the latest selectedTokens from the task that exist in current tokens.value
+-    selectedTokens.value = [...availableTokens];
+-
+-    // Task types share account connections and run state; account-level concurrency stays inside each task.
+-    for (const taskName of task.selectedTasks) {
+-      if (shouldStop.value) break;
+-
++    // 过滤出有效的任务列表
++    const validTasks = task.selectedTasks.filter((taskName) => {
++      // 检查活动时间
+       if (
+         ["batchbaoku45", "batchbaoku13"].includes(taskName) &&
+         !isbaokuActivityOpen.value
+@@ -63,7 +93,7 @@ const executeScheduledTask = async (task) => {
+           message: `跳过任务: ${availableTasks.find((t) => t.value === taskName)?.label || taskName} (不在宝库开放时间)`,
+           type: "warning",
+         });
+-        continue;
++        return false;
+       }
+ 
+       if (
+@@ -75,7 +105,7 @@ const executeScheduledTask = async (task) => {
+           message: `跳过任务: ${availableTasks.find((t) => t.value === taskName)?.label || taskName} (不在梦境开放时间)`,
+           type: "warning",
+         });
+-        continue;
++        return false;
+       }
+ 
+       if (
+@@ -87,7 +117,7 @@ const executeScheduledTask = async (task) => {
+           message: `跳过任务: ${availableTasks.find((t) => t.value === taskName)?.label || taskName} (不在竞技场开放时间)`,
+           type: "warning",
+         });
+-        continue;
++        return false;
+       }
+ 
+       if (
+@@ -104,41 +134,186 @@ const executeScheduledTask = async (task) => {
+           message: `跳过任务: ${availableTasks.find((t) => t.value === taskName)?.label || taskName} (不在怪异塔开放时间)`,
+           type: "warning",
+         });
+-        continue;
++        return false;
++      }
++
++      return true;
++    });
++
++    if (validTasks.length === 0) {
++      addLog({
++        time: new Date().toLocaleTimeString(),
++        message: `=== 定时任务 ${task.name} 没有可执行的任务，取消执行 ===`,
++        type: "error",
++      });
++      return;
++    }
++
++    // 按Token遍历：连接Token后执行所有任务，再连接下一个Token
++    // 保持连接到所有任务完成，不频繁断开（参照金鱼页面）
++    for (let i = 0; i < availableTokenIds.length; i++) {
++      if (shouldStop.value) {
++        addLog({
++          time: new Date().toLocaleTimeString(),
++          message: `=== 用户停止执行 ===`,
++          type: "warning",
++        });
++        break;
+       }
+ 
++      const tokenId = availableTokenIds[i];
++      const token = tokens.value.find((t) => t.id === tokenId);
++      if (!token) continue;
++
+       addLog({
+         time: new Date().toLocaleTimeString(),
+-        message: `执行任务: ${availableTasks.find((t) => t.value === taskName)?.label || taskName}`,
++        message: `=== 连接Token: ${token.name || token.id} (${i + 1}/${availableTokenIds.length}) ===`,
+         type: "info",
+       });
+ 
+-      // Call the task function dynamically
+-      const taskFunction = getScheduledTask(taskName);
+-      if (typeof taskFunction === "function") {
+-        // For batch operations, pass isScheduledTask = true
+-        // 具体的batch任务函数内部会使用ensureConnection管理并行连接
+-        if (
+-          [
+-            "batchOpenBox",
+-            "batchOpenBoxByPoints",
+-            "batchFish",
+-            "batchRecruit",
+-            "batchLegacyGiftSendEnhanced",
+-          ].includes(taskName)
+-        ) {
+-          await taskFunction(true);
+-        } else if (taskName === "batchApplyLegion") {
+-          await taskFunction(task.legionApplyTargetId);
+-        } else {
+-          await taskFunction();
++      try {
++        // 连接Token
++        const connected = await taskPool.acquire(tokenId);
++        
++        if (!connected) {
++          addLog({
++            time: new Date().toLocaleTimeString(),
++            message: `Token ${token.name || token.id} 连接失败，跳过`,
++            type: "error",
++          });
++          continue;
++        }
++
++        // 验证连接状态（关键！防止acquire返回true但实际已断开）
++        const status = tokenStore.getWebSocketStatus(tokenId);
++        if (status !== 'connected') {
++          addLog({
++            time: new Date().toLocaleTimeString(),
++            message: `Token ${token.name || token.id} 连接状态异常 (${status})，尝试重新连接`,
++            type: "warning",
++          });
++          // 释放失败的连接
++          try {
++            await taskPool.release(tokenId, true);
++          } catch (e) {}
++          // 重新连接
++          const reconnected = await taskPool.acquire(tokenId);
++          if (!reconnected) {
++            addLog({
++              time: new Date().toLocaleTimeString(),
++              message: `Token ${token.name || token.id} 重新连接失败，跳过`,
++              type: "error",
++            });
++            continue;
++          }
++        }
++
++        // 等待游戏数据初始化完成（关键步骤！）
++        await new Promise((resolve) => setTimeout(resolve, 500));
++
++        // 执行所有选中的任务
++        for (const taskName of validTasks) {
++          if (shouldStop.value) break;
++
++          // 每次执行任务前检查连接状态
++          const currentStatus = tokenStore.getWebSocketStatus(tokenId);
++          if (currentStatus !== 'connected') {
++            addLog({
++              time: new Date().toLocaleTimeString(),
++              message: `Token ${token.name || token.id} 连接已断开 (${currentStatus})，尝试重新连接`,
++              type: "warning",
++            });
++            // 尝试重新连接
++            try {
++              await taskPool.release(tokenId, true);
++            } catch (e) {}
++            
++            const reconnected = await taskPool.acquire(tokenId);
++            if (!reconnected) {
++              addLog({
++                time: new Date().toLocaleTimeString(),
++                message: `Token ${token.name || token.id} 重新连接失败，跳过剩余任务`,
++                type: "error",
++              });
++              break;
++            }
++            // 等待初始化
++            await new Promise((resolve) => setTimeout(resolve, 500));
++          }
++
++          addLog({
++            time: new Date().toLocaleTimeString(),
++            message: `执行任务: ${availableTasks.find((t) => t.value === taskName)?.label || taskName}`,
++            type: "info",
++          });
++
++          try {
++            // 优先使用ForToken版本的任务函数（直接接受tokenId参数）
++            const forTokenTaskName = taskName + 'ForToken';
++            const forTokenTaskFunction = taskFunctionMap[forTokenTaskName];
++            
++            if (typeof forTokenTaskFunction === "function") {
++              // ForToken 函数由定时任务执行器管理连接，传递任务名称用于日志前缀
++              await forTokenTaskFunction(tokenId, task.name);
++            } else {
++              const taskFunction = taskFunctionMap[taskName];
++              if (typeof taskFunction === "function") {
++                // 对于需要批量参数的任务，传递isScheduledTask = true
++                if (
++                  [
++                    "batchOpenBox",
++                    "batchOpenBoxByPoints",
++                    "batchFish",
++                    "batchRecruit",
++                    "batchLegacyGiftSendEnhanced",
++                  ].includes(taskName)
++                ) {
++                  await taskFunction(true);
++                } else if (taskName === "batchApplyLegion") {
++                  await taskFunction(task.legionApplyTargetId);
++                } else {
++                  await taskFunction();
++                }
++              } else {
++                addLog({
++                  time: new Date().toLocaleTimeString(),
++                  message: `【${task.name}】任务函数不存在: ${taskName}`,
++                  type: "error",
++                });
++              }
++            }
++          } catch (taskError) {
++            addLog({
++              time: new Date().toLocaleTimeString(),
++              message: `【${task.name}】任务 ${availableTasks.find((t) => t.value === taskName)?.label || taskName} 执行失败: ${taskError.message}`,
++              type: "error",
++            });
++          }
++
++          // 任务间延迟
++          await new Promise((resolve) => setTimeout(resolve, 600));
+         }
+-      } else {
++      } catch (error) {
+         addLog({
+           time: new Date().toLocaleTimeString(),
+-          message: `任务函数不存在: ${taskName}`,
++          message: `Token ${token.name || token.id} 执行失败: ${error.message}`,
+           type: "error",
+         });
++      } finally {
++        // 每个token完成后立即断开连接并释放槽位
++        try {
++          const status = tokenStore.getWebSocketStatus(tokenId);
++          if (status === 'connected') {
++            await taskPool.release(tokenId, true);
++            addLog({
++              time: new Date().toLocaleTimeString(),
++              message: `${token.name || token.id} 连接已关闭`,
++              type: "info",
++            });
++          }
++        } catch (error) {
++          console.error(`断开连接失败:`, error);
++        }
+       }
+     }
+ 
+@@ -157,6 +332,22 @@ const executeScheduledTask = async (task) => {
+       `[${new Date().toISOString()}] Error executing scheduled task ${task.name}:`,
+       error,
+     );
++  } finally {
++    // 任务完成后销毁连接池，释放资源
++    try {
++      await taskPool.destroy();
++      taskConnectionPools.delete(task.id);
++      addLog({
++        time: new Date().toLocaleTimeString(),
++        message: `=== 定时任务 ${task.name} 连接池已销毁 ===`,
++        type: "info",
++      });
++    } catch (error) {
++      console.error(`销毁连接池失败:`, error);
++    }
++    
++    // 减少并发任务计数
++    runningTaskCount--;
+   }
+ };
+ 
+
+
+##############################
+# exportConfig
+##############################
+
+index 3c17e7f..0c6ceba 100644
+--- "a/C:\\Users\\ADMINI~1\\AppData\\Local\\Temp/BatchDailyTasks.vue"
++++ "b/C:\\Users\\ADMINI~1\\AppData\\Local\\Temp/TokenGroup.vue"
+@@ -53,7 +53,6 @@ const exportConfig = () => {
+         recruitCount: batchSettings.recruitCount,
+         defaultBoxType: batchSettings.defaultBoxType,
+         defaultFishType: batchSettings.defaultFishType,
+-        blackMarketPurchaseList: batchSettings.blackMarketPurchaseList,
+         commandDelay: batchSettings.commandDelay,
+         taskDelay: batchSettings.taskDelay,
+         actionDelay: batchSettings.actionDelay,
+@@ -63,7 +62,7 @@ const exportConfig = () => {
+         maxActive: batchSettings.maxActive,
+         tokenListColumns: batchSettings.tokenListColumns,
+       },
+-      tokenSettings,
++      tokenSettings: tokenSettings,
+     };
+ 
+     const blob = new Blob([JSON.stringify(exportData, null, 2)], {
+@@ -83,7 +82,7 @@ const exportConfig = () => {
+     );
+   } catch (error) {
+     console.error("Export failed:", error);
+-    message.error(`导出失败: ${error.message}`);
++    message.error("导出失败: " + error.message);
+   }
+ };
+ 
+
+
+##############################
+# fetchWarGuessRank
+##############################
+
+index 3e3200a..51fac57 100644
+--- "a/C:\\Users\\ADMINI~1\\AppData\\Local\\Temp/BatchDailyTasks.vue"
++++ "b/C:\\Users\\ADMINI~1\\AppData\\Local\\Temp/TokenGroup.vue"
+@@ -47,7 +47,7 @@ const fetchWarGuessRank = async () => {
+     }
+   } catch (error) {
+     console.error("Fetch rank error:", error);
+-    message.error(`获取月赛助威数据失败: ${error.message}`);
++    message.error("获取月赛助威数据失败: " + error.message);
+     addLog({
+       time: new Date().toLocaleTimeString(),
+       message: `获取月赛助威数据失败: ${error.message}`,
+
+
+##############################
+# formatPower
+##############################
+
+index 0bad773..f2573bd 100644
+--- "a/C:\\Users\\ADMINI~1\\AppData\\Local\\Temp/BatchDailyTasks.vue"
++++ "b/C:\\Users\\ADMINI~1\\AppData\\Local\\Temp/TokenGroup.vue"
+@@ -1,10 +1,10 @@
+ const formatPower = (power) => {
+   if (!power) return "0";
+   if (power >= 100000000) {
+-    return `${(power / 100000000).toFixed(2)}亿`;
++    return (power / 100000000).toFixed(2) + "亿";
+   }
+   if (power >= 10000) {
+-    return `${(power / 10000).toFixed(2)}万`;
++    return (power / 10000).toFixed(2) + "万";
+   }
+   return power.toString();
+ };
+
+
+##############################
+# getStatusText
+##############################
+
+index 8265f0b..6053326 100644
+--- "a/C:\\Users\\ADMINI~1\\AppData\\Local\\Temp/BatchDailyTasks.vue"
++++ "b/C:\\Users\\ADMINI~1\\AppData\\Local\\Temp/TokenGroup.vue"
+@@ -2,8 +2,6 @@ const getStatusText = (tokenId) => {
+   const status = tokenStatus.value[tokenId];
+   if (status === "completed") return "已完成";
+   if (status === "failed") return "失败";
+-  if (status === "stopped") return "已停止";
+-  if (status === "pending") return "待继续";
+   if (status === "running") return "执行中";
+   return "等待中";
+ };
+
+
+##############################
+# getValidGroupTokenIds
+##############################
+
+index 0957045..0bfa985 100644
+--- "a/C:\\Users\\ADMINI~1\\AppData\\Local\\Temp/BatchDailyTasks.vue"
++++ "b/C:\\Users\\ADMINI~1\\AppData\\Local\\Temp/TokenGroup.vue"
+@@ -5,6 +5,3 @@ const getValidGroupTokenIds = (groupId) => {
+ /**
+  * 获取分组中的token列表
+  */
+-
+-// 注: pickArenaTargetId, FISH_TARGET, ARENA_TARGET, getTodayStartSec, isTodayAvailable, calculateMonthProgress 已从 @/utils/batch 导入
+-
+
+
+##############################
+# groupedAvailableTasks
+##############################
+
+index dca3951..824fdea 100644
+--- "a/C:\\Users\\ADMINI~1\\AppData\\Local\\Temp/BatchDailyTasks.vue"
++++ "b/C:\\Users\\ADMINI~1\\AppData\\Local\\Temp/TokenGroup.vue"
+@@ -12,7 +12,7 @@ const groupedAvailableTasks = computed(() => {
+     (task) => !groupedTaskValues.includes(task.value),
+   );
+   if (otherTasks.length > 0) {
+-    groups.other = otherTasks;
++    groups["other"] = otherTasks;
+   }
+ 
+   return groups;
+
+
+##############################
+# handleBatchApplyLegion
+##############################
+
+index 6391311..b0973a0 100644
+--- "a/C:\\Users\\ADMINI~1\\AppData\\Local\\Temp/BatchDailyTasks.vue"
++++ "b/C:\\Users\\ADMINI~1\\AppData\\Local\\Temp/TokenGroup.vue"
+@@ -8,4 +8,4 @@ const handleBatchApplyLegion = async () => {
+   await batchApplyLegion(applyLegionPreview.value.id);
+ };
+ 
+-// Settings Modal State
++// Redeem Code Modal Logic
+
+
+##############################
+# handleTokenRefreshWaiting
+##############################
+
+index 3896036..b1c0503 100644
+--- "a/C:\\Users\\ADMINI~1\\AppData\\Local\\Temp/BatchDailyTasks.vue"
++++ "b/C:\\Users\\ADMINI~1\\AppData\\Local\\Temp/TokenGroup.vue"
+@@ -7,4 +7,41 @@ const handleTokenRefreshWaiting = (data) => {
+ };
+ 
+ // Debug: Log initial state when component mounts
+-// 检查并恢复待重试的日常任务
++onMounted(() => {
++  // Start the task scheduler after all functions are initialized
++  scheduleTaskExecution();
++  // Start countdown timer
++  startCountdown();
++  loadTaskTemplates();
++  // 监听Token刷新等待事件
++  $emit.on("token:refresh:waiting", handleTokenRefreshWaiting);
++});
++
++// Cleanup countdown interval on unmount
++onBeforeUnmount(() => {
++  if (countdownInterval) {
++    clearInterval(countdownInterval);
++    countdownInterval = null;
++  }
++
++  // 移除Token刷新等待事件监听
++  $emit.off("token:refresh:waiting", handleTokenRefreshWaiting);
++
++  // Cleanup task scheduler intervals
++  if (intervalId.value) {
++    clearInterval(intervalId.value);
++    intervalId.value = null;
++    addLog({
++      time: new Date().toLocaleTimeString(),
++      message: "=== 定时任务调度服务已停止 ===",
++      type: "info",
++    });
++  }
++
++  if (healthCheckInterval) {
++    clearInterval(healthCheckInterval);
++    healthCheckInterval = null;
++  }
++});
++
++// Task scheduler - ensure it runs properly
+
+
+##############################
+# handleWarGuessCheer
+##############################
+
+index b00cc7b..66594a3 100644
+--- "a/C:\\Users\\ADMINI~1\\AppData\\Local\\Temp/BatchDailyTasks.vue"
++++ "b/C:\\Users\\ADMINI~1\\AppData\\Local\\Temp/TokenGroup.vue"
+@@ -9,6 +9,4 @@ const handleWarGuessCheer = async () => {
+   await batchWarGuessCheer(selectedWarGuessLegionId.value, warGuessCoin.value);
+ };
+ 
+-// ======================
+-// Batch Apply Legion Feature
+-// ======================
++// Settings Modal State
+
+
+##############################
+# importConfig
+##############################
+
+index 7a1dab2..20e861e 100644
+--- "a/C:\\Users\\ADMINI~1\\AppData\\Local\\Temp/BatchDailyTasks.vue"
++++ "b/C:\\Users\\ADMINI~1\\AppData\\Local\\Temp/TokenGroup.vue"
+@@ -30,7 +30,7 @@ const importConfig = async ({ file }) => {
+               gameTokens.value.push({
+                 id:
+                   token.id ||
+-                  `token_${Date.now()}${Math.random().toString(36).slice(2)}`,
++                  "token_" + Date.now() + Math.random().toString(36).slice(2),
+                 name: token.name || "",
+                 token: token.token,
+                 server: token.server || "",
+@@ -65,12 +65,6 @@ const importConfig = async ({ file }) => {
+         // Import batch settings if provided
+         if (importData.batchSettings) {
+           Object.assign(batchSettings, importData.batchSettings);
+-          batchSettings.blackMarketPurchaseList =
+-            normalizeBlackMarketPurchaseList(
+-              batchSettings.blackMarketPurchaseList?.length
+-                ? batchSettings.blackMarketPurchaseList
+-                : createDefaultBlackMarketPurchaseList(),
+-            );
+           saveBatchSettings();
+         }
+ 
+@@ -97,7 +91,7 @@ const importConfig = async ({ file }) => {
+     reader.readAsText(file.file);
+   } catch (error) {
+     console.error("Import failed:", error);
+-    message.error(`导入失败: ${error.message}`);
++    message.error("导入失败: " + error.message);
+   }
+ };
+ 
+
+
+##############################
+# isbaokuActivityOpen
+##############################
+
+index 2bcfcf6..da8ee11 100644
+--- "a/C:\\Users\\ADMINI~1\\AppData\\Local\\Temp/BatchDailyTasks.vue"
++++ "b/C:\\Users\\ADMINI~1\\AppData\\Local\\Temp/TokenGroup.vue"
+@@ -1,4 +1,4 @@
+ const isbaokuActivityOpen = computed(() => {
+   const day = new Date().getDay();
+-  return !isSameGameValue(day, 1) && !isSameGameValue(day, 2);
++  return day != 1 && day != 2;
+ });
+
+
+##############################
+# loadAccountTemplateReferences
+##############################
+
+index c3f193b..2b1a3fd 100644
+--- "a/C:\\Users\\ADMINI~1\\AppData\\Local\\Temp/BatchDailyTasks.vue"
++++ "b/C:\\Users\\ADMINI~1\\AppData\\Local\\Temp/TokenGroup.vue"
+@@ -14,7 +14,7 @@ const loadAccountTemplateReferences = () => {
+         references.push({
+           tokenId: token.id,
+           tokenName: token.name,
+-          templateId,
++          templateId: templateId,
+           templateName: template ? template.name : "未引用模板",
+         });
+       } catch (e) {
+
+
+##############################
+# message
+##############################
+
+index d56542c..3c2201f 100644
+--- "a/C:\\Users\\ADMINI~1\\AppData\\Local\\Temp/BatchDailyTasks.vue"
++++ "b/C:\\Users\\ADMINI~1\\AppData\\Local\\Temp/TokenGroup.vue"
+@@ -1 +1,3 @@
+ const message = useMessage();
++
++// Token 导入相关
+
+
+##############################
+# onFootballPickChange
+##############################
+
+index e449e1b..4d30bfc 100644
+--- "a/C:\\Users\\ADMINI~1\\AppData\\Local\\Temp/BatchDailyTasks.vue"
++++ "b/C:\\Users\\ADMINI~1\\AppData\\Local\\Temp/TokenGroup.vue"
+@@ -3,4 +3,6 @@ const onFootballPickChange = async (val) => {
+   await batchFootballBet(val);
+ };
+ 
+-// 检测是否为连接错误（需要刷新页面重试）
++// ======================
++// Batch Apply Legion Feature
++// ======================
+
+
+##############################
+# releaseConnectionSlot
+##############################
+
+index 54c7bc8..ca5c476 100644
+--- "a/C:\\Users\\ADMINI~1\\AppData\\Local\\Temp/BatchDailyTasks.vue"
++++ "b/C:\\Users\\ADMINI~1\\AppData\\Local\\Temp/TokenGroup.vue"
+@@ -1,11 +1,6 @@
+ const releaseConnectionSlot = () => {
+-  connectionPool.releaseConnectionSlot();
++  if (connectionQueue.active > 0) {
++    connectionQueue.active--;
++  }
+ };
+ 
+-/**
+- * Establish a connection and report whether this caller owns a queue slot.
+- * @param {string} tokenId Account identity.
+- * @param {number} maxRetries Whether connection retry is allowed.
+- * @param {Function|null} onSlotChange Optional ownership notification.
+- * @returns {Promise<boolean>} True after connection initialization.
+- */
+
+
+##############################
+# saveBlackMarketPurchaseConfig
+##############################
+
+index 9425691..88fb650 100644
+--- "a/C:\\Users\\ADMINI~1\\AppData\\Local\\Temp/BatchDailyTasks.vue"
++++ "b/C:\\Users\\ADMINI~1\\AppData\\Local\\Temp/TokenGroup.vue"
+@@ -15,3 +15,4 @@ const saveBlackMarketPurchaseConfig = () => {
+   message.success("黑市采购清单已保存");
+ };
+ 
++// 判断是否为连接错误
+
+
+##############################
+# saveScheduledTasks
+##############################
+
+index 6e13a96..8886667 100644
+--- "a/C:\\Users\\ADMINI~1\\AppData\\Local\\Temp/BatchDailyTasks.vue"
++++ "b/C:\\Users\\ADMINI~1\\AppData\\Local\\Temp/TokenGroup.vue"
+@@ -4,7 +4,7 @@ const saveScheduledTasks = () => {
+ 
+     localStorage.setItem("scheduledTasks", dataToSave);
+     // Verify save was successful
+-    localStorage.getItem("scheduledTasks");
++    const saved = localStorage.getItem("scheduledTasks");
+   } catch (error) {
+     console.error("Failed to save scheduled tasks:", error);
+   }
+
+
+##############################
+# saveTask
+##############################
+
+index 403ec2c..027a2bb 100644
+--- "a/C:\\Users\\ADMINI~1\\AppData\\Local\\Temp/BatchDailyTasks.vue"
++++ "b/C:\\Users\\ADMINI~1\\AppData\\Local\\Temp/TokenGroup.vue"
+@@ -53,18 +53,18 @@ const saveTask = () => {
+   }
+ 
+   const taskData = {
+-    id: editingTask.value?.id || `task_${Date.now()}`,
++    id: editingTask.value?.id || "task_" + Date.now(),
+     name: taskForm.name,
+     runType: taskForm.runType,
+     runTime: formattedRunTime,
+     cronExpression: taskForm.runType === "cron" ? taskForm.cronExpression : "",
+     selectedTokens: [...taskForm.selectedTokens],
+     selectedTasks: [...taskForm.selectedTasks],
+-    legionApplyTargetId: Number(taskForm.legionApplyTargetId || 0) || null,
++    legionApplyTargetId: taskForm.legionApplyTargetId,
+     enabled: taskForm.enabled,
+   };
+ 
+-  const isNew = !editingTask.value;
++  let isNew = !editingTask.value;
+ 
+   if (editingTask.value) {
+     // Update existing task
+
+
+##############################
+# scheduleTaskExecution
+##############################
+
+index 0c8f6bf..fff42f0 100644
+--- "a/C:\\Users\\ADMINI~1\\AppData\\Local\\Temp/BatchDailyTasks.vue"
++++ "b/C:\\Users\\ADMINI~1\\AppData\\Local\\Temp/TokenGroup.vue"
+@@ -19,7 +19,4 @@ const scheduleTaskExecution = () => {
+   healthCheck();
+ };
+ 
+-/** Resolve a configured task without evaluating user-controlled source code.
+- * @param {string} taskName Stored task identifier.
+- * @returns {Function|undefined} The registered task, or undefined for unknown names.
+- */
++// Verify task dependencies - 只验证基础依赖，WebSocket连接由具体任务函数处理
+
+
+##############################
+# showRedeemCodeModal
+##############################
+
+index 1ea5359..5df87dc 100644
+--- "a/C:\\Users\\ADMINI~1\\AppData\\Local\\Temp/BatchDailyTasks.vue"
++++ "b/C:\\Users\\ADMINI~1\\AppData\\Local\\Temp/TokenGroup.vue"
+@@ -1 +1,2 @@
+-const showRedeemCodeModal = ref(false); // Control the visibility of the redeem code modal
++const showRedeemCodeModal = ref(false);
++
+
+
+##############################
+# sortConfig
+##############################
+
+index 3e4e8e2..de90b94 100644
+--- "a/C:\\Users\\ADMINI~1\\AppData\\Local\\Temp/BatchDailyTasks.vue"
++++ "b/C:\\Users\\ADMINI~1\\AppData\\Local\\Temp/TokenGroup.vue"
+@@ -8,5 +8,3 @@ const sortConfig = ref(
+ );
+ 
+ // 计算属性 - 从gameData中获取塔相关信息
+-
+-// 排序后的游戏角色Token列表
+
+
+##############################
+# startBatch
+##############################
+
+index d045698..d43933d 100644
+--- "a/C:\\Users\\ADMINI~1\\AppData\\Local\\Temp/BatchDailyTasks.vue"
++++ "b/C:\\Users\\ADMINI~1\\AppData\\Local\\Temp/TokenGroup.vue"
+@@ -1,8 +1,10 @@
+ const startBatch = async () => {
+-  if (isRunning.value || selectedTokens.value.length === 0) return;
++  if (selectedTokens.value.length === 0) return;
+ 
+   isRunning.value = true;
+   shouldStop.value = false;
++  // 不再重置logs数组，保留之前的日志
++  // logs.value = [];
+ 
+   // Reset status
+   selectedTokens.value.forEach((id) => {
+@@ -15,82 +17,165 @@ const startBatch = async () => {
+ 
+     tokenStatus.value[tokenId] = "running";
+ 
+-    const token = tokens.value.find((t) => t.id === tokenId);
+-    if (!token) {
+-      tokenStatus.value[tokenId] = "failed";
+-      addLog({
+-        time: new Date().toLocaleTimeString(),
+-        message: "账号已移除，跳过执行",
+-        type: "error",
+-      });
+-      continue;
+-    }
+-    let ownsSlot = false;
+-    try {
+-      addLog({
+-        time: new Date().toLocaleTimeString(),
+-        message: `=== 开始执行: ${token.name} ===`,
+-        type: "info",
+-      });
+-      await ensureConnection(tokenId, 2, (owned) => {
+-        ownsSlot = owned;
+-      });
+-      const runner = new DailyTaskRunner(tokenStore, {
+-        commandDelay: batchSettings.commandDelay,
+-        taskDelay: batchSettings.taskDelay,
+-      });
+-      const result = await runner.run(tokenId, {
+-        shouldStop: () => shouldStop.value,
+-        onLog: (log) =>
+-          addLog({ ...log, message: `${token.name}: ${log.message}` }),
+-        onProgress: (progress) =>
++    let retryCount = 0;
++    const MAX_RETRIES = 1;
++    let success = false;
++
++    while (retryCount <= MAX_RETRIES && !success) {
++      if (shouldStop.value) break;
++
++      const token = tokens.value.find((t) => t.id === tokenId);
++      let isConnectionErrorHandled = false;
++
++      try {
++        if (retryCount === 0) {
+           addLog({
+             time: new Date().toLocaleTimeString(),
+-            message: `${token.name}: 服务器每日任务完成并领奖 ${progress}%`,
++            message: `=== 开始执行: ${token.name} ===`,
+             type: "info",
+-          }),
+-      });
+-      tokenStatus.value[tokenId] = result.incomplete ? "pending" : "completed";
+-      addLog({
+-        time: new Date().toLocaleTimeString(),
+-        message: result.incomplete
+-          ? `=== ${token.name} 本轮结束，${result.incomplete} 个步骤待继续 ===`
+-          : `=== ${token.name} 执行完成 ===`,
+-        type: result.incomplete ? "warning" : "success",
+-      });
+-    } catch (error) {
+-      tokenStatus.value[tokenId] = error.interrupted ? "stopped" : "failed";
+-      addLog({
+-        time: new Date().toLocaleTimeString(),
+-        message: `${token.name}: ${error.message}`,
+-        type: error.interrupted ? "warning" : "error",
+-      });
+-    } finally {
+-      if (ownsSlot) {
+-        try {
++          });
++        } else {
++          addLog({
++            time: new Date().toLocaleTimeString(),
++            message: `=== 尝试重试: ${token.name} (第${retryCount}次) ===`,
++            type: "info",
++          });
++        }
++
++        await ensureConnection(tokenId);
++
++        // Create runner with delay settings
++        const runner = new DailyTaskRunner(tokenStore, {
++          commandDelay: batchSettings.commandDelay,
++          taskDelay: batchSettings.taskDelay,
++        }, "日常任务");
++
++        // Run tasks
++        await runner.run(tokenId, {
++          onLog: (log) => addLog(log),
++          onProgress: (p) => {
++            // 每个token维护自己的进度
++          },
++        });
++
++        success = true;
++        tokenStatus.value[tokenId] = "completed";
++        addLog({
++          time: new Date().toLocaleTimeString(),
++          message: `=== ${token.name} 执行完成 ===`,
++          type: "success",
++        });
++      } catch (error) {
++        console.error(error);
++        const isConnError = isConnectionError(error);
++
++        if (retryCount < MAX_RETRIES && !shouldStop.value) {
++          addLog({
++            time: new Date().toLocaleTimeString(),
++            message: `${token.name} 执行出错: ${error.message}，等待3秒后重试...`,
++            type: "warning",
++          });
++          await new Promise((r) => setTimeout(r, 3000));
++          retryCount++;
++        } else {
++          tokenStatus.value[tokenId] = "failed";
++          addLog({
++            time: new Date().toLocaleTimeString(),
++            message: `${token.name} 执行失败: ${error.message}`,
++            type: "error",
++          });
++
++          // 如果是连接错误，立即触发刷新重试
++          if (isConnError) {
++            // 检查是否已达到最大连续刷新重试次数
++            const retryCountKey = "dailyTask_retryCount";
++            const currentRetryCount = parseInt(localStorage.getItem(retryCountKey) || "0", 10);
++            const MAX_REFRESH_RETRIES = 5;
++
++            if (currentRetryCount >= MAX_REFRESH_RETRIES) {
++              // 已达到最大重试次数，记录失败并停止
++              addLog({
++                time: new Date().toLocaleTimeString(),
++                message: `已达到最大连续刷新重试次数(${MAX_REFRESH_RETRIES}次)，停止重试`,
++                type: "error",
++              });
++              localStorage.removeItem(retryCountKey);
++              localStorage.removeItem("dailyTask_retry");
++              return;
++            }
++
++            // 收集当前失败的 token 和剩余未执行的 token
++            const currentIdx = selectedTokens.value.indexOf(tokenId);
++            const remainingTokenIds = selectedTokens.value.slice(currentIdx);
++
++            addLog({
++              time: new Date().toLocaleTimeString(),
++              message: `检测到连接错误，准备刷新页面重试 ${remainingTokenIds.length} 个 token... (第${currentRetryCount + 1}/${MAX_REFRESH_RETRIES}次)`,
++              type: "warning",
++            });
++
++            // 保存待重试的任务信息到 localStorage（包含分组信息）
++            const retryTask = {
++              tokenIds: remainingTokenIds,
++              timestamp: Date.now(),
++              taskType: "dailyTask",
++              groupIds: [...selectedGroups.value],
++            };
++            localStorage.setItem("dailyTask_retry", JSON.stringify(retryTask));
++
++            // 增加连续刷新重试计数
++            localStorage.setItem(retryCountKey, String(currentRetryCount + 1));
++
++            // 标记已处理连接错误，避免 finally 重复关闭
++            isConnectionErrorHandled = true;
++
++            // 关闭当前连接
++            tokenStore.closeWebSocketConnection(tokenId);
++            releaseConnectionSlot();
++
++            // 2分钟后刷新页面（120000毫秒）
++            addLog({
++              time: new Date().toLocaleTimeString(),
++              message: "将在2分钟后刷新页面并重新执行任务...",
++              type: "info",
++            });
++
++            await new Promise((r) => setTimeout(r, 2 * 60 * 1000));
++
++            // 刷新页面
++            window.location.reload();
++            return;
++          }
++        }
++      } finally {
++        // 如果已经处理过连接错误，跳过 finally 中的清理操作
++        if (!isConnectionErrorHandled) {
+           tokenStore.closeWebSocketConnection(tokenId);
+-        } finally {
+           releaseConnectionSlot();
++          addLog({
++            time: new Date().toLocaleTimeString(),
++            message: `${token.name} 连接已关闭  (队列: ${connectionQueue.active}/${batchSettings.maxActive})`,
++            type: "info",
++          });
+         }
+       }
+-      addLog({
+-        time: new Date().toLocaleTimeString(),
+-        message: `${token.name} 连接清理结束  (队列: ${connectionQueue.active}/${batchSettings.maxActive})`,
+-        type: "info",
+-      });
+     }
+   }
+ 
++  // 等待所有任务完成后再继续
++  await new Promise((r) => setTimeout(r, 1000));
++
++  // 任务成功完成，重置连续刷新重试计数
++  localStorage.removeItem("dailyTask_retryCount");
++
+   isRunning.value = false;
+   currentRunningTokenId.value = null;
+-  if (shouldStop.value)
+-    message.info("批量任务已停止，再次开始将按服务器任务列表补差");
+-  else if (
+-    selectedTokens.value.some((id) =>
+-      ["failed", "pending", "stopped"].includes(tokenStatus.value[id]),
+-    )
+-  )
+-    message.warning("本轮结束，仍有未完成任务，可再次开始继续");
+-  else message.success("批量任务执行结束");
++  message.success("批量任务执行结束");
+ };
+ 
++/**
++ * 日常任务 - ForToken版本（使用 DailyTaskRunner）
++ * 用于定时任务执行单个 token 的日常任务
++ * @param {string} tokenId - Token ID
++ * @param {string} taskName - 任务名称（用于日志前缀）
++ */
+
+
+##############################
+# startCountdown
+##############################
+
+index b9b108a..c97172d 100644
+--- "a/C:\\Users\\ADMINI~1\\AppData\\Local\\Temp/BatchDailyTasks.vue"
++++ "b/C:\\Users\\ADMINI~1\\AppData\\Local\\Temp/TokenGroup.vue"
+@@ -21,7 +21,7 @@ loadScheduledTasks();
+ // Watch for changes to scheduledTasks for debugging
+ watch(
+   scheduledTasks,
+-  () => {
++  (newVal) => {
+     // Reset countdowns when tasks change
+     nextExecutionTimes.value = {};
+     taskCountdowns.value = {};
+
+
+##############################
+# startScheduler
+##############################
+
+index 16fbb01..eca5c90 100644
+--- "a/C:\\Users\\ADMINI~1\\AppData\\Local\\Temp/BatchDailyTasks.vue"
++++ "b/C:\\Users\\ADMINI~1\\AppData\\Local\\Temp/TokenGroup.vue"
+@@ -15,15 +15,26 @@ const startScheduler = () => {
+         second: "2-digit",
+       });
+ 
+-      // Don't skip all tasks if isRunning is true, just skip individual task execution if already running
++      // 任务级并发控制：最多3个定时任务同时执行
+       const tasksToRun = scheduledTasks.value.filter((task) => task.enabled);
+ 
+       if (tasksToRun.length === 0) {
+         return;
+       }
+ 
++      // 检查是否达到最大并发任务数
++      if (runningTaskCount >= MAX_CONCURRENT_TASKS) {
++        console.log(`[Scheduler] 已达最大并发任务数(${MAX_CONCURRENT_TASKS})，等待任务完成`);
++        return;
++      }
++
+       tasksToRun.forEach((task) => {
++        // 再次检查并发数（因为forEach中可能已启动任务）
++        if (runningTaskCount >= MAX_CONCURRENT_TASKS) {
++          return;
++        }
+         let shouldRun = false;
++        let reason = "";
+ 
+         if (task.runType === "daily") {
+           // Check if current time matches the scheduled time
+@@ -34,6 +45,7 @@ const startScheduler = () => {
+             minute: "2-digit",
+           });
+           shouldRun = nowTime === taskTime;
++          reason = `currentTime=${nowTime}, taskTime=${taskTime}, match=${shouldRun}`;
+         } else if (task.runType === "cron") {
+           // Improved cron expression parsing using shared utility
+           try {
+
+
+##############################
+# stopBatch
+##############################
+
+index 7e836e0..c6ca67e 100644
+--- "a/C:\\Users\\ADMINI~1\\AppData\\Local\\Temp/BatchDailyTasks.vue"
++++ "b/C:\\Users\\ADMINI~1\\AppData\\Local\\Temp/TokenGroup.vue"
+@@ -223,19 +223,6 @@ const stopBatch = () => {
+   color: #666;
+ }
+ 
+-.weird-tower-count-input {
+-  width: 86px;
+-  flex-shrink: 0;
+-}
+-
+-.weird-tower-count-unit {
+-  display: inline-flex;
+-  align-items: center;
+-  height: 28px;
+-  color: #666;
+-  font-size: 14px;
+-}
+-
+ /* Responsive Design */
+ @media (max-width: 1200px) {
+   .right-column {
+
+
+##############################
+# taskGroupDefinitions
+##############################
+
+index 62df153..7643526 100644
+--- "a/C:\\Users\\ADMINI~1\\AppData\\Local\\Temp/BatchDailyTasks.vue"
++++ "b/C:\\Users\\ADMINI~1\\AppData\\Local\\Temp/TokenGroup.vue"
+@@ -12,13 +12,24 @@ const taskGroupDefinitions = [
+       "batchApplyLegion",
+       "batchStudy",
+       "batcharenafight",
++      "store_purchase",
++      "collection_claimfreereward",
++      "batchGenieSweep",
++      "batchDeepSeaSweep",
++      "batchLegionBoss",
++      "batchFreeGift",
++      "batchDailyBoss",
++      "batchFreeFishing",
++      "batchPetEgg",
++      "batchGacha",
++      "batchCampSignup",
++      "batchCampFight",
++      "batchSaltSignup",
++      "batchSaltFormation",
+       "batchCampChallenge",
+       "batchCampChallengePet",
+       "batchCampClaimTasks",
+       "store_syncpurchaseconfig",
+-      "store_purchase",
+-      "collection_claimfreereward",
+-      "batchGenieSweep",
+       "batchXuanwuBlessing",
+     ],
+   },
+
+
+##############################
+# tasksApex
+##############################
+
+index 75383ae..8eda625 100644
+--- "a/C:\\Users\\ADMINI~1\\AppData\\Local\\Temp/BatchDailyTasks.vue"
++++ "b/C:\\Users\\ADMINI~1\\AppData\\Local\\Temp/TokenGroup.vue"
+@@ -1,3 +1,4 @@
+ const tasksApex = createTasksApex(createTaskDeps());
+ const { batchApexGuess } = tasksApex;
+ 
++// 营地挑战模式选择
+
+
+##############################
+# tasksArena
+##############################
+
+index 322c540..c94ed12 100644
+--- "a/C:\\Users\\ADMINI~1\\AppData\\Local\\Temp/BatchDailyTasks.vue"
++++ "b/C:\\Users\\ADMINI~1\\AppData\\Local\\Temp/TokenGroup.vue"
+@@ -1,3 +1,10 @@
+ const tasksArena = createTasksArena(createTaskDeps());
+-const { batcharenafight, batchTopUpFish, batchTopUpArena } = tasksArena;
++const {
++  batcharenafight,
++  batcharenafightForToken,
++  batchTopUpFish,
++  batchTopUpFishForToken,
++  batchTopUpArena,
++  batchTopUpArenaForToken,
++} = tasksArena;
+ 
+
+
+##############################
+# tasksBottle
+##############################
+
+index c15e1be..c43421b 100644
+--- "a/C:\\Users\\ADMINI~1\\AppData\\Local\\Temp/BatchDailyTasks.vue"
++++ "b/C:\\Users\\ADMINI~1\\AppData\\Local\\Temp/TokenGroup.vue"
+@@ -1,3 +1,3 @@
+ const tasksBottle = createTasksBottle(createTaskDeps());
+-const { resetBottles, batchlingguanzi } = tasksBottle;
++const { resetBottles, batchlingguanzi, resetBottlesForToken, batchlingguanziForToken } = tasksBottle;
+ 
+
+
+##############################
+# tasksDungeon
+##############################
+
+index 42f69e4..153b9b5 100644
+--- "a/C:\\Users\\ADMINI~1\\AppData\\Local\\Temp/BatchDailyTasks.vue"
++++ "b/C:\\Users\\ADMINI~1\\AppData\\Local\\Temp/TokenGroup.vue"
+@@ -1,4 +1,12 @@
+ const tasksDungeon = createTasksDungeon(createTaskDeps());
+-const { batchbaoku13, batchbaoku45, batchmengjing, batchBuyDreamItems } =
+-  tasksDungeon;
++const {
++  batchbaoku13,
++  batchbaoku13ForToken,
++  batchbaoku45,
++  batchbaoku45ForToken,
++  batchmengjing,
++  batchmengjingForToken,
++  batchBuyDreamItems,
++  batchBuyDreamItemsForToken,
++} = tasksDungeon;
+ 
+
+
+##############################
+# tasksHangUp
+##############################
+
+index b413553..1dd5b0a 100644
+--- "a/C:\\Users\\ADMINI~1\\AppData\\Local\\Temp/BatchDailyTasks.vue"
++++ "b/C:\\Users\\ADMINI~1\\AppData\\Local\\Temp/TokenGroup.vue"
+@@ -1,11 +1,16 @@
+ const tasksHangUp = createTasksHangUp(createTaskDeps());
+ const {
+   claimHangUpRewards,
++  claimHangUpRewardsForToken,
+   batchAddHangUpTime,
++  batchAddHangUpTimeForToken,
+   batchStudy,
++  batchStudyForToken,
+   batchclubsign,
+-  batchApplyLegion,
++  batchclubsignForToken,
+   batchWarGuessCheer,
++  batchWarGuessCheerForToken,
++  batchApplyLegion,
+   queryLegionById,
+ } = tasksHangUp;
+ 
+
+
+##############################
+# tasksItem
+##############################
+
+index eb5ad6b..3a49352 100644
+--- "a/C:\\Users\\ADMINI~1\\AppData\\Local\\Temp/BatchDailyTasks.vue"
++++ "b/C:\\Users\\ADMINI~1\\AppData\\Local\\Temp/TokenGroup.vue"
+@@ -1,23 +1,45 @@
+ const tasksItem = createTasksItem(createTaskDeps());
+ const {
+   batchOpenBox,
++  batchOpenBoxForToken,
+   batchOpenBoxByPoints,
++  batchOpenBoxByPointsForToken,
+   batchClaimBoxPointReward,
++  batchClaimBoxPointRewardForToken,
+   batchFish,
++  batchFishForToken,
+   batchRecruit,
+-  batchRedeemCodes,
++  batchRecruitForToken,
+   batchHeroUpgrade,
+   batchBookUpgrade,
+   batchClaimStarRewards,
+   batchClaimPeachTasks,
++  batchClaimPeachTasksForToken,
+   batchGenieSweep,
++  batchGenieSweepForToken,
+   batchDeepSeaSweep,
+   batchDeepSeaSweepForToken,
++  batchLegionBoss,
++  batchLegionBossForToken,
++  batchFreeGift,
++  batchFreeGiftForToken,
++  batchDailyBoss,
++  batchDailyBossForToken,
++  batchFreeFishing,
++  batchFreeFishingForToken,
+   batchPetEgg,
++  batchPetEggForToken,
+   batchGacha,
++  batchGachaForToken,
+   batchCampSignup,
++  batchCampSignupForToken,
+   batchCampFight,
++  batchCampFightForToken,
+   batchSaltSignup,
++  batchSaltSignupForToken,
+   batchSaltFormation,
++  batchSaltFormationForToken,
++  batchRedeemCodes,
+ } = tasksItem;
+ 
++// 任务级连接隔离：每个定时任务使用独立的连接池
+
+
+##############################
+# tasksLegacy
+##############################
+
+index b3ff1aa..443b7dc 100644
+--- "a/C:\\Users\\ADMINI~1\\AppData\\Local\\Temp/BatchDailyTasks.vue"
++++ "b/C:\\Users\\ADMINI~1\\AppData\\Local\\Temp/TokenGroup.vue"
+@@ -1,3 +1,8 @@
+ const tasksLegacy = createTasksLegacy(createTaskDeps());
+-const { batchLegacyClaim, batchLegacyGiftSendEnhanced } = tasksLegacy;
++const {
++  batchLegacyClaim,
++  batchLegacyClaimForToken,
++  batchLegacyGiftSendEnhanced,
++  batchLegacyGiftSendEnhancedForToken,
++} = tasksLegacy;
+ 
+
+
+##############################
+# tasksStore
+##############################
+
+index 1294f15..d9c2285 100644
+--- "a/C:\\Users\\ADMINI~1\\AppData\\Local\\Temp/BatchDailyTasks.vue"
++++ "b/C:\\Users\\ADMINI~1\\AppData\\Local\\Temp/TokenGroup.vue"
+@@ -1,9 +1,15 @@
+ const tasksStore = createTasksStore(createTaskDeps());
+ const {
+   legion_storebuygoods,
++  legion_storebuygoodsForToken,
+   legionStoreBuySkinCoins,
+-  store_syncpurchaseconfig,
++  legionStoreBuySkinCoinsForToken,
+   store_purchase,
++  store_purchaseForToken,
+   collection_claimfreereward,
++  collection_claimfreerewardForToken,
++  collection_exchange,
++  collection_exchangeForToken,
++  store_syncpurchaseconfig,
+ } = tasksStore;
+ 
+
+
+##############################
+# tasksTower
+##############################
+
+index d52f2d9..1e5cc87 100644
+--- "a/C:\\Users\\ADMINI~1\\AppData\\Local\\Temp/BatchDailyTasks.vue"
++++ "b/C:\\Users\\ADMINI~1\\AppData\\Local\\Temp/TokenGroup.vue"
+@@ -1,10 +1,16 @@
+ const tasksTower = createTasksTower(createTaskDeps());
+ const {
+   climbTower,
++  climbTowerForToken,
+   climbWeirdTower,
++  climbWeirdTowerForToken,
+   batchClaimFreeEnergy,
++  batchClaimFreeEnergyForToken,
+   skinChallenge,
++  skinChallengeForToken,
+   batchUseItems,
++  batchUseItemsForToken,
+   batchMergeItems,
++  batchMergeItemsForToken,
+ } = tasksTower;
+ 
+
+
+##############################
+# tasksXuanwuBlessing
+##############################
+
+index 0366d46..942f13f 100644
+--- "a/C:\\Users\\ADMINI~1\\AppData\\Local\\Temp/BatchDailyTasks.vue"
++++ "b/C:\\Users\\ADMINI~1\\AppData\\Local\\Temp/TokenGroup.vue"
+@@ -1,4 +1,3 @@
+ const tasksXuanwuBlessing = createTasksXuanwuBlessing(createTaskDeps());
+ const { batchXuanwuBlessing } = tasksXuanwuBlessing;
+ 
+-// 营地挑战模式选择
+
+
+##############################
+# verifyTaskDependencies
+##############################
+
+index 4c40ef4..699513d 100644
+--- "a/C:\\Users\\ADMINI~1\\AppData\\Local\\Temp/BatchDailyTasks.vue"
++++ "b/C:\\Users\\ADMINI~1\\AppData\\Local\\Temp/TokenGroup.vue"
+@@ -35,7 +35,7 @@ const verifyTaskDependencies = async (task) => {
+ 
+   // Verify task functions exist
+   for (const taskName of task.selectedTasks) {
+-    const taskFunction = getScheduledTask(taskName);
++    const taskFunction = eval(taskName);
+     if (typeof taskFunction !== "function") {
+       addLog({
+         time: new Date().toLocaleTimeString(),
+@@ -46,18 +46,6 @@ const verifyTaskDependencies = async (task) => {
+     }
+   }
+ 
+-  if (
+-    task.selectedTasks.includes("batchApplyLegion") &&
+-    !Number(task.legionApplyTargetId)
+-  ) {
+-    addLog({
+-      time: new Date().toLocaleTimeString(),
+-      message: `=== 定时任务 ${task.name} 缺少目标俱乐部ID ===`,
+-      type: "error",
+-    });
+-    return false;
+-  }
+-
+   // 直接使用所有选中的token，WebSocket连接由具体任务函数内部管理
+   // ensureConnection函数会自动处理并行连接和连接池管理
+   const connectedTokens = task.selectedTokens.map((tokenId) => {
+@@ -85,3 +73,4 @@ const verifyTaskDependencies = async (task) => {
+ };
+ 
+ // Execute a scheduled task with dependency verification
++// 改为按Token遍历：连接Token后执行所有任务，再连接下一个Token
+
+
+##############################
+# waitForConnectionSlot
+##############################
+
+index 8200146..1865478 100644
+--- "a/C:\\Users\\ADMINI~1\\AppData\\Local\\Temp/BatchDailyTasks.vue"
++++ "b/C:\\Users\\ADMINI~1\\AppData\\Local\\Temp/TokenGroup.vue"
+@@ -1,13 +1,7 @@
+ const waitForConnectionSlot = async () => {
+   while (connectionQueue.active >= batchSettings.maxActive) {
+-    if (shouldStop.value) break;
+     await new Promise((r) => setTimeout(r, 1000));
+   }
+-  if (shouldStop.value) {
+-    const error = new Error("批量任务已停止，取消等待连接槽位");
+-    error.interrupted = true;
+-    throw error;
+-  }
+   connectionQueue.active++;
+ };
+ 
+

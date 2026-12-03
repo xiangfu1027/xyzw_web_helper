@@ -1,0 +1,983 @@
+
+记录 #2:
+----------------------------------------
+时间: 2026/12/3 10:46:16
+服务: ClubService
+方法: attack
+参数: [{"nodeId":25,"targetId":394838631,"targetIsMirror":false,"challengeCnt":1,"failCnt":0,"useItem":false,"teamSetParams":{"lordWeaponId":3,"petUId":"470-Jto","battleTeam":{"0":107,"1":116,"2":102,"3":118,"4":106}},"useDiamond":0}]
+结果:
+{
+  "_raw": {
+    "seq": 82,
+    "ack": 0,
+    "time": 1796265977910,
+    "resp": 80,
+    "cmd": "club_attackresp",
+    "body": {
+      "role": {
+        "diamond": 312076,
+        "freeDiamond": 311738,
+        "items": {
+          "1014": {
+            "quantity": 561538
+          },
+          "41003": {
+            "quantity": 760
+          },
+          "41004": {
+            "quantity": 20
+          }
+        }
+      },
+      "reward": [
+        {
+          "type": 3,
+          "itemId": 41004,
+          "value": 2,
+          "ext": 0
+        },
+        {
+          "type": 3,
+          "itemId": 41003,
+          "value": 40,
+          "ext": 0
+        },
+        {
+          "type": 2,
+          "itemId": 0,
+          "value": 350,
+          "ext": 0
+        },
+        {
+          "type": 3,
+          "itemId": 1014,
+          "value": 50,
+          "ext": 0
+        }
+      ],
+      "club": {
+        "weekScore": 526,
+        "dayScore": 20,
+        "scoreMap": {
+          "4": 20
+        },
+        "members": {
+          "21": {
+            "score": 19
+          }
+        },
+        "oppoMap": {
+          "4": {
+            "defenders": {
+              "25": {
+                "challengeCnt": 2
+              }
+            }
+          }
+        }
+      },
+      "siege": {
+        "score": 42,
+        "attackMap": {
+          "261203": {
+            "attackCnt": 6,
+            "aSuccessCnt": 2
+          }
+        }
+      },
+      "battleData": {
+        "id": 1796265977797,
+        "mode": 41,
+        "randomSeed": 8850,
+        "version": 240525,
+        "maxRound": 30,
+        "leftTeam": {
+          "roleId": 586291010,
+          "power": 10453954164,
+          "tapAttack": 77885,
+          "team": {
+            "0": {
+              "id": 107,
+              "type": 0,
+              "index": 0,
+              "level": 6000,
+              "attack": 899611471,
+              "defense": 145362753,
+              "curHp": 5022620318,
+              "hp": 5022620318,
+              "curEnergy": -1,
+              "speed": 0,
+              "color": 3,
+              "star": 30,
+              "order": 19,
+              "skin": 10702,
+              "skinName": "",
+              "activeSkill": 205,
+              "attribute": {},
+              "enchantMap": {},
+              "skill": [
+                206,
+                207,
+                208,
+                1033014
+              ],
+              "recordFlag": false,
+              "redQuenchCnt": 0,
+              "power": 0,
+              "enchantGroupCnt": 0
+            },
+            "1": {
+              "id": 116,
+              "type": 0,
+              "index": 1,
+              "level": 6000,
+              "attack": 758328768,
+              "defense": 147624394,
+              "curHp": 5251870741,
+              "hp": 5251870741,
+              "curEnergy": -1,
+              "speed": 0,
+              "color": 3,
+              "star": 30,
+              "order": 19,
+              "skin": 11604,
+              "skinName": "",
+              "activeSkill": 1165,
+              "attribute": {},
+              "enchantMap": {},
+              "skill": [
+                1166,
+                1167,
+                1168,
+                1033014,
+                11105
+              ],
+              "recordFlag": false,
+              "redQuenchCnt": 0,
+              "power": 0,
+              "enchantGroupCnt": 0
+            },
+            "2": {
+              "id": 102,
+              "type": 0,
+              "index": 2,
+              "level": 6000,
+              "attack": 371423116,
+              "defense": 154569002,
+              "curHp": 6577256423,
+              "hp": 6577256423,
+              "curEnergy": -1,
+              "speed": 0,
+              "color": 3,
+              "star": 30,
+              "order": 19,
+              "skin": 10206,
+              "skinName": "",
+              "activeSkill": 1025,
+              "attribute": {},
+              "enchantMap": {},
+              "skill": [
+                1026,
+                1027,
+                1028,
+                11064
+              ],
+              "recordFlag": false,
+              "redQuenchCnt": 0,
+              "power": 0,
+              "enchantGroupCnt": 0
+            },
+            "3": {
+              "id": 118,
+              "type": 0,
+              "index": 3,
+              "level": 6000,
+              "attack": 685495047,
+              "defense": 153779873,
+              "curHp": 8296875964,
+              "hp": 8296875964,
+              "curEnergy": -1,
+              "speed": 0,
+              "color": 3,
+              "star": 30,
+              "order": 19,
+              "skin": 11808,
+              "skinName": "",
+              "activeSkill": 1185,
+              "attribute": {},
+              "enchantMap": {},
+              "skill": [
+                1186,
+                1187,
+                1188,
+                1033015,
+                111350
+              ],
+              "recordFlag": false,
+              "redQuenchCnt": 0,
+              "power": 0,
+              "enchantGroupCnt": 0
+            },
+            "4": {
+              "id": 106,
+              "type": 0,
+              "index": 4,
+              "level": 6000,
+              "attack": 461364233,
+              "defense": 149284686,
+              "curHp": 6790709917,
+              "hp": 6790709917,
+              "curEnergy": -1,
+              "speed": 0,
+              "color": 3,
+              "star": 30,
+              "order": 19,
+              "skin": 10603,
+              "skinName": "",
+              "activeSkill": 8000005,
+              "attribute": {},
+              "enchantMap": {},
+              "skill": [
+                8000006,
+                8000007,
+                8000008,
+                111850
+              ],
+              "recordFlag": false,
+              "redQuenchCnt": 0,
+              "power": 0,
+              "enchantGroupCnt": 0
+            }
+          },
+          "name": "☁️微相符",
+          "headImg": "https://thirdwx.qlogo.cn/mmopen/vi_32/a5398mWDbeS5f20YyML7Kib6xTI3pDNcvlgVSzpnlnG1x5dxwmWMytGNBvHJrGbFznpXXNrjwyfH1IrfIIOaOIDnY8cZiawibEmtcdic7Bu2R4I/132",
+          "weaponId": 3,
+          "weaponActiveLevelId": 450,
+          "lordSkill": [
+            193
+          ],
+          "levelWeaponSkillId": [],
+          "petId": 604,
+          "petUId": "470-Jto",
+          "petActiveSkillId": 60403,
+          "petPassiveSkillIds": [
+            6040103,
+            6040203
+          ]
+        },
+        "rightTeam": {
+          "roleId": 394838631,
+          "power": 5405605189,
+          "tapAttack": 77885,
+          "team": {
+            "0": {
+              "id": 116,
+              "type": 0,
+              "index": 0,
+              "level": 750,
+              "attack": 54819434,
+              "defense": 3068989,
+              "curHp": 1011804753,
+              "hp": 1011804753,
+              "curEnergy": -1,
+              "speed": 0,
+              "color": 3,
+              "star": 24,
+              "order": 5,
+              "skin": -1,
+              "skinName": "",
+              "activeSkill": 1165,
+              "attribute": {},
+              "enchantMap": {},
+              "skill": [
+                1162,
+                1163,
+                1164
+              ],
+              "recordFlag": false,
+              "redQuenchCnt": 0,
+              "power": 269630858,
+              "enchantGroupCnt": 0
+            },
+            "1": {
+              "id": 108,
+              "type": 0,
+              "index": 1,
+              "level": 6000,
+              "attack": 146685929,
+              "defense": 63248815,
+              "curHp": 2797611469,
+              "hp": 2797611469,
+              "curEnergy": -1,
+              "speed": 0,
+              "color": 3,
+              "star": 24,
+              "order": 19,
+              "skin": 10801,
+              "skinName": "",
+              "activeSkill": 1085,
+              "attribute": {},
+              "enchantMap": {},
+              "skill": [
+                1082,
+                1083,
+                1084,
+                111550
+              ],
+              "recordFlag": false,
+              "redQuenchCnt": 0,
+              "power": 782253419,
+              "enchantGroupCnt": 0
+            },
+            "2": {
+              "id": 104,
+              "type": 0,
+              "index": 2,
+              "level": 6000,
+              "attack": 280843066,
+              "defense": 149243613,
+              "curHp": 3973420935,
+              "hp": 3973420935,
+              "curEnergy": -1,
+              "speed": 0,
+              "color": 3,
+              "star": 30,
+              "order": 19,
+              "skin": 10401,
+              "skinName": "",
+              "activeSkill": 7005,
+              "attribute": {},
+              "enchantMap": {},
+              "skill": [
+                7006,
+                7007,
+                7008,
+                111850
+              ],
+              "recordFlag": false,
+              "redQuenchCnt": 0,
+              "power": 1228686581,
+              "enchantGroupCnt": 0
+            },
+            "3": {
+              "id": 107,
+              "type": 0,
+              "index": 3,
+              "level": 6000,
+              "attack": 681237642,
+              "defense": 146106650,
+              "curHp": 4907223031,
+              "hp": 4907223031,
+              "curEnergy": -1,
+              "speed": 0,
+              "color": 3,
+              "star": 30,
+              "order": 19,
+              "skin": 10701,
+              "skinName": "",
+              "activeSkill": 205,
+              "attribute": {},
+              "enchantMap": {},
+              "skill": [
+                206,
+                207,
+                208,
+                111350
+              ],
+              "recordFlag": false,
+              "redQuenchCnt": 5,
+              "power": 1822795500,
+              "enchantGroupCnt": 0
+            },
+            "4": {
+              "id": 106,
+              "type": 0,
+              "index": 4,
+              "level": 6000,
+              "attack": 248332545,
+              "defense": 165070008,
+              "curHp": 4421205284,
+              "hp": 4421205284,
+              "curEnergy": -1,
+              "speed": 0,
+              "color": 3,
+              "star": 30,
+              "order": 19,
+              "skin": 10601,
+              "skinName": "",
+              "activeSkill": 8000005,
+              "attribute": {},
+              "enchantMap": {},
+              "skill": [
+                8000006,
+                8000007,
+                8000008
+              ],
+              "recordFlag": false,
+              "redQuenchCnt": 3,
+              "power": 1302238831,
+              "enchantGroupCnt": 0
+            }
+          },
+          "name": "流浪猫ᦗ风语",
+          "headImg": "https://thirdwx.qlogo.cn/mmopen/vi_32/DYAIOgq83erODqgwuRWtSlg6UXga3cZicHoPT8nRW8njAdRWVIxW9HNicZz9RS51KJhKBq1OEDCiawn09iceH9oE6w/132",
+          "weaponId": 3,
+          "weaponActiveLevelId": 440,
+          "lordSkinId": 1,
+          "lordSkill": [
+            193
+          ],
+          "levelWeaponSkillId": [],
+          "petPassiveSkillIds": []
+        },
+        "result": {
+          "id": 1796265977797,
+          "isWin": true,
+          "seed": 8850,
+          "totalFrame": 862,
+          "version": 240525,
+          "battleVersion": "1f19ff1214",
+          "memoMode": 1,
+          "inputCode": "788de423b03781b4b45542460f00d133",
+          "outputCode": "912ff57203e2a71bd51d34583dd87c32",
+          "sponsor": {
+            "roleId": 586291010,
+            "name": "%E2%98%81%EF%B8%8F%E5%BE%AE%E7%9B%B8%E7%AC%A6",
+            "headImg": "https%3A%2F%2Fthirdwx.qlogo.cn%2Fmmopen%2Fvi_32%2Fa5398mWDbeS5f20YyML7Kib6xTI3pDNcvlgVSzpnlnG1x5dxwmWMytGNBvHJrGbFznpXXNrjwyfH1IrfIIOaOIDnY8cZiawibEmtcdic7Bu2R4I%2F132",
+            "power": 10453954164,
+            "teamInfo": [
+              {
+                "heroId": 107,
+                "color": 3,
+                "level": 6000,
+                "order": 19,
+                "index": 0,
+                "rage": 0,
+                "club": 4,
+                "slot": 0,
+                "star": 30,
+                "damage": 18546709531,
+                "takeDamage": 737279880,
+                "treatment": 0,
+                "hp": 4285340439,
+                "energy": 0,
+                "skin": 10702,
+                "skinName": "",
+                "type": 0,
+                "maxAttr": {
+                  "2": 17396341234,
+                  "3": 9185804581,
+                  "4": 18546709531
+                },
+                "statistic": {},
+                "skillDamage": {},
+                "skillTreatment": {},
+                "enchantMap": {}
+              },
+              {
+                "heroId": 116,
+                "color": 3,
+                "level": 6000,
+                "order": 19,
+                "index": 1,
+                "rage": 0,
+                "club": 4,
+                "slot": 1,
+                "star": 30,
+                "damage": 941061740,
+                "takeDamage": 28560048643,
+                "treatment": 0,
+                "hp": 0,
+                "energy": 0,
+                "skin": 11604,
+                "skinName": "",
+                "type": 0,
+                "maxAttr": {
+                  "2": 941061740,
+                  "3": 322227696,
+                  "4": 941061740
+                },
+                "statistic": {},
+                "skillDamage": {},
+                "skillTreatment": {},
+                "enchantMap": {}
+              },
+              {
+                "heroId": 102,
+                "color": 3,
+                "level": 6000,
+                "order": 19,
+                "index": 2,
+                "rage": 0,
+                "club": 1,
+                "slot": 2,
+                "star": 30,
+                "damage": 3913006815,
+                "takeDamage": 19150259275,
+                "treatment": 715208787,
+                "hp": 6577256423,
+                "energy": 0,
+                "skin": 10206,
+                "skinName": "",
+                "type": 0,
+                "maxAttr": {
+                  "2": 1336439095,
+                  "3": 1178567096,
+                  "4": 3913006815
+                },
+                "statistic": {},
+                "skillDamage": {},
+                "skillTreatment": {},
+                "enchantMap": {}
+              },
+              {
+                "heroId": 118,
+                "color": 3,
+                "level": 6000,
+                "order": 19,
+                "index": 3,
+                "rage": 0,
+                "club": 2,
+                "slot": 3,
+                "star": 30,
+                "damage": 30377828917,
+                "takeDamage": 392527933,
+                "treatment": 10987663010,
+                "hp": 8296875964,
+                "energy": 0,
+                "skin": 11808,
+                "skinName": "",
+                "type": 0,
+                "maxAttr": {
+                  "2": 9211145014,
+                  "3": 9211145014,
+                  "4": 30377828917
+                },
+                "statistic": {},
+                "skillDamage": {},
+                "skillTreatment": {},
+                "enchantMap": {}
+              },
+              {
+                "heroId": 106,
+                "color": 3,
+                "level": 6000,
+                "order": 19,
+                "index": 4,
+                "rage": 0,
+                "club": 3,
+                "slot": 4,
+                "star": 30,
+                "damage": 680626255,
+                "takeDamage": 14815148758,
+                "treatment": 1101248956,
+                "hp": 0,
+                "energy": 0,
+                "skin": 10603,
+                "skinName": "",
+                "type": 0,
+                "maxAttr": {
+                  "2": 680626255,
+                  "3": 302207237,
+                  "4": 680626255
+                },
+                "statistic": {},
+                "skillDamage": {},
+                "skillTreatment": {},
+                "enchantMap": {}
+              }
+            ],
+            "ext": {
+              "curHP": 19159472826
+            }
+          },
+          "accept": {
+            "roleId": 394838631,
+            "name": "%E6%B5%81%E6%B5%AA%E7%8C%AB%E1%A6%97%E9%A3%8E%E8%AF%AD",
+            "headImg": "https%3A%2F%2Fthirdwx.qlogo.cn%2Fmmopen%2Fvi_32%2FDYAIOgq83erODqgwuRWtSlg6UXga3cZicHoPT8nRW8njAdRWVIxW9HNicZz9RS51KJhKBq1OEDCiawn09iceH9oE6w%2F132",
+            "power": 5405605189,
+            "teamInfo": [
+              {
+                "heroId": 116,
+                "color": 3,
+                "level": 750,
+                "order": 5,
+                "index": 0,
+                "rage": 0,
+                "club": 4,
+                "slot": 0,
+                "star": 24,
+                "damage": 125787266,
+                "takeDamage": 11315280212,
+                "treatment": 0,
+                "hp": 0,
+                "energy": 0,
+                "skin": -1,
+                "skinName": "",
+                "type": 0,
+                "maxAttr": {
+                  "2": 125787266,
+                  "3": 63179964,
+                  "4": 125787266
+                },
+                "statistic": {},
+                "skillDamage": {},
+                "skillTreatment": {},
+                "enchantMap": {}
+              },
+              {
+                "heroId": 108,
+                "color": 3,
+                "level": 6000,
+                "order": 19,
+                "index": 1,
+                "rage": 0,
+                "club": 4,
+                "slot": 1,
+                "star": 24,
+                "damage": 377341925,
+                "takeDamage": 9387869366,
+                "treatment": 532469923,
+                "hp": 0,
+                "energy": 0,
+                "skin": 10801,
+                "skinName": "",
+                "type": 0,
+                "maxAttr": {
+                  "2": 327046767,
+                  "3": 233756440,
+                  "4": 377341925
+                },
+                "statistic": {},
+                "skillDamage": {},
+                "skillTreatment": {},
+                "enchantMap": {}
+              },
+              {
+                "heroId": 104,
+                "color": 3,
+                "level": 6000,
+                "order": 19,
+                "index": 2,
+                "rage": 0,
+                "club": 2,
+                "slot": 2,
+                "star": 30,
+                "damage": 913235594,
+                "takeDamage": 10689607832,
+                "treatment": 0,
+                "hp": 0,
+                "energy": 0,
+                "skin": 10401,
+                "skinName": "",
+                "type": 0,
+                "maxAttr": {
+                  "2": 871613809,
+                  "3": 319192113,
+                  "4": 913235594
+                },
+                "statistic": {},
+                "skillDamage": {},
+                "skillTreatment": {},
+                "enchantMap": {}
+              },
+              {
+                "heroId": 107,
+                "color": 3,
+                "level": 6000,
+                "order": 19,
+                "index": 3,
+                "rage": 0,
+                "club": 4,
+                "slot": 3,
+                "star": 30,
+                "damage": 61930067925,
+                "takeDamage": 12818521073,
+                "treatment": 3439875282,
+                "hp": 0,
+                "energy": 0,
+                "skin": 10701,
+                "skinName": "",
+                "type": 0,
+                "maxAttr": {
+                  "2": 60672561305,
+                  "3": 28154241438,
+                  "4": 61930067925
+                },
+                "statistic": {},
+                "skillDamage": {},
+                "skillTreatment": {},
+                "enchantMap": {}
+              },
+              {
+                "heroId": 106,
+                "color": 3,
+                "level": 6000,
+                "order": 19,
+                "index": 4,
+                "rage": 0,
+                "club": 3,
+                "slot": 4,
+                "star": 30,
+                "damage": 308831779,
+                "takeDamage": 10247954776,
+                "treatment": 160006721,
+                "hp": 0,
+                "energy": 0,
+                "skin": 10601,
+                "skinName": "",
+                "type": 0,
+                "maxAttr": {
+                  "2": 308831779,
+                  "3": 141646468,
+                  "4": 308831779
+                },
+                "statistic": {},
+                "skillDamage": {},
+                "skillTreatment": {},
+                "enchantMap": {}
+              }
+            ],
+            "ext": {
+              "curHP": 0
+            }
+          },
+          "type": 41,
+          "round": 2,
+          "memos": [
+            "eJwtijEOgDAMAz/kIU7bENTXsCAxlIn/C0fq5NOdGWlzxFzX84KBEN9fh8G0A44ocUo0rUu0EiQG6Iew7XNUqxNN1LPId0sQ5A/bKRrn",
+            "eJytlwty3DgMRE+0LADEhyjd/177OEnKMxZn43WSqdiSh8If3S25QszSZOp6vpQrLHSVlOvzpVwZVRbpNp8v5VrWuSo6/fmS89VS0q31fBlyqar1CrM15uuNXFOqZllq",
+            "jH69kcsnoeQUjsbrDUHPrvaY04e+3vDcyjktltrw1xs5fCrWtFW5Lr2Uh6+4+jLivMh7/0Xt4jtRjxXZoxa/y+6W8K2XNcXwRXJmEu7Wt4MYljZq7Dk802mEZp6C0x39",
+            "EqUuo0k+KCgVOp48pTZLaZkqaUSt0u41WohuroO7R/xKgUVDeoTl6mkqQjlUYmVOGzMkQg/Z72cfVsx//uApnwyZCHkyPWvdn5k1fYeWQ7PtnMbuKf+tKIFStP7pyiq9",
+            "GOFaw1ZjKu5hfdXBzTiJt1G8xjZevBmjOOTMArT0Eh9V2dEzT/02/u2vh0rSweMZbTyyHEO8mr7Zqcw4tHSxiB5tGeHkVofCXh67T7EovbTQULN7z0/lYAKSAdEckz3V",
+            "Ej+F+9rrPZbLJXX4klqLzh+TTKaBlhSrqKkzPEwfe79YCDZ/MKkM3TblVDTpy1TApxnHS11ZFs8a0j7nkr672E5WdoqWD4BEsHxv2yOBFAazTMajnthdV07FVc5hs/ZA",
+            "MRJfKplPYcAxhddJuVrZF8mZIwHaIJs8zc6nGjZB1NKxGit/u3gblGqGDdALQOBbvUiVqXcmbgcLNF8RQBEwOzZoErXFrifD38tjlO+c9oOxUcVsKBfLcm7sLEmbkRzb",
+            "fh97pNNYIiaJ8SuQ7COdsVeRYFtYsrHKTPPTtyDHDgHAjfZ97xzHCQDcANl+froKGypU+X5LpUgVcKhJh3/syJh7P8fPxWJJDABulmSBbgT4Y1Y+n7IJtqQ/TFdn6cyK",
+            "lx7cmxVpJZRjuPNoS/7m/Gfs/PyB/YDv0gGcsV6/9X9kNTjNXljNZSXoVUyIPjj5jiQvLEI5IyH2GMs82uj93fkbwHbkhkx+0hAncoTA8Rx/BrkWcAUSPuXxEUau8A5g",
+            "8nJqsFXJ5Nu116BrcK5MX+bpKTDioM2wGd1UYIShoVXvzhILbef0XhGW5E1rfgUGaTjDv5hZmu+bNU5P/BAK0lMmOwnMMk6QFJ8Pt98oAXqDXwHHB1rB2ZJ3IkWuzTQI",
+            "GvAECdL6N5kT5gCfscmQIDbI8bvM/xChutww2YxNzCLR74UKaDHh8DT/Qfwl4CJrfDy5ttyZYDZEgHvdY3umGlbSZFMSHfdje56UMygHDJrtBQCJwwCSb5cdhGHMWVgg",
+            "3fC2QfLAuF+3Bk6TSxu6j9lAhMuBOL9uD0WwJxAWRj7+xw0KCw4A12QL/2Ql64Aov1Z3bT2piboWagoFQd1vT09sw4sr2AcQHW6NOLXx107ckl0zaSHw4KMXHFB6ks07",
+            "WTQuA0PrByROjYjyOYt/IKyT4zef/wsoZzA5FebDsu13CWga7Sx7yFEwp8R4u8stGAYamMLPmPh/VhzwP1oM3VMvcuPumiUO6BY8LWQSstL6IKgf6xeykDopgJ/BXA5h",
+            "BcT1RGkv+IguZCR9G0e3QI2O+XOf9r6AkPvtxqf6FqtfyYa3TpMy9ByukCWZ797XkJ7Taqs4lpstR2Ai/YgJETKhEbhWtog6YvODJH1DM8uh25Lwpqnn19YvfMZxN/7g",
+            "2fC1OZOS/wsQal6weJwBHgDh///D74XtDkDQuKGCRSz2txvtAdwN+781tgb9A8/bARN+EIM="
+          ]
+        }
+      },
+      "addScore": 2
+    },
+    "_note": "body已使用rawData解码"
+  },
+  "_rawData": "[循环引用]",
+  "rtt": 168
+}
+异步: 是
+调用ID: call_1796265976543_ypmsopx9i
+
+记录 #3:
+----------------------------------------
+时间: 2026/12/3 10:46:15
+服务: HeroService
+方法: calcPowerByTeam
+参数: [{"battleTeam":{},"lordWeaponId":3,"petUId":"470-Jto"}]
+结果:
+{
+  "_raw": {
+    "seq": 81,
+    "ack": 78,
+    "time": 1796265976699,
+    "resp": 79,
+    "cmd": "hero_calcpowerbyteamresp",
+    "body": {
+      "power": 10453954164
+    },
+    "_note": "body已使用rawData解码"
+  },
+  "_rawData": "[循环引用]",
+  "rtt": 27
+}
+异步: 是
+调用ID: call_1796265975473_koa8aa7b8
+
+记录 #4:
+----------------------------------------
+时间: 2026/12/3 10:46:15
+服务: ClubService
+方法: getTargetTeam
+参数: [{"targetId":394838631}]
+结果:
+{
+  "_raw": {
+    "seq": 80,
+    "ack": 77,
+    "time": 1796265976668,
+    "resp": 78,
+    "cmd": "club_gettargetteamresp",
+    "body": {
+      "roleBattleTeam": {
+        "role": {
+          "roleId": 394838631,
+          "name": "流浪猫ᦗ风语",
+          "headImg": "https://thirdwx.qlogo.cn/mmopen/vi_32/DYAIOgq83erODqgwuRWtSlg6UXga3cZicHoPT8nRW8njAdRWVIxW9HNicZz9RS51KJhKBq1OEDCiawn09iceH9oE6w/132",
+          "power": 5405605189
+        },
+        "battleTeam": {
+          "0": {
+            "heroId": 116,
+            "level": 750,
+            "star": 24,
+            "power": 269630858,
+            "useSkin": -1,
+            "hp": 1011804753,
+            "redQuenchCnt": 0,
+            "enchantCnt": 0,
+            "enchantGroupCnt": 0
+          },
+          "1": {
+            "heroId": 108,
+            "level": 6000,
+            "star": 24,
+            "power": 782253419,
+            "useSkin": 10801,
+            "hp": 2797611469,
+            "redQuenchCnt": 0,
+            "enchantCnt": 0,
+            "enchantGroupCnt": 0
+          },
+          "2": {
+            "heroId": 104,
+            "level": 6000,
+            "star": 30,
+            "power": 1228686581,
+            "useSkin": 10401,
+            "hp": 3973420935,
+            "redQuenchCnt": 0,
+            "enchantCnt": 0,
+            "enchantGroupCnt": 0
+          },
+          "3": {
+            "heroId": 107,
+            "level": 6000,
+            "star": 30,
+            "power": 1822795500,
+            "useSkin": 10701,
+            "hp": 4907223031,
+            "redQuenchCnt": 5,
+            "enchantCnt": 0,
+            "enchantGroupCnt": 0
+          },
+          "4": {
+            "heroId": 106,
+            "level": 6000,
+            "star": 30,
+            "power": 1302238831,
+            "useSkin": 10601,
+            "hp": 4421205284,
+            "redQuenchCnt": 3,
+            "enchantCnt": 0,
+            "enchantGroupCnt": 0
+          }
+        }
+      }
+    },
+    "_note": "body已使用rawData解码"
+  },
+  "_rawData": "[循环引用]",
+  "rtt": 29
+}
+异步: 是
+调用ID: call_1796265975440_rbj4x8fbv
+
+记录 #5:
+----------------------------------------
+时间: 2026/12/3 10:46:14
+服务: ClubService
+方法: getTargetTeam
+参数: [{"targetId":394838631}]
+结果:
+{
+  "_raw": {
+    "seq": 79,
+    "ack": 0,
+    "time": 1796265975583,
+    "resp": 77,
+    "cmd": "club_gettargetteamresp",
+    "body": {
+      "roleBattleTeam": {
+        "role": {
+          "roleId": 394838631,
+          "name": "流浪猫ᦗ风语",
+          "headImg": "https://thirdwx.qlogo.cn/mmopen/vi_32/DYAIOgq83erODqgwuRWtSlg6UXga3cZicHoPT8nRW8njAdRWVIxW9HNicZz9RS51KJhKBq1OEDCiawn09iceH9oE6w/132",
+          "power": 5405605189
+        },
+        "battleTeam": {
+          "0": {
+            "heroId": 116,
+            "level": 750,
+            "star": 24,
+            "power": 269630858,
+            "useSkin": -1,
+            "hp": 1011804753,
+            "redQuenchCnt": 0,
+            "enchantCnt": 0,
+            "enchantGroupCnt": 0
+          },
+          "1": {
+            "heroId": 108,
+            "level": 6000,
+            "star": 24,
+            "power": 782253419,
+            "useSkin": 10801,
+            "hp": 2797611469,
+            "redQuenchCnt": 0,
+            "enchantCnt": 0,
+            "enchantGroupCnt": 0
+          },
+          "2": {
+            "heroId": 104,
+            "level": 6000,
+            "star": 30,
+            "power": 1228686581,
+            "useSkin": 10401,
+            "hp": 3973420935,
+            "redQuenchCnt": 0,
+            "enchantCnt": 0,
+            "enchantGroupCnt": 0
+          },
+          "3": {
+            "heroId": 107,
+            "level": 6000,
+            "star": 30,
+            "power": 1822795500,
+            "useSkin": 10701,
+            "hp": 4907223031,
+            "redQuenchCnt": 5,
+            "enchantCnt": 0,
+            "enchantGroupCnt": 0
+          },
+          "4": {
+            "heroId": 106,
+            "level": 6000,
+            "star": 30,
+            "power": 1302238831,
+            "useSkin": 10601,
+            "hp": 4421205284,
+            "redQuenchCnt": 3,
+            "enchantCnt": 0,
+            "enchantGroupCnt": 0
+          }
+        }
+      }
+    },
+    "_note": "body已使用rawData解码"
+  },
+  "_rawData": "[循环引用]",
+  "rtt": 31
+}
+异步: 是
+调用ID: call_1796265974352_7f7bt0mx0
+
+
+======================================================================
+导出完成 - 由API调用记录工具 v2.4 生成
+注：_raw.body字段的二进制数据已被过滤
+======================================================================

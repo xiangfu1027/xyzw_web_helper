@@ -396,7 +396,7 @@ const refreshTeamInfo = async () => {
     // 1. 使用fight_startlevel获取当前阵容
     // 执行命令前等待
     await waitCommandDelay()
-    const fightResult = await tokenStore.sendFightStartLevel(token.id, {})
+    const fightResult = await tokenStore.sendMessageWithPromise(token.id, 'fight_startlevel', {})
     console.log('fight_startlevel 原始响应:', fightResult)
     
     // 提取并显示阵容英雄名称
@@ -602,7 +602,7 @@ const switchToTeam1 = async () => {
     const saveTeamParams = { teamId: 1 }
     // 执行命令前等待
     await waitCommandDelay()
-    await tokenStore.sendPresetteamSaveTeam(token.id, saveTeamParams)
+    await tokenStore.sendMessageWithPromise(token.id, 'presetteam_saveteam', saveTeamParams)
     logOperation('shidian', '切换阵1', {
       cardType: '灯神信息',
       tokenId: token.id,
@@ -689,7 +689,7 @@ const switchTeam = async () => {
     message.info('正在获取最新阵容...')
     // 执行命令前等待
     await waitCommandDelay()
-    const fightResult = await tokenStore.sendFightStartLevel(token.id, {})
+    const fightResult = await tokenStore.sendMessageWithPromise(token.id, 'fight_startlevel', {})
     
     let currentHeroes = teamInfo.value[1]
     
@@ -750,7 +750,7 @@ const switchTeam = async () => {
           await waitCommandDelay()
           // 执行命令前等待
           await waitCommandDelay()
-          const refreshResult = await tokenStore.sendFightStartLevel(token.id, {})
+          const refreshResult = await tokenStore.sendMessageWithPromise(token.id, 'fight_startlevel', {})
           if (refreshResult && refreshResult.battleData && refreshResult.battleData.leftTeam && refreshResult.battleData.leftTeam.team) {
             const battleTeam = refreshResult.battleData.leftTeam.team
             for (let j = 0; j < 5; j++) {
@@ -817,7 +817,7 @@ const switchTeam = async () => {
           await waitCommandDelay()
           // 执行命令前等待
           await waitCommandDelay()
-          const refreshResult = await tokenStore.sendFightStartLevel(token.id, {})
+          const refreshResult = await tokenStore.sendMessageWithPromise(token.id, 'fight_startlevel', {})
           if (refreshResult && refreshResult.battleData && refreshResult.battleData.leftTeam && refreshResult.battleData.leftTeam.team) {
             const battleTeam = refreshResult.battleData.leftTeam.team
             for (let j = 0; j < 5; j++) {
@@ -1676,7 +1676,7 @@ const lampGodFight = async () => {
     if (!roleInfo || !roleInfo.role || !roleInfo.role.genieBattleTeam) {
       message.warning('获取灯神战斗阵容信息失败，使用当前阵容')
       // 执行fight_startlevel获取当前阵容
-      const fightResult = await tokenStore.sendFightStartLevel(token.id, {})
+      const fightResult = await tokenStore.sendMessageWithPromise(token.id, 'fight_startlevel', {})
       if (fightResult && fightResult.body && fightResult.body.battleData && fightResult.body.battleData.leftTeam && fightResult.body.battleData.leftTeam.team) {
         const currentTeam = fightResult.body.battleData.leftTeam.team
         // 构建临时的灯神战斗阵容
@@ -1740,7 +1740,7 @@ const lampGodFight = async () => {
         // 如果特定灯神的阵容不存在，使用默认阵容
         message.warning(`${type.name} 灯神战斗阵容信息不存在，使用默认阵容`)
         // 执行fight_startlevel获取当前阵容
-        const fightResult = await tokenStore.sendFightStartLevel(token.id, {})
+        const fightResult = await tokenStore.sendMessageWithPromise(token.id, 'fight_startlevel', {})
         if (fightResult && fightResult.body && fightResult.body.battleData && fightResult.body.battleData.leftTeam && fightResult.body.battleData.leftTeam.team) {
           const currentTeam = fightResult.body.battleData.leftTeam.team
           battleTeamData = []

@@ -1181,7 +1181,7 @@ const setTeam = async () => {
     // 1. 切换阵容1（如果失败，继续执行后续操作）
     console.log("切换阵容1...");
     try {
-      await tokenStore.sendPresetteamSaveTeam(helperTokenId.value, { teamId: 1 });
+      await tokenStore.sendMessageWithPromise(helperTokenId.value, 'presetteam_saveteam', { teamId: 1 });
       // 等待一下确保切换完成
       await waitCommandDelay();
       console.log("切换阵容1成功");

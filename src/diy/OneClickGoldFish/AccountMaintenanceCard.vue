@@ -747,7 +747,7 @@ const handleBatchUpgradeEquipment = async () => {
           // 切换到选中的阵容
           const teamId = selectedUpgradeEquipTeam.value
           try {
-            await tokenStore.sendPresetteamSaveTeam(token.id, { teamId })
+            await tokenStore.sendMessageWithPromise(token.id, 'presetteam_saveteam', { teamId })
             message.info(`[序号${tokenIndex}] ${token.name || token.id} 切换阵容${teamId}成功`)
           } catch (switchError) {
             console.warn(`[序号${tokenIndex}] ${token.name || token.id} 切换阵容${teamId}失败:`, switchError.message)
@@ -2247,7 +2247,7 @@ const handleBatchLuBuBattle = async (slotType) => {
           message.info(`[${tokenIndex}/${targetTokens.length}] ${token.name || token.id} 正在上阵吕布（${slotText}）...`)
           
           // 步骤1: 获取当前上阵阵容
-          const fightResult = await tokenStore.sendFightStartLevel(token.id, {})
+          const fightResult = await tokenStore.sendMessageWithPromise(token.id, 'fight_startlevel', {})
           await waitCommandDelay()
           
           let currentTeam = {}
@@ -2847,7 +2847,7 @@ const handleBatchTowerTeamInternal = async () => {
           const tokenIndex = getTokenIndex(token)
           message.info(`[${tokenIndex}/${targetTokens.length}] ${token.name || token.id} 正在上阵爬塔武将...`)
           
-          const fightResult = await tokenStore.sendFightStartLevel(token.id, {})
+          const fightResult = await tokenStore.sendMessageWithPromise(token.id, 'fight_startlevel', {})
           await waitCommandDelay()
           
           let currentTeam = {}
@@ -3011,7 +3011,7 @@ const handleBatchStoryTeamInternal = async () => {
           const tokenIndex = getTokenIndex(token)
           message.info(`[${tokenIndex}/${targetTokens.length}] ${token.name || token.id} 正在上阵推图武将...`)
           
-          const fightResult = await tokenStore.sendFightStartLevel(token.id, {})
+          const fightResult = await tokenStore.sendMessageWithPromise(token.id, 'fight_startlevel', {})
           await waitCommandDelay()
           
           let currentTeam = {}
@@ -6306,7 +6306,7 @@ const handleExportTeam = async () => {
           })
           
           // 执行fight_startlevel获取当前阵容
-          const fightResult = await tokenStore.sendFightStartLevel(token.id, {})
+          const fightResult = await tokenStore.sendMessageWithPromise(token.id, 'fight_startlevel', {})
           await waitCommandDelay()
           
           // 尝试从不同的结构中获取阵容数据
@@ -7345,7 +7345,7 @@ const handleBatchActivateToyTeam = async () => {
           })
           
           // 1. 使用 fight_startlevel 获取当前阵容
-          const fightResult = await tokenStore.sendFightStartLevel(token.id, {})
+          const fightResult = await tokenStore.sendMessageWithPromise(token.id, 'fight_startlevel', {})
           await waitCommandDelay()
           
           // 2. 解析阵容数据（兼容多种响应格式）

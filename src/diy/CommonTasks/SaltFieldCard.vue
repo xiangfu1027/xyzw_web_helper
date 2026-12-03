@@ -488,7 +488,7 @@ const handleSaltFieldFormation = async () => {
         message.info(`[序号${tokenIndex}] ${token.name || token.id} 正在盐场布阵...`)
         
         // 步骤0: 使用fight_startlevel获取 battleTeam、lordWeaponId、petUId
-        const fightResult = await tokenStore.sendFightStartLevel(token.id, {})
+        const fightResult = await tokenStore.sendMessageWithPromise(token.id, 'fight_startlevel', {})
         let battleTeam = {}
         let lordWeaponId = 0
         let petUId = ''
@@ -741,7 +741,7 @@ const batchSwitchTeam1 = async () => {
         const tokenIndex = getTokenIndex(token)
         message.info(`正在切换 ${tokenIndex}、${token.name} 到阵1...`)
 
-        await tokenStore.sendPresetteamSaveTeam(token.id, {
+        await tokenStore.sendMessageWithPromise(token.id, 'presetteam_saveteam', {
           teamId: 1
         })
 
@@ -903,7 +903,7 @@ const batchSwitchTeam2 = async () => {
         const tokenIndex = getTokenIndex(token)
         message.info(`正在切换 ${tokenIndex}、${token.name} 到阵2...`)
         
-        await tokenStore.sendPresetteamSaveTeam(token.id, { 
+        await tokenStore.sendMessageWithPromise(token.id, 'presetteam_saveteam', { 
           teamId: 2 
         })
         

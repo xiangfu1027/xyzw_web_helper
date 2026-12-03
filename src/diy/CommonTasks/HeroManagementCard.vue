@@ -2768,7 +2768,7 @@ const handleBatchActivateToyTeam = async () => {
           // 0. 先切换到阵容1
           try {
             message.info(`[序号${tokenIndex}] ${token.name || token.id} 切换到阵容1...`)
-            await tokenStore.sendPresetteamSaveTeam(token.id, { teamId: 1 })
+            await tokenStore.sendMessageWithPromise(token.id, 'presetteam_saveteam', { teamId: 1 })
             await waitCommandDelay()
           } catch (switchError) {
             console.warn(`[序号${tokenIndex}] ${token.name || token.id} 切换阵容失败，继续执行:`, switchError)
@@ -4056,11 +4056,11 @@ const handleBatchReplaceHero = async () => {
           try {
             if (team1Enabled.value) {
               message.info(`[${tokenIndex}/${targetTokens.length}] ${token.name || token.id} 正在切换到阵容一...`)
-              await tokenStore.sendPresetteamSaveTeam(token.id, { teamId: 1 })
+              await tokenStore.sendMessageWithPromise(token.id, 'presetteam_saveteam', { teamId: 1 })
               await waitCommandDelay()
             } else if (team2Enabled.value) {
               message.info(`[${tokenIndex}/${targetTokens.length}] ${token.name || token.id} 正在切换到阵容二...`)
-              await tokenStore.sendPresetteamSaveTeam(token.id, { teamId: 2 })
+              await tokenStore.sendMessageWithPromise(token.id, 'presetteam_saveteam', { teamId: 2 })
               await waitCommandDelay()
             }
           } catch (switchError) {
@@ -4071,7 +4071,7 @@ const handleBatchReplaceHero = async () => {
           message.info(`[${tokenIndex}/${targetTokens.length}] ${token.name || token.id} 正在获取当前阵容...`)
           
           // 获取当前阵容
-          const fightResult = await tokenStore.sendFightStartLevel(token.id, {})
+          const fightResult = await tokenStore.sendMessageWithPromise(token.id, 'fight_startlevel', {})
           await waitCommandDelay()
           
           const currentTeam = extractCurrentTeamFromFight(fightResult)
@@ -4236,11 +4236,11 @@ const handleBatchHeroBattle = async () => {
           try {
             if (team1Enabled.value) {
               message.info(`[${tokenIndex}/${targetTokens.length}] ${token.name || token.id} 正在切换到阵容一...`)
-              await tokenStore.sendPresetteamSaveTeam(token.id, { teamId: 1 })
+              await tokenStore.sendMessageWithPromise(token.id, 'presetteam_saveteam', { teamId: 1 })
               await waitCommandDelay()
             } else if (team2Enabled.value) {
               message.info(`[${tokenIndex}/${targetTokens.length}] ${token.name || token.id} 正在切换到阵容二...`)
-              await tokenStore.sendPresetteamSaveTeam(token.id, { teamId: 2 })
+              await tokenStore.sendMessageWithPromise(token.id, 'presetteam_saveteam', { teamId: 2 })
               await waitCommandDelay()
             }
           } catch (switchError) {
@@ -4251,7 +4251,7 @@ const handleBatchHeroBattle = async () => {
           message.info(`[${tokenIndex}/${targetTokens.length}] ${token.name || token.id} 正在获取当前阵容...`)
           
           // 获取当前阵容
-          const fightResult = await tokenStore.sendFightStartLevel(token.id, {})
+          const fightResult = await tokenStore.sendMessageWithPromise(token.id, 'fight_startlevel', {})
           await waitCommandDelay()
           
           const currentTeam = extractCurrentTeamFromFight(fightResult)
@@ -4409,11 +4409,11 @@ const handleBatchUnloadHeroes = async () => {
           try {
             if (team1Enabled.value) {
               message.info(`[${tokenIndex}/${targetTokens.length}] ${token.name || token.id} 正在切换到阵容一...`)
-              await tokenStore.sendPresetteamSaveTeam(token.id, { teamId: 1 })
+              await tokenStore.sendMessageWithPromise(token.id, 'presetteam_saveteam', { teamId: 1 })
               await waitCommandDelay()
             } else if (team2Enabled.value) {
               message.info(`[${tokenIndex}/${targetTokens.length}] ${token.name || token.id} 正在切换到阵容二...`)
-              await tokenStore.sendPresetteamSaveTeam(token.id, { teamId: 2 })
+              await tokenStore.sendMessageWithPromise(token.id, 'presetteam_saveteam', { teamId: 2 })
               await waitCommandDelay()
             }
           } catch (switchError) {
@@ -4424,7 +4424,7 @@ const handleBatchUnloadHeroes = async () => {
           message.info(`[${tokenIndex}/${targetTokens.length}] ${token.name || token.id} 正在获取当前阵容...`)
           
           // 获取当前阵容
-          const fightResult = await tokenStore.sendFightStartLevel(token.id, {})
+          const fightResult = await tokenStore.sendMessageWithPromise(token.id, 'fight_startlevel', {})
           await waitCommandDelay()
           
           const currentTeam = extractCurrentTeamFromFight(fightResult)

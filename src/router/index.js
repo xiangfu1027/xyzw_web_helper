@@ -4,6 +4,12 @@ import { useTokenStore } from "@/stores/tokenStore";
 import { isNowInLegionWarTime } from "@/utils/clubBattleUtils";
 
 const generatedRoutes = autoRoutes.routes ?? [];
+// 需要展示在 DefaultLayout 导航内的页面：从自动路由中剔除，
+// 改为在 /admin 下显式注册，避免顶层同名自动路由覆盖导致页面没有导航栏
+const layoutRouteNames = ["/ShiDian", "/FishHelper", "/CommonTasks", "/TokenGroup"];
+const standaloneRoutes = generatedRoutes.filter(
+  (route) => !layoutRouteNames.includes(route.name),
+);
 
 const my_routes = [
   {
@@ -140,8 +146,44 @@ const my_routes = [
           requiresToken: true,
         },
       },
+      // 需要在布局内展示的页面（十殿 / 一键金鱼 / 常用任务 / Token分组）
+      {
+        path: "/ShiDian",
+        name: "ShiDianPage",
+        component: () => import("@/views/ShiDian.vue"),
+        meta: {
+          title: "十殿",
+          requiresToken: true,
+        },
+      },
+      {
+        path: "/FishHelper",
+        name: "FishHelperPage",
+        component: () => import("@/views/FishHelper.vue"),
+        meta: {
+          title: "一键金鱼",
+          requiresToken: true,
+        },
+      },
+      {
+        path: "/CommonTasks",
+        name: "CommonTasksPage",
+        component: () => import("@/views/CommonTasks.vue"),
+        meta: {
+          title: "常用任务",
+          requiresToken: true,
+        },
+      },
+      {
+        path: "/TokenGroup",
+        name: "TokenGroupPage",
+        component: () => import("@/views/TokenGroup.vue"),
+        meta: {
+          title: "Token分组",
+        },
+      },
       // 增加自动路由引用
-      ...generatedRoutes,
+      ...standaloneRoutes,
     ],
   },
   {
@@ -167,7 +209,7 @@ const my_routes = [
     redirect: "/tokens",
   },
   // 增加自动路由引用
-  ...generatedRoutes,
+  ...standaloneRoutes,
   {
     path: "/:pathMatch(.*)*",
     name: "NotFound",

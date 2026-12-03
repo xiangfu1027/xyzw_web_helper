@@ -14,6 +14,30 @@
         </div>
 
         <div class="nav-menu">
+          <router-link to="/ShiDian" class="nav-item" active-class="active">
+            <n-icon>
+              <Moon />
+            </n-icon>
+            <span>十殿</span>
+          </router-link>
+          <router-link to="/FishHelper" class="nav-item" active-class="active">
+            <n-icon>
+              <Fish />
+            </n-icon>
+            <span>一键金鱼</span>
+          </router-link>
+          <router-link to="/CommonTasks" class="nav-item" active-class="active">
+            <n-icon>
+              <List />
+            </n-icon>
+            <span>常用任务</span>
+          </router-link>
+          <router-link to="/TokenGroup" class="nav-item" active-class="active">
+            <n-icon>
+              <FolderOpen />
+            </n-icon>
+            <span>Token分组</span>
+          </router-link>
           <router-link
             to="/admin/dashboard"
             class="nav-item"
@@ -122,6 +146,46 @@
       style="width: 260px"
     >
       <div class="drawer-menu">
+        <router-link
+          to="/ShiDian"
+          class="drawer-item"
+          @click="isMobileMenuOpen = false"
+        >
+          <n-icon>
+            <Moon />
+          </n-icon>
+          <span>十殿</span>
+        </router-link>
+        <router-link
+          to="/FishHelper"
+          class="drawer-item"
+          @click="isMobileMenuOpen = false"
+        >
+          <n-icon>
+            <Fish />
+          </n-icon>
+          <span>一键金鱼</span>
+        </router-link>
+        <router-link
+          to="/CommonTasks"
+          class="drawer-item"
+          @click="isMobileMenuOpen = false"
+        >
+          <n-icon>
+            <List />
+          </n-icon>
+          <span>常用任务</span>
+        </router-link>
+        <router-link
+          to="/TokenGroup"
+          class="drawer-item"
+          @click="isMobileMenuOpen = false"
+        >
+          <n-icon>
+            <FolderOpen />
+          </n-icon>
+          <span>Token分组</span>
+        </router-link>
         <router-link
           to="/admin/dashboard"
           class="drawer-item"
@@ -238,10 +302,14 @@ import {
   ChatbubbleEllipsesSharp,
   ChevronDown,
   Cube,
+  Fish,
+  FolderOpen,
   Home,
   Layers,
+  List,
   LockOpen,
   Menu,
+  Moon,
   PersonCircle,
   Settings,
 } from "@vicons/ionicons5";

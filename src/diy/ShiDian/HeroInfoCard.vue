@@ -283,7 +283,7 @@ const refreshTeamInfo = async () => {
     // 1. 使用fight_startlevel获取当前实际阵容
     // 执行命令前等待
     await waitCommandDelay()
-    const fightResult = await tokenStore.sendFightStartLevel(token.id, {})
+    const fightResult = await tokenStore.sendMessageWithPromise(token.id, 'fight_startlevel', {})
     await waitCommandDelay()
     
     // 2. 从fight_startlevel结果中提取当前阵容
@@ -402,7 +402,7 @@ const heroUpgrade = async () => {
     // 1. 使用fight_startlevel获取当前阵容
     // 执行命令前等待
     await waitCommandDelay()
-    const fightResult = await tokenStore.sendFightStartLevel(token.id, {})
+    const fightResult = await tokenStore.sendMessageWithPromise(token.id, 'fight_startlevel', {})
     await waitCommandDelay()
     
     // 2. 从fight_startlevel结果中提取当前阵容
@@ -768,7 +768,7 @@ const switchToTeam1 = async () => {
   try {
     message.info('正在切换阵容1...')
     
-    await tokenStore.sendPresetteamSaveTeam(token.id, { teamId: 1 })
+    await tokenStore.sendMessageWithPromise(token.id, 'presetteam_saveteam', { teamId: 1 })
     currentUseTeamId.value = 1
     
     // 刷新阵容信息
@@ -812,7 +812,7 @@ const switchToTeam2 = async () => {
   try {
     message.info('正在切换阵容2...')
     
-    await tokenStore.sendPresetteamSaveTeam(token.id, { teamId: 2 })
+    await tokenStore.sendMessageWithPromise(token.id, 'presetteam_saveteam', { teamId: 2 })
     currentUseTeamId.value = 2
     
     // 刷新阵容信息
@@ -1333,7 +1333,7 @@ const switchToTeam1Internal = async (tokenId) => {
   }
   
   try {
-    await tokenStore.sendPresetteamSaveTeam(token.id, { teamId: 1 })
+    await tokenStore.sendMessageWithPromise(token.id, 'presetteam_saveteam', { teamId: 1 })
     currentUseTeamId.value = 1
     
     // 等待执行间隔再刷新阵容信息（避免操作太快错误）
@@ -1496,7 +1496,7 @@ const switchToTeam2Internal = async (tokenId) => {
   }
   
   try {
-    await tokenStore.sendPresetteamSaveTeam(token.id, { teamId: 2 })
+    await tokenStore.sendMessageWithPromise(token.id, 'presetteam_saveteam', { teamId: 2 })
     currentUseTeamId.value = 2
     
     // 等待执行间隔再刷新阵容信息（避免操作太快错误）
@@ -1530,7 +1530,7 @@ const heroUpgradeInternal = async (tokenId) => {
   }
   
   // 使用fight_startlevel获取当前阵容
-  const fightResult = await tokenStore.sendFightStartLevel(token.id, {})
+  const fightResult = await tokenStore.sendMessageWithPromise(token.id, 'fight_startlevel', {})
   await waitCommandDelay()
   
   // 从fight_startlevel结果中提取当前阵容
@@ -1841,7 +1841,7 @@ const refreshTeamInfoInternal = async (tokenId) => {
   await waitCommandDelay()
   
   // 使用fight_startlevel获取当前实际阵容
-  const fightResult = await tokenStore.sendFightStartLevel(token.id, {})
+  const fightResult = await tokenStore.sendMessageWithPromise(token.id, 'fight_startlevel', {})
   await waitCommandDelay()
   
   // 使用presetteam_getinfo获取预设阵容和useTeamId
@@ -2006,7 +2006,7 @@ const batchUpgrade = async (teamId) => {
         
         // 切换阵容
         message.info(`序号 ${tokenIndex} ${token.name || token.id} 正在切换阵容${teamId}...`)
-        await tokenStore.sendPresetteamSaveTeam(token.id, { teamId })
+        await tokenStore.sendMessageWithPromise(token.id, 'presetteam_saveteam', { teamId })
         await waitCommandDelay()
         
         // 获取阵容信息

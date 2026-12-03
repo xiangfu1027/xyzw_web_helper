@@ -1837,7 +1837,7 @@ const handleBatchClimb = async () => {
         let reconnectSuccess = false
         for (let reconnectAttempt = 0; reconnectAttempt < 3; reconnectAttempt++) {
           try {
-            await tokenStore.sendPresetteamSaveTeam(token.id, { teamId })
+            await tokenStore.sendMessageWithPromise(token.id, 'presetteam_saveteam', { teamId })
             await waitCommandDelay()
             reconnectSuccess = true
             break

@@ -463,7 +463,7 @@ const refreshTeamInfo = async () => {
     await waitCommandDelay()
     
     await waitCommandDelay()
-    const fightResult = await tokenStore.sendFightStartLevel(token.id, {})
+    const fightResult = await tokenStore.sendMessageWithPromise(token.id, 'fight_startlevel', {})
     await waitCommandDelay()
     
     let battleTeam = null
@@ -567,7 +567,7 @@ const heroUpgrade = async () => {
     message.info('正在执行武将升级...')
     
     await waitCommandDelay()
-    const fightResult = await tokenStore.sendFightStartLevel(token.id, {})
+    const fightResult = await tokenStore.sendMessageWithPromise(token.id, 'fight_startlevel', {})
     await waitCommandDelay()
     
     let battleTeam = null
@@ -814,7 +814,7 @@ const switchToTeam1 = async () => {
   
   try {
     message.info('正在切换阵容1...')
-    await tokenStore.sendPresetteamSaveTeam(token.id, { teamId: 1 })
+    await tokenStore.sendMessageWithPromise(token.id, 'presetteam_saveteam', { teamId: 1 })
     currentUseTeamId.value = 1
     await refreshTeamInfo()
     message.success('已切换到阵容1')
@@ -852,7 +852,7 @@ const switchToTeam2 = async () => {
   
   try {
     message.info('正在切换阵容2...')
-    await tokenStore.sendPresetteamSaveTeam(token.id, { teamId: 2 })
+    await tokenStore.sendMessageWithPromise(token.id, 'presetteam_saveteam', { teamId: 2 })
     currentUseTeamId.value = 2
     await refreshTeamInfo()
     message.success('已切换到阵容2')
@@ -916,7 +916,7 @@ const switchToTeam1Internal = async (tokenId) => {
   if (status !== 'connected') throw new Error('WebSocket未连接，请先连接Token')
   
   try {
-    await tokenStore.sendPresetteamSaveTeam(token.id, { teamId: 1 })
+    await tokenStore.sendMessageWithPromise(token.id, 'presetteam_saveteam', { teamId: 1 })
     currentUseTeamId.value = 1
     await waitCommandDelay()
     await refreshTeamInfoInternal(token.id)
@@ -935,7 +935,7 @@ const switchToTeam2Internal = async (tokenId) => {
   if (status !== 'connected') throw new Error('WebSocket未连接，请先连接Token')
   
   try {
-    await tokenStore.sendPresetteamSaveTeam(token.id, { teamId: 2 })
+    await tokenStore.sendMessageWithPromise(token.id, 'presetteam_saveteam', { teamId: 2 })
     currentUseTeamId.value = 2
     await waitCommandDelay()
     await refreshTeamInfoInternal(token.id)
@@ -955,7 +955,7 @@ const refreshTeamInfoInternal = async (tokenId) => {
   await waitCommandDelay()
   
   await waitCommandDelay()
-  const fightResult = await tokenStore.sendFightStartLevel(token.id, {})
+  const fightResult = await tokenStore.sendMessageWithPromise(token.id, 'fight_startlevel', {})
   await waitCommandDelay()
   
   let battleTeam = null
@@ -1027,7 +1027,7 @@ const heroUpgradeInternal = async (tokenId) => {
   const status = tokenStore.getWebSocketStatus(token.id)
   if (status !== 'connected') throw new Error('WebSocket未连接，请先连接Token')
   
-  const fightResult = await tokenStore.sendFightStartLevel(token.id, {})
+  const fightResult = await tokenStore.sendMessageWithPromise(token.id, 'fight_startlevel', {})
   await waitCommandDelay()
   
   let battleTeam = null

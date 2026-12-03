@@ -1,0 +1,3640 @@
+
+时间: 2026/12/3 10:46:45
+服务: ClubService
+方法: attack
+参数: [{"nodeId":25,"targetId":394838631,"targetIsMirror":false,"challengeCnt":2,"failCnt":0,"useItem":false,"teamSetParams":{"lordWeaponId":3,"petUId":"470-Jto","battleTeam":{"0":107,"1":116,"2":102,"3":118,"4":106}},"useDiamond":0}]
+结果:
+{
+  "_raw": {
+    "seq": 87,
+    "ack": 0,
+    "time": 1796266007309,
+    "resp": 85,
+    "cmd": "club_attackresp",
+    "body": {
+      "role": {
+        "diamond": 312426,
+        "freeDiamond": 312088,
+        "items": {
+          "1014": {
+            "quantity": 561588
+          },
+          "41003": {
+            "quantity": 800
+          },
+          "41004": {
+            "quantity": 22
+          }
+        }
+      },
+      "reward": [
+        {
+          "type": 3,
+          "itemId": 41004,
+          "value": 2,
+          "ext": 0
+        },
+        {
+          "type": 3,
+          "itemId": 41003,
+          "value": 40,
+          "ext": 0
+        },
+        {
+          "type": 2,
+          "itemId": 0,
+          "value": 350,
+          "ext": 0
+        },
+        {
+          "type": 3,
+          "itemId": 1014,
+          "value": 50,
+          "ext": 0
+        }
+      ],
+      "club": {
+        "weekScore": 528,
+        "dayScore": 22,
+        "scoreMap": {
+          "4": 22
+        },
+        "members": {
+          "21": {
+            "score": 21
+          }
+        },
+        "oppoMap": {
+          "4": {
+            "defenders": {
+              "25": {
+                "challengeCnt": 3
+              }
+            }
+          }
+        }
+      },
+      "siege": {
+        "score": 44,
+        "attackMap": {
+          "261203": {
+            "attackCnt": 7,
+            "aSuccessCnt": 3
+          }
+        }
+      },
+      "battleData": {
+        "id": 1796266007190,
+        "mode": 41,
+        "randomSeed": 1890,
+        "version": 240525,
+        "maxRound": 30,
+        "leftTeam": {
+          "roleId": 586291010,
+          "power": 10453954164,
+          "tapAttack": 77885,
+          "team": {
+            "0": {
+              "id": 107,
+              "type": 0,
+              "index": 0,
+              "level": 6000,
+              "attack": 899611471,
+              "defense": 145362753,
+              "curHp": 5022620318,
+              "hp": 5022620318,
+              "curEnergy": -1,
+              "speed": 0,
+              "color": 3,
+              "star": 30,
+              "order": 19,
+              "skin": 10702,
+              "skinName": "",
+              "activeSkill": 205,
+              "attribute": {},
+              "enchantMap": {},
+              "skill": [
+                206,
+                207,
+                208,
+                1033014
+              ],
+              "recordFlag": false,
+              "redQuenchCnt": 0,
+              "power": 0,
+              "enchantGroupCnt": 0
+            },
+            "1": {
+              "id": 116,
+              "type": 0,
+              "index": 1,
+              "level": 6000,
+              "attack": 758328768,
+              "defense": 147624394,
+              "curHp": 5251870741,
+              "hp": 5251870741,
+              "curEnergy": -1,
+              "speed": 0,
+              "color": 3,
+              "star": 30,
+              "order": 19,
+              "skin": 11604,
+              "skinName": "",
+              "activeSkill": 1165,
+              "attribute": {},
+              "enchantMap": {},
+              "skill": [
+                1166,
+                1167,
+                1168,
+                1033014,
+                11105
+              ],
+              "recordFlag": false,
+              "redQuenchCnt": 0,
+              "power": 0,
+              "enchantGroupCnt": 0
+            },
+            "2": {
+              "id": 102,
+              "type": 0,
+              "index": 2,
+              "level": 6000,
+              "attack": 371423116,
+              "defense": 154569002,
+              "curHp": 6577256423,
+              "hp": 6577256423,
+              "curEnergy": -1,
+              "speed": 0,
+              "color": 3,
+              "star": 30,
+              "order": 19,
+              "skin": 10206,
+              "skinName": "",
+              "activeSkill": 1025,
+              "attribute": {},
+              "enchantMap": {},
+              "skill": [
+                1026,
+                1027,
+                1028,
+                11064
+              ],
+              "recordFlag": false,
+              "redQuenchCnt": 0,
+              "power": 0,
+              "enchantGroupCnt": 0
+            },
+            "3": {
+              "id": 118,
+              "type": 0,
+              "index": 3,
+              "level": 6000,
+              "attack": 685495047,
+              "defense": 153779873,
+              "curHp": 8296875964,
+              "hp": 8296875964,
+              "curEnergy": -1,
+              "speed": 0,
+              "color": 3,
+              "star": 30,
+              "order": 19,
+              "skin": 11808,
+              "skinName": "",
+              "activeSkill": 1185,
+              "attribute": {},
+              "enchantMap": {},
+              "skill": [
+                1186,
+                1187,
+                1188,
+                1033015,
+                111350
+              ],
+              "recordFlag": false,
+              "redQuenchCnt": 0,
+              "power": 0,
+              "enchantGroupCnt": 0
+            },
+            "4": {
+              "id": 106,
+              "type": 0,
+              "index": 4,
+              "level": 6000,
+              "attack": 461364233,
+              "defense": 149284686,
+              "curHp": 6790709917,
+              "hp": 6790709917,
+              "curEnergy": -1,
+              "speed": 0,
+              "color": 3,
+              "star": 30,
+              "order": 19,
+              "skin": 10603,
+              "skinName": "",
+              "activeSkill": 8000005,
+              "attribute": {},
+              "enchantMap": {},
+              "skill": [
+                8000006,
+                8000007,
+                8000008,
+                111850
+              ],
+              "recordFlag": false,
+              "redQuenchCnt": 0,
+              "power": 0,
+              "enchantGroupCnt": 0
+            }
+          },
+          "name": "☁️微相符",
+          "headImg": "https://thirdwx.qlogo.cn/mmopen/vi_32/a5398mWDbeS5f20YyML7Kib6xTI3pDNcvlgVSzpnlnG1x5dxwmWMytGNBvHJrGbFznpXXNrjwyfH1IrfIIOaOIDnY8cZiawibEmtcdic7Bu2R4I/132",
+          "weaponId": 3,
+          "weaponActiveLevelId": 450,
+          "lordSkill": [
+            193
+          ],
+          "levelWeaponSkillId": [],
+          "petId": 604,
+          "petUId": "470-Jto",
+          "petActiveSkillId": 60403,
+          "petPassiveSkillIds": [
+            6040103,
+            6040203
+          ]
+        },
+        "rightTeam": {
+          "roleId": 394838631,
+          "power": 5405605189,
+          "tapAttack": 77885,
+          "team": {
+            "0": {
+              "id": 116,
+              "type": 0,
+              "index": 0,
+              "level": 750,
+              "attack": 54819434,
+              "defense": 3068989,
+              "curHp": 1011804753,
+              "hp": 1011804753,
+              "curEnergy": -1,
+              "speed": 0,
+              "color": 3,
+              "star": 24,
+              "order": 5,
+              "skin": -1,
+              "skinName": "",
+              "activeSkill": 1165,
+              "attribute": {},
+              "enchantMap": {},
+              "skill": [
+                1162,
+                1163,
+                1164
+              ],
+              "recordFlag": false,
+              "redQuenchCnt": 0,
+              "power": 269630858,
+              "enchantGroupCnt": 0
+            },
+            "1": {
+              "id": 108,
+              "type": 0,
+              "index": 1,
+              "level": 6000,
+              "attack": 146685929,
+              "defense": 63248815,
+              "curHp": 2797611469,
+              "hp": 2797611469,
+              "curEnergy": -1,
+              "speed": 0,
+              "color": 3,
+              "star": 24,
+              "order": 19,
+              "skin": 10801,
+              "skinName": "",
+              "activeSkill": 1085,
+              "attribute": {},
+              "enchantMap": {},
+              "skill": [
+                1082,
+                1083,
+                1084,
+                111550
+              ],
+              "recordFlag": false,
+              "redQuenchCnt": 0,
+              "power": 782253419,
+              "enchantGroupCnt": 0
+            },
+            "2": {
+              "id": 104,
+              "type": 0,
+              "index": 2,
+              "level": 6000,
+              "attack": 280843066,
+              "defense": 149243613,
+              "curHp": 3973420935,
+              "hp": 3973420935,
+              "curEnergy": -1,
+              "speed": 0,
+              "color": 3,
+              "star": 30,
+              "order": 19,
+              "skin": 10401,
+              "skinName": "",
+              "activeSkill": 7005,
+              "attribute": {},
+              "enchantMap": {},
+              "skill": [
+                7006,
+                7007,
+                7008,
+                111850
+              ],
+              "recordFlag": false,
+              "redQuenchCnt": 0,
+              "power": 1228686581,
+              "enchantGroupCnt": 0
+            },
+            "3": {
+              "id": 107,
+              "type": 0,
+              "index": 3,
+              "level": 6000,
+              "attack": 681237642,
+              "defense": 146106650,
+              "curHp": 4907223031,
+              "hp": 4907223031,
+              "curEnergy": -1,
+              "speed": 0,
+              "color": 3,
+              "star": 30,
+              "order": 19,
+              "skin": 10701,
+              "skinName": "",
+              "activeSkill": 205,
+              "attribute": {},
+              "enchantMap": {},
+              "skill": [
+                206,
+                207,
+                208,
+                111350
+              ],
+              "recordFlag": false,
+              "redQuenchCnt": 5,
+              "power": 1822795500,
+              "enchantGroupCnt": 0
+            },
+            "4": {
+              "id": 106,
+              "type": 0,
+              "index": 4,
+              "level": 6000,
+              "attack": 248332545,
+              "defense": 165070008,
+              "curHp": 4421205284,
+              "hp": 4421205284,
+              "curEnergy": -1,
+              "speed": 0,
+              "color": 3,
+              "star": 30,
+              "order": 19,
+              "skin": 10601,
+              "skinName": "",
+              "activeSkill": 8000005,
+              "attribute": {},
+              "enchantMap": {},
+              "skill": [
+                8000006,
+                8000007,
+                8000008
+              ],
+              "recordFlag": false,
+              "redQuenchCnt": 3,
+              "power": 1302238831,
+              "enchantGroupCnt": 0
+            }
+          },
+          "name": "流浪猫ᦗ风语",
+          "headImg": "https://thirdwx.qlogo.cn/mmopen/vi_32/DYAIOgq83erODqgwuRWtSlg6UXga3cZicHoPT8nRW8njAdRWVIxW9HNicZz9RS51KJhKBq1OEDCiawn09iceH9oE6w/132",
+          "weaponId": 3,
+          "weaponActiveLevelId": 440,
+          "lordSkinId": 1,
+          "lordSkill": [
+            193
+          ],
+          "levelWeaponSkillId": [],
+          "petPassiveSkillIds": []
+        },
+        "result": {
+          "id": 1796266007190,
+          "isWin": true,
+          "seed": 1890,
+          "totalFrame": 988,
+          "version": 240525,
+          "battleVersion": "1f19ff1214",
+          "memoMode": 1,
+          "inputCode": "d7bc0739e0c140e9006d4ad913b2591d",
+          "outputCode": "0b2beb6d613592a29ca20e7fe98a16d1",
+          "sponsor": {
+            "roleId": 586291010,
+            "name": "%E2%98%81%EF%B8%8F%E5%BE%AE%E7%9B%B8%E7%AC%A6",
+            "headImg": "https%3A%2F%2Fthirdwx.qlogo.cn%2Fmmopen%2Fvi_32%2Fa5398mWDbeS5f20YyML7Kib6xTI3pDNcvlgVSzpnlnG1x5dxwmWMytGNBvHJrGbFznpXXNrjwyfH1IrfIIOaOIDnY8cZiawibEmtcdic7Bu2R4I%2F132",
+            "power": 10453954164,
+            "teamInfo": [
+              {
+                "heroId": 107,
+                "color": 3,
+                "level": 6000,
+                "order": 19,
+                "index": 0,
+                "rage": 100,
+                "club": 4,
+                "slot": 0,
+                "star": 30,
+                "damage": 925362702,
+                "takeDamage": 3868175927,
+                "treatment": 0,
+                "hp": 1154444392,
+                "energy": 100,
+                "skin": 10702,
+                "skinName": "",
+                "type": 0,
+                "maxAttr": {
+                  "2": 925362702,
+                  "3": 540951840,
+                  "4": 925362702
+                },
+                "statistic": {},
+                "skillDamage": {},
+                "skillTreatment": {},
+                "enchantMap": {}
+              },
+              {
+                "heroId": 116,
+                "color": 3,
+                "level": 6000,
+                "order": 19,
+                "index": 1,
+                "rage": 100,
+                "club": 4,
+                "slot": 1,
+                "star": 30,
+                "damage": 1025200786,
+                "takeDamage": 3654009219,
+                "treatment": 0,
+                "hp": 2975644282,
+                "energy": 100,
+                "skin": 11604,
+                "skinName": "",
+                "type": 0,
+                "maxAttr": {
+                  "2": 1025200786,
+                  "3": 569956348,
+                  "4": 1025200786
+                },
+                "statistic": {},
+                "skillDamage": {},
+                "skillTreatment": {},
+                "enchantMap": {}
+              },
+              {
+                "heroId": 102,
+                "color": 3,
+                "level": 6000,
+                "order": 19,
+                "index": 2,
+                "rage": 76,
+                "club": 1,
+                "slot": 2,
+                "star": 30,
+                "damage": 1829711090,
+                "takeDamage": 1076314068,
+                "treatment": 315257963,
+                "hp": 5816200319,
+                "energy": 76,
+                "skin": 10206,
+                "skinName": "",
+                "type": 0,
+                "maxAttr": {
+                  "2": 1088036878,
+                  "3": 484140797,
+                  "4": 1829711090
+                },
+                "statistic": {},
+                "skillDamage": {},
+                "skillTreatment": {},
+                "enchantMap": {}
+              },
+              {
+                "heroId": 118,
+                "color": 3,
+                "level": 6000,
+                "order": 19,
+                "index": 3,
+                "rage": 76,
+                "club": 2,
+                "slot": 3,
+                "star": 30,
+                "damage": 38168493509,
+                "takeDamage": 223085744,
+                "treatment": 12361120886,
+                "hp": 8296875964,
+                "energy": 76,
+                "skin": 11808,
+                "skinName": "",
+                "type": 0,
+                "maxAttr": {
+                  "2": 9086350915,
+                  "3": 9086350915,
+                  "4": 38168493509
+                },
+                "statistic": {},
+                "skillDamage": {},
+                "skillTreatment": {},
+                "enchantMap": {}
+              },
+              {
+                "heroId": 106,
+                "color": 3,
+                "level": 6000,
+                "order": 19,
+                "index": 4,
+                "rage": 76,
+                "club": 3,
+                "slot": 4,
+                "star": 30,
+                "damage": 1464636741,
+                "takeDamage": 1770123823,
+                "treatment": 3021001075,
+                "hp": 6319463367,
+                "energy": 76,
+                "skin": 10603,
+                "skinName": "",
+                "type": 0,
+                "maxAttr": {
+                  "2": 845652744,
+                  "3": 775695163,
+                  "4": 1464636741
+                },
+                "statistic": {},
+                "skillDamage": {},
+                "skillTreatment": {},
+                "enchantMap": {}
+              }
+            ],
+            "ext": {
+              "curHP": 24562628324
+            }
+          },
+          "accept": {
+            "roleId": 394838631,
+            "name": "%E6%B5%81%E6%B5%AA%E7%8C%AB%E1%A6%97%E9%A3%8E%E8%AF%AD",
+            "headImg": "https%3A%2F%2Fthirdwx.qlogo.cn%2Fmmopen%2Fvi_32%2FDYAIOgq83erODqgwuRWtSlg6UXga3cZicHoPT8nRW8njAdRWVIxW9HNicZz9RS51KJhKBq1OEDCiawn09iceH9oE6w%2F132",
+            "power": 5405605189,
+            "teamInfo": [
+              {
+                "heroId": 116,
+                "color": 3,
+                "level": 750,
+                "order": 5,
+                "index": 0,
+                "rage": 0,
+                "club": 4,
+                "slot": 0,
+                "star": 24,
+                "damage": 0,
+                "takeDamage": 8785922600,
+                "treatment": 0,
+                "hp": 0,
+                "energy": 0,
+                "skin": -1,
+                "skinName": "",
+                "type": 0,
+                "maxAttr": {
+                  "2": 0,
+                  "3": 0,
+                  "4": 0
+                },
+                "statistic": {},
+                "skillDamage": {},
+                "skillTreatment": {},
+                "enchantMap": {}
+              },
+              {
+                "heroId": 108,
+                "color": 3,
+                "level": 6000,
+                "order": 19,
+                "index": 1,
+                "rage": 0,
+                "club": 4,
+                "slot": 1,
+                "star": 24,
+                "damage": 124648063,
+                "takeDamage": 5877978653,
+                "treatment": 564740827,
+                "hp": 0,
+                "energy": 0,
+                "skin": 10801,
+                "skinName": "",
+                "type": 0,
+                "maxAttr": {
+                  "2": 44723117,
+                  "3": 44723117,
+                  "4": 124648063
+                },
+                "statistic": {},
+                "skillDamage": {},
+                "skillTreatment": {},
+                "enchantMap": {}
+              },
+              {
+                "heroId": 104,
+                "color": 3,
+                "level": 6000,
+                "order": 19,
+                "index": 2,
+                "rage": 0,
+                "club": 2,
+                "slot": 2,
+                "star": 30,
+                "damage": 7288965327,
+                "takeDamage": 13409991496,
+                "treatment": 0,
+                "hp": 0,
+                "energy": 0,
+                "skin": 10401,
+                "skinName": "",
+                "type": 0,
+                "maxAttr": {
+                  "2": 3527229504,
+                  "3": 1542068384,
+                  "4": 7288965327
+                },
+                "statistic": {},
+                "skillDamage": {},
+                "skillTreatment": {},
+                "enchantMap": {}
+              },
+              {
+                "heroId": 107,
+                "color": 3,
+                "level": 6000,
+                "order": 19,
+                "index": 3,
+                "rage": 0,
+                "club": 4,
+                "slot": 3,
+                "star": 30,
+                "damage": 2686523945,
+                "takeDamage": 6844777875,
+                "treatment": 0,
+                "hp": 0,
+                "energy": 0,
+                "skin": 10701,
+                "skinName": "",
+                "type": 0,
+                "maxAttr": {
+                  "2": 2686523945,
+                  "3": 857686030,
+                  "4": 2686523945
+                },
+                "statistic": {},
+                "skillDamage": {},
+                "skillTreatment": {},
+                "enchantMap": {}
+              },
+              {
+                "heroId": 106,
+                "color": 3,
+                "level": 6000,
+                "order": 19,
+                "index": 4,
+                "rage": 0,
+                "club": 3,
+                "slot": 4,
+                "star": 30,
+                "damage": 491571444,
+                "takeDamage": 8494734205,
+                "treatment": 750012154,
+                "hp": 0,
+                "energy": 0,
+                "skin": 10601,
+                "skinName": "",
+                "type": 0,
+                "maxAttr": {
+                  "2": 491571444,
+                  "3": 175167621,
+                  "4": 491571444
+                },
+                "statistic": {},
+                "skillDamage": {},
+                "skillTreatment": {},
+                "enchantMap": {}
+              }
+            ],
+            "ext": {
+              "curHP": 0
+            }
+          },
+          "type": 41,
+          "round": 3,
+          "memos": [
+            "eJwtijEOwDAIAz/kAZMArXhNl0od0qn/V0HKdNadGdQ0z3U9L2hwk7y/CUHToAivcZYYRS0xWpD7Mja9yowuggMM66kdf9aKGHI=",
+            "eJy1lwlu5DgMRW8kcJG4wPe/1zy50piqtgJkembgTtp2KInL5/+0XEvMwsS13m/lWra0UnLq+61csTJtxTR/v5WrrKNydcz3W+yzJaVb8/12yaWq1rXMavjng1wumZ4W",
+            "ukZ/Psg1HVfCBdP1+YDT3tlzuc+hnw+sq3C3VWpjfj7I4cpVbpVRl17K4mtdfRl+XsS936hd/E10rlrRI4v/0547cbZec6a5aowiyKp8mOnF6qgQ67HUrcV7Wh0cY7Na",
+            "M5v9xlxklFBOIRC/apdEkbZkz/CMdd7x+c5sSWl2D7n3ABXfxWYuGhbew4MDD77cZiSpV/jModvlMq06eHPbRpaRfi9sFTeSp6ctdsLZnkkNNdTXXKY3YKptQ2bEVbl9",
+            "YpORcfFSAS1RrYtyuPjSpiYtygmu/R+fUUGlvGV0NzaRdFL8KP8zIucM3SvBafth1b1u2Hz9stz1ygigCHipCK4ez7IMvKKja1g1sa1naXnroIsGGBptRx9ftdp3G/xT",
+            "VczHCqlTjD/eT5e0EXmPDhqfBn7utuMASWoRBrqFPrecwOm7CplShWLTNbB6L5HSGpGw3igWZLQ8k3Y3HRRTa1mOJlCNKl1/cNwEy1AdaJqz97lrd9B02A/2GEtme9DP",
+            "8EE7WeWdYRp205DogiNA7IREWb7zVU7KMRnTto9v2dxr6FuX2Py0et5HNawoGyQgC+vhHjvz9hXn7wa8McgcOOGIg8n7yKnw0xDo6rkDXrhOckK+pORwxryFZvoAhjE5",
+            "Zz1tvKGUkM1dBrbsM9nP+rzzdX/RNWRtb3SN1zljp4rqmYL8E7I8cX5zNTw7dUp2jJiKu5kH+xuzrjQ2hhRwsi0CR8J+4VkQrqnLFyl9c/Pvc2Do2VQ+6Xp84q2zI0dG",
+            "I09Gkp279RSNL/6lPuTQbCigQyxlngThZSuL3VejlqjmTv13rL71ssyIe9ZAOlJR4Oe2P+3r/WObnlRn9Bd5GUADlnQxiPYC3X9GRPtdbiwpIroVi6FgHYr7s70ykSpI",
+            "YReToYNa1jzPCETBZg7vLdBunOuL6WmLJ5eTZbl70879XFMgeUpcczUMoXpqWDeAwlYNF2753i3yfM0bWKkRoQGZAIFnm97rKCRDD8y/O09yL8Q9zltFvwbsUr0paYv1",
+            "thyOFL8z8Gub926Lu9v+bjRChovnGrSY2CbBw0xAqORBTKFUYlDYvF0P5b+cYtIl1NWuuAkWZRsbSOLT57OGn0sYNrrnlgmVtYAbDHoE0O8X8rnVu4FK1nG0+12BgQwz",
+            "U1cOVKtgZz2CkJ8tDkCldTIzCcg5uPQjrHpRbApP7zM8b6gd1Os1gYJqtA6diwmLwuT/RqTTwC3YcjinI8Lt0CL/RPMRw1CG5PEqV64D1/4sJfTr5rWc8ADdBOXInnRg",
+            "14+/aFJW2C0GTSNbD+J7/9YUGKHoJcbcNDzU42z+KxoGSoQvSTWkyYh+K9w31lZLN1oDAWeAoHWPZPOai2EmplbREQqAaCBCYMpELXCPrMSi2fM4MX351kzdku50OzwA",
+            "1/Clccoj7AA9RA4TdL/w6zStvxil4HGiRZ7LCLjXacdfXtjr53+9wJPx0UJ3jP196BCCn4gCCWKiW/tbdY/3uwoT3U0AIlSQT7DDos8lxT8C3sNRIGV8Dx7POfhYDApc",
+            "KEfsgZIvotO4/kkx1F8E2agNFuiFPsyf0dm3xfiT6y9We1qfeJwBHQDi//+D1x2Got1uGMfv9oBgAbQF1QztP3vP9s403bwA+eAQMA=="
+          ]
+        }
+      },
+      "addScore": 2
+    },
+    "_note": "body已使用rawData解码"
+  },
+  "_rawData": "[循环引用]",
+  "rtt": 176
+}
+异步: 是
+调用ID: call_1796266005938_zcjq79gi6
+
+记录 #3:
+----------------------------------------
+时间: 2026/12/3 10:46:45
+服务: HeroService
+方法: calcPowerByTeam
+参数: [{"battleTeam":{},"lordWeaponId":3,"petUId":"470-Jto"}]
+结果:
+{
+  "_raw": {
+    "seq": 86,
+    "ack": 83,
+    "time": 1796266006577,
+    "resp": 84,
+    "cmd": "hero_calcpowerbyteamresp",
+    "body": {
+      "power": 10453954164
+    },
+    "_note": "body已使用rawData解码"
+  },
+  "_rawData": "[循环引用]",
+  "rtt": 46
+}
+异步: 是
+调用ID: call_1796266005350_w9o91lir8
+
+记录 #4:
+----------------------------------------
+时间: 2026/12/3 10:46:44
+服务: ClubService
+方法: getTargetTeam
+参数: [{"targetId":394838631}]
+结果:
+{
+  "_raw": {
+    "seq": 84,
+    "ack": 0,
+    "time": 1796266005791,
+    "resp": 82,
+    "cmd": "club_gettargetteamresp",
+    "body": {
+      "roleBattleTeam": {
+        "role": {
+          "roleId": 394838631,
+          "name": "流浪猫ᦗ风语",
+          "headImg": "https://thirdwx.qlogo.cn/mmopen/vi_32/DYAIOgq83erODqgwuRWtSlg6UXga3cZicHoPT8nRW8njAdRWVIxW9HNicZz9RS51KJhKBq1OEDCiawn09iceH9oE6w/132",
+          "power": 5405605189
+        },
+        "battleTeam": {
+          "0": {
+            "heroId": 116,
+            "level": 750,
+            "star": 24,
+            "power": 269630858,
+            "useSkin": -1,
+            "hp": 1011804753,
+            "redQuenchCnt": 0,
+            "enchantCnt": 0,
+            "enchantGroupCnt": 0
+          },
+          "1": {
+            "heroId": 108,
+            "level": 6000,
+            "star": 24,
+            "power": 782253419,
+            "useSkin": 10801,
+            "hp": 2797611469,
+            "redQuenchCnt": 0,
+            "enchantCnt": 0,
+            "enchantGroupCnt": 0
+          },
+          "2": {
+            "heroId": 104,
+            "level": 6000,
+            "star": 30,
+            "power": 1228686581,
+            "useSkin": 10401,
+            "hp": 3973420935,
+            "redQuenchCnt": 0,
+            "enchantCnt": 0,
+            "enchantGroupCnt": 0
+          },
+          "3": {
+            "heroId": 107,
+            "level": 6000,
+            "star": 30,
+            "power": 1822795500,
+            "useSkin": 10701,
+            "hp": 4907223031,
+            "redQuenchCnt": 5,
+            "enchantCnt": 0,
+            "enchantGroupCnt": 0
+          },
+          "4": {
+            "heroId": 106,
+            "level": 6000,
+            "star": 30,
+            "power": 1302238831,
+            "useSkin": 10601,
+            "hp": 4421205284,
+            "redQuenchCnt": 3,
+            "enchantCnt": 0,
+            "enchantGroupCnt": 0
+          }
+        }
+      }
+    },
+    "_note": "body已使用rawData解码"
+  },
+  "_rawData": "[循环引用]",
+  "rtt": 27
+}
+异步: 是
+调用ID: call_1796266004563_vdqdbl2bk
+
+记录 #5:
+----------------------------------------
+时间: 2026/12/3 10:46:19
+服务: ClubService
+方法: getInfo
+参数: [{}]
+结果:
+{
+  "_raw": {
+    "seq": 83,
+    "ack": 80,
+    "time": 1796265980302,
+    "resp": 81,
+    "cmd": "club_getinforesp",
+    "body": {
+      "club": {
+        "legionId": 6482066,
+        "power": 337084196329,
+        "phase": "261130",
+        "dan": 4,
+        "lastDan": 5,
+        "weekScore": 526,
+        "dayScore": 20,
+        "scoreMap": {
+          "2": 264,
+          "3": 242,
+          "4": 20
+        },
+        "members": {
+          "1": {
+            "roleId": 111573257,
+            "name": "锦衣知鱼",
+            "headImg": "https://thirdwx.qlogo.cn/mmopen/vi_32/PiajxSqBRaELdUqnOXznCJglsbfA9rkAcmY7xyzGqpzvJ5dqQqYMJOWtxAMPeO691Zfjnia1zwwgn0wY331954jyggMw4XggnY7k5hSYFrkqgD4XNgDGUwQQ/132",
+            "score": 18,
+            "lordSkinId": 2,
+            "petId": 603,
+            "petEvo": 0,
+            "defeated": false,
+            "failCnt": 0,
+            "challengeCnt": 0,
+            "mirror": false
+          },
+          "2": {
+            "roleId": 175153809,
+            "name": "阿林109",
+            "headImg": "https://thirdwx.qlogo.cn/mmopen/vi_32/YKftaheMscich8GVKiag06cq8QMAhRrmjpcolKJRMf9TeVmLI6vdKpgtCSPeFb2jictBsqUHU4VoCc69tLDsOq8Ew/132",
+            "score": 15,
+            "lordSkinId": 1,
+            "petId": 603,
+            "petEvo": 0,
+            "defeated": false,
+            "failCnt": 0,
+            "challengeCnt": 0,
+            "mirror": false
+          },
+          "3": {
+            "roleId": 111571254,
+            "name": "你林哥",
+            "headImg": "https://thirdwx.qlogo.cn/mmopen/vi_32/Q0j4TwGTfTL8T6X5gicCP0QJj7RoY3S6XBSxcWOHxWzSOtFOrZhvOZEIfFwK0rq945yNhBhxrGTGtxiarJCdCFLg/132",
+            "score": 22,
+            "lordSkinId": 1,
+            "petId": 601,
+            "petEvo": 0,
+            "defeated": false,
+            "failCnt": 0,
+            "challengeCnt": 0,
+            "mirror": false
+          },
+          "4": {
+            "roleId": 111582820,
+            "name": "神州丶相符",
+            "headImg": "https://thirdwx.qlogo.cn/mmopen/vi_32/H1GOv5KTD4x0x61Niao2hJGD6xefwibVmicntHDMbTLLj1qtVxPVYvVFWHB6yqu53acYhLCwHhQkR63fkPSWdtxQu5TVMwwsrUHLTcGcUaZCP8/132",
+            "score": 19,
+            "lordSkinId": 1,
+            "petId": 601,
+            "petEvo": 0,
+            "defeated": false,
+            "failCnt": 0,
+            "challengeCnt": 0,
+            "mirror": false
+          },
+          "5": {
+            "roleId": 115082791,
+            "name": "机✨赵云",
+            "headImg": "https://mars-face.hortorgames.com/xxz-xyzw-head-img/release/115082791/1759452435.jpg",
+            "score": 19,
+            "lordSkinId": 1,
+            "petId": 602,
+            "petEvo": 0,
+            "defeated": false,
+            "failCnt": 0,
+            "challengeCnt": 0,
+            "mirror": false
+          },
+          "6": {
+            "roleId": 111571123,
+            "name": "锦衣、宇峯",
+            "headImg": "https://thirdwx.qlogo.cn/mmopen/vi_32/PiajxSqBRaELjQf4jNdNCBgIib4PJhTT36agW6lKlHFchz0XQbGgxI81IYyaobuXIkWial745WIic9dFt7EV044vndlTm7t7h3iaibcMphvsUib06vZOPFtiaViaFbA/132",
+            "score": 30,
+            "lordSkinId": 1,
+            "petId": 503,
+            "petEvo": 0,
+            "defeated": false,
+            "failCnt": 0,
+            "challengeCnt": 0,
+            "mirror": false
+          },
+          "7": {
+            "roleId": 518348052,
+            "name": "西典",
+            "headImg": "https://mars-face.hortorgames.com/xxz-xyzw-head-img/release/518348052/1729521575.jpg",
+            "score": 29,
+            "lordSkinId": 0,
+            "petId": 703,
+            "petEvo": 0,
+            "defeated": false,
+            "failCnt": 0,
+            "challengeCnt": 0,
+            "mirror": false
+          },
+          "8": {
+            "roleId": 453028474,
+            "name": "神舟丶小布",
+            "headImg": "https://thirdwx.qlogo.cn/mmopen/vi_32/p10DkNBFPiaQ465SmZrODSZsrqNiaGFuBGE9ibYgLLrWsoFE4qEQdxJWsoicXvYhiakscC4Rmd4O4YxUEBxzW90WzgZWq4xEfjVd8Y4koszvTicQ8/132",
+            "score": 0,
+            "lordSkinId": 1,
+            "petId": 502,
+            "petEvo": 0,
+            "defeated": false,
+            "failCnt": 0,
+            "challengeCnt": 0,
+            "mirror": false
+          },
+          "9": {
+            "roleId": 586288104,
+            "name": "相符5",
+            "headImg": "https://thirdwx.qlogo.cn/mmopen/vi_32/a5398mWDbeS5f20YyML7Kib6xTI3pDNcvlgVSzpnlnG1x5dxwmWMytGNBvHJrGbFznpXXNrjwyfH1IrfIIOaOIDnY8cZiawibEmtcdic7Bu2R4I/132",
+            "score": 18,
+            "lordSkinId": 0,
+            "petId": 602,
+            "petEvo": 0,
+            "defeated": false,
+            "failCnt": 0,
+            "challengeCnt": 0,
+            "mirror": false
+          },
+          "10": {
+            "roleId": 199148453,
+            "name": "关小涩",
+            "headImg": "https://thirdwx.qlogo.cn/mmopen/vi_32/Q3auHgzwzM70r0D6iaKiaHdRu4DGQhamMBKFeFJOK99f7ZXgDuMDjwB0hSQzhXg9CY8JiaNDo6BuSVU8FFuIvydTw/132",
+            "score": 16,
+            "lordSkinId": 2,
+            "petId": 604,
+            "petEvo": 0,
+            "defeated": false,
+            "failCnt": 0,
+            "challengeCnt": 0,
+            "mirror": false
+          },
+          "11": {
+            "roleId": 111580628,
+            "name": "锦衣•  德威",
+            "headImg": "https://thirdwx.qlogo.cn/mmopen/vi_32/DYAIOgq83eqVibbIVpnJCClC3J1eVfOdAk09ZEnfThsrhPZHdugIvHDDjibAibX5hkdS0dnxuWlNjVFXtYSYKnBhg/132",
+            "score": 17,
+            "lordSkinId": 1,
+            "petId": 602,
+            "petEvo": 0,
+            "defeated": false,
+            "failCnt": 4,
+            "challengeCnt": 5,
+            "mirror": false
+          },
+          "12": {
+            "roleId": 111579959,
+            "name": "锦衣·清泽",
+            "headImg": "https://p26.douyinpic.com/aweme/100x100/aweme-avatar/tos-cn-i-0813c001_osIeUCyArcWpj09lzAENZUfCbAACDgNMhaAAgm.jpeg?from=3782654143",
+            "score": 15,
+            "lordSkinId": 2,
+            "petId": 602,
+            "petEvo": 0,
+            "defeated": true,
+            "failCnt": 4,
+            "challengeCnt": 9,
+            "mirror": false
+          },
+          "13": {
+            "roleId": 111579733,
+            "name": "锦衣•长街",
+            "headImg": "https://thirdwx.qlogo.cn/mmopen/vi_32/Q0j4TwGTfTI15MbfOh4IVcvG1hGhhfqeNicUticvazRpM7aD0YPJLHVJShakIFR1OvOlEJFp5MSQaRkMRsia7qQ9w/132",
+            "score": 14,
+            "lordSkinId": 1,
+            "petId": 601,
+            "petEvo": 0,
+            "defeated": true,
+            "failCnt": 3,
+            "challengeCnt": 8,
+            "mirror": false
+          },
+          "14": {
+            "roleId": 638647392,
+            "name": "神州、南良",
+            "headImg": "https://thirdwx.qlogo.cn/mmopen/vi_32/CED6Q8VjibXaWT3I0iaJKPO6WHClWe2WaEBAWDLJ0kicOicKFT9jGvNsgxpgye6NZH5HQmwKJDxv8gVexLe1rafX5A/132",
+            "score": 16,
+            "lordSkinId": 0,
+            "petId": 602,
+            "petEvo": 0,
+            "defeated": true,
+            "failCnt": 3,
+            "challengeCnt": 8,
+            "mirror": false
+          },
+          "15": {
+            "roleId": 440165515,
+            "name": "等风后山",
+            "headImg": "https://thirdwx.qlogo.cn/mmopen/vi_32/3iaAd4cyicyNAE8v1oASUJGtfpkF3W8jRcvhbibqdPU2vS2iauf1ddr8JbY55JsRicWTuEnfLSUJtPDEXWXRWibUYF1Q/132",
+            "score": 20,
+            "lordSkinId": 0,
+            "petId": 502,
+            "petEvo": 0,
+            "defeated": true,
+            "failCnt": 5,
+            "challengeCnt": 10,
+            "mirror": false
+          },
+          "16": {
+            "roleId": 636922458,
+            "name": "黯涩HE72",
+            "headImg": "https://thirdwx.qlogo.cn/mmopen/vi_32/Q3auHgzwzM70r0D6iaKiaHdRu4DGQhamMBKFeFJOK99f7ZXgDuMDjwB0hSQzhXg9CY8JiaNDo6BuSVU8FFuIvydTw/132",
+            "score": 17,
+            "lordSkinId": 0,
+            "petId": 602,
+            "petEvo": 0,
+            "defeated": true,
+            "failCnt": 1,
+            "challengeCnt": 6,
+            "mirror": false
+          },
+          "17": {
+            "roleId": 438251658,
+            "name": "相符44-2",
+            "headImg": "https://thirdwx.qlogo.cn/mmopen/vi_32/DYAIOgq83erZ8zgvv1MIGK0ibia5gF4pYs2zLc5qJ2jjDdnQGuHM5lGI4mv9YLHB7YIbj77DK9CSUj2Hick4a5RBQ/132",
+            "score": 20,
+            "lordSkinId": 0,
+            "petId": 502,
+            "petEvo": 0,
+            "defeated": false,
+            "failCnt": 1,
+            "challengeCnt": 2,
+            "mirror": false
+          },
+          "18": {
+            "roleId": 115782542,
+            "name": "相符典",
+            "headImg": "https://mars-face.hortorgames.com/xxz-xyzw-head-img/release/115782542/1759452320.jpg",
+            "score": 17,
+            "lordSkinId": 0,
+            "petId": 604,
+            "petEvo": 0,
+            "defeated": true,
+            "failCnt": 7,
+            "challengeCnt": 12,
+            "mirror": false
+          },
+          "19": {
+            "roleId": 440406840,
+            "name": "黯涩HE93",
+            "headImg": "https://thirdwx.qlogo.cn/mmopen/vi_32/Q3auHgzwzM70r0D6iaKiaHdRu4DGQhamMBKFeFJOK99f7ZXgDuMDjwB0hSQzhXg9CY8JiaNDo6BuSVU8FFuIvydTw/132",
+            "score": 18,
+            "lordSkinId": 0,
+            "petId": 603,
+            "petEvo": 0,
+            "defeated": false,
+            "failCnt": 1,
+            "challengeCnt": 1,
+            "mirror": false
+          },
+          "20": {
+            "roleId": 590289605,
+            "name": "月光布",
+            "headImg": "https://mars-face.hortorgames.com/xxz-xyzw-head-img/release/590289605/1740406019.jpg",
+            "score": 19,
+            "lordSkinId": 0,
+            "petId": 503,
+            "petEvo": 0,
+            "defeated": false,
+            "failCnt": 2,
+            "challengeCnt": 4,
+            "mirror": false
+          },
+          "21": {
+            "roleId": 586291010,
+            "name": "☁️微相符",
+            "headImg": "https://thirdwx.qlogo.cn/mmopen/vi_32/a5398mWDbeS5f20YyML7Kib6xTI3pDNcvlgVSzpnlnG1x5dxwmWMytGNBvHJrGbFznpXXNrjwyfH1IrfIIOaOIDnY8cZiawibEmtcdic7Bu2R4I/132",
+            "score": 19,
+            "lordSkinId": 0,
+            "petId": 503,
+            "petEvo": 0,
+            "defeated": false,
+            "failCnt": 0,
+            "challengeCnt": 0,
+            "mirror": false
+          },
+          "22": {
+            "roleId": 586281307,
+            "name": "相符4",
+            "headImg": "https://thirdwx.qlogo.cn/mmopen/vi_32/a5398mWDbeS5f20YyML7Kib6xTI3pDNcvlgVSzpnlnG1x5dxwmWMytGNBvHJrGbFznpXXNrjwyfH1IrfIIOaOIDnY8cZiawibEmtcdic7Bu2R4I/132",
+            "score": 18,
+            "lordSkinId": 2,
+            "petId": 602,
+            "petEvo": 0,
+            "defeated": false,
+            "failCnt": 0,
+            "challengeCnt": 0,
+            "mirror": false
+          },
+          "23": {
+            "roleId": 112013806,
+            "name": "神州丶麦芒",
+            "headImg": "https://thirdwx.qlogo.cn/mmopen/vi_32/PiajxSqBRaEJCzIGqMu02icRwpicV888F5WQj15fkibzEeS8JNXkZJjdIyPGPQVFia81B3zaPkmyGlmgIZTNczAkIdQ/132",
+            "score": 15,
+            "lordSkinId": 2,
+            "petId": 602,
+            "petEvo": 0,
+            "defeated": false,
+            "failCnt": 0,
+            "challengeCnt": 0,
+            "mirror": false
+          },
+          "24": {
+            "roleId": 112010943,
+            "name": "神州、小男孩",
+            "headImg": "https://thirdwx.qlogo.cn/mmopen/vi_32/icDnibD0rJTZCOehZdodwSSeUqbbg5r5n23k3sIbTBvElUV0kESTzbHrE0BfgsBhtiaPp2umRWDLWrs3GaKvLC4Lw/132",
+            "score": 18,
+            "lordSkinId": 1,
+            "petId": 604,
+            "petEvo": 0,
+            "defeated": false,
+            "failCnt": 0,
+            "challengeCnt": 0,
+            "mirror": false
+          },
+          "25": {
+            "roleId": 597010243,
+            "name": "暗涩HE71",
+            "headImg": "",
+            "score": 16,
+            "lordSkinId": 0,
+            "petId": 602,
+            "petEvo": 0,
+            "defeated": false,
+            "failCnt": 0,
+            "challengeCnt": 0,
+            "mirror": false
+          },
+          "26": {
+            "roleId": 460360718,
+            "name": "相符44-3",
+            "headImg": "https://thirdwx.qlogo.cn/mmopen/vi_32/DYAIOgq83erZ8zgvv1MIGK0ibia5gF4pYs2zLc5qJ2jjDdnQGuHM5lGI4mv9YLHB7YIbj77DK9CSUj2Hick4a5RBQ/132",
+            "score": 17,
+            "lordSkinId": 0,
+            "petId": 503,
+            "petEvo": 0,
+            "defeated": false,
+            "failCnt": 0,
+            "challengeCnt": 0,
+            "mirror": false
+          },
+          "27": {
+            "roleId": 115733271,
+            "name": "相符44-1",
+            "headImg": "https://thirdwx.qlogo.cn/mmopen/vi_32/DYAIOgq83erZ8zgvv1MIGK0ibia5gF4pYs2zLc5qJ2jjDdnQGuHM5lGI4mv9YLHB7YIbj77DK9CSUj2Hick4a5RBQ/132",
+            "score": 16,
+            "lordSkinId": 0,
+            "petId": 501,
+            "petEvo": 0,
+            "defeated": false,
+            "failCnt": 0,
+            "challengeCnt": 0,
+            "mirror": false
+          },
+          "28": {
+            "roleId": 363165230,
+            "name": "关丶羽生",
+            "headImg": "https://thirdwx.qlogo.cn/mmopen/vi_32/iaxgvyIjNFomaMibFl2E9QeUuT9icmcQrpwianJIwKZZ45NTVyjIDv0v9B02I01pjib2X1dE6fIJhd5B1V9Lj0TSCFg/132",
+            "score": 14,
+            "lordSkinId": 1,
+            "petId": 602,
+            "petEvo": 0,
+            "defeated": false,
+            "failCnt": 0,
+            "challengeCnt": 0,
+            "mirror": false
+          },
+          "29": {
+            "roleId": 460348782,
+            "name": "相符43-3",
+            "headImg": "https://thirdwx.qlogo.cn/mmopen/vi_32/DYAIOgq83erZ8zgvv1MIGK0ibia5gF4pYs2zLc5qJ2jjDdnQGuHM5lGI4mv9YLHB7YIbj77DK9CSUj2Hick4a5RBQ/132",
+            "score": 15,
+            "lordSkinId": 0,
+            "petId": 603,
+            "petEvo": 0,
+            "defeated": false,
+            "failCnt": 0,
+            "challengeCnt": 0,
+            "mirror": false
+          },
+          "30": {
+            "roleId": 115719789,
+            "name": "相符43-1",
+            "headImg": "https://thirdwx.qlogo.cn/mmopen/vi_32/DYAIOgq83erZ8zgvv1MIGK0ibia5gF4pYs2zLc5qJ2jjDdnQGuHM5lGI4mv9YLHB7YIbj77DK9CSUj2Hick4a5RBQ/132",
+            "score": 19,
+            "lordSkinId": 0,
+            "petId": 502,
+            "petEvo": 0,
+            "defeated": false,
+            "failCnt": 0,
+            "challengeCnt": 0,
+            "mirror": false
+          }
+        },
+        "oppoMap": {
+          "2": {
+            "legionId": 4859893,
+            "viewId": 8833,
+            "logo": "https://thirdwx.qlogo.cn/mmopen/vi_32/PiajxSqBRaEKy6jcrd1iafS928jNjyU3NWO51qHvGdt7DF9W0PI3ziacSUrf4SXiavABeaSjbg4ibBx4SMwYfZFHU1a4C2kbvEoH2KE4GItKMfYZmpZL3ibsorfQ/132",
+            "name": "乃大可柔",
+            "power": 82351819692,
+            "mirror": false,
+            "dayScore": 0,
+            "defenders": {
+              "1": {
+                "roleId": 656214022,
+                "name": "小超",
+                "headImg": "https://thirdwx.qlogo.cn/mmopen/vi_32/DYAIOgq83eqWGSiax2EddjjMds5egV7ToRsPIibtQBjibZtMmdGSLPnxOsziaO01j4oWNkcqHia5Vg612RD7Od4sQHg/132",
+                "score": 0,
+                "lordSkinId": 2,
+                "petId": 0,
+                "petEvo": 0,
+                "defeated": true,
+                "failCnt": 0,
+                "challengeCnt": 5,
+                "mirror": false
+              },
+              "2": {
+                "roleId": 706101366,
+                "name": "8936-1",
+                "headImg": "https://thirdwx.qlogo.cn/mmopen/vi_32/JROBWMWVIfhkcfwD7UFC6lvbVdbJ4Pibmbzc0YzmPDUPQWw69coiaYTE88ibjdRPCchpBh198VGVJCAiauUJ7sLPh5CL1EslGBOfPkFwib6DiaibKE/132",
+                "score": 0,
+                "lordSkinId": 0,
+                "petId": 504,
+                "petEvo": 0,
+                "defeated": true,
+                "failCnt": 0,
+                "challengeCnt": 5,
+                "mirror": false
+              },
+              "3": {
+                "roleId": 706101993,
+                "name": "8984-2",
+                "headImg": "https://thirdwx.qlogo.cn/mmopen/vi_32/JROBWMWVIfhkcfwD7UFC6lvbVdbJ4Pibmbzc0YzmPDUPQWw69coiaYTE88ibjdRPCchpBh198VGVJCAiauUJ7sLPh5CL1EslGBOfPkFwib6DiaibKE/132",
+                "score": 0,
+                "lordSkinId": 0,
+                "petId": 503,
+                "petEvo": 0,
+                "defeated": false,
+                "failCnt": 1,
+                "challengeCnt": 3,
+                "mirror": false
+              },
+              "4": {
+                "roleId": 706101732,
+                "name": "8970-1",
+                "headImg": "https://thirdwx.qlogo.cn/mmopen/vi_32/JROBWMWVIfhkcfwD7UFC6lvbVdbJ4Pibmbzc0YzmPDUPQWw69coiaYTE88ibjdRPCchpBh198VGVJCAiauUJ7sLPh5CL1EslGBOfPkFwib6DiaibKE/132",
+                "score": 0,
+                "lordSkinId": 0,
+                "petId": 603,
+                "petEvo": 0,
+                "defeated": true,
+                "failCnt": 0,
+                "challengeCnt": 5,
+                "mirror": false
+              },
+              "5": {
+                "roleId": 706099240,
+                "name": "⑧⑨①②-2",
+                "headImg": "https://thirdwx.qlogo.cn/mmopen/vi_32/JROBWMWVIfhkcfwD7UFC6lvbVdbJ4Pibmbzc0YzmPDUPQWw69coiaYTE88ibjdRPCchpBh198VGVJCAiauUJ7sLPh5CL1EslGBOfPkFwib6DiaibKE/132",
+                "score": 0,
+                "lordSkinId": 0,
+                "petId": 604,
+                "petEvo": 0,
+                "defeated": true,
+                "failCnt": 0,
+                "challengeCnt": 5,
+                "mirror": false
+              },
+              "6": {
+                "roleId": 706099064,
+                "name": "⑧⑨①②-1",
+                "headImg": "https://thirdwx.qlogo.cn/mmopen/vi_32/JROBWMWVIfhkcfwD7UFC6lvbVdbJ4Pibmbzc0YzmPDUPQWw69coiaYTE88ibjdRPCchpBh198VGVJCAiauUJ7sLPh5CL1EslGBOfPkFwib6DiaibKE/132",
+                "score": 0,
+                "lordSkinId": 0,
+                "petId": 602,
+                "petEvo": 0,
+                "defeated": true,
+                "failCnt": 0,
+                "challengeCnt": 5,
+                "mirror": false
+              },
+              "7": {
+                "roleId": 674119018,
+                "name": "工具人2",
+                "headImg": "https://p11.douyinpic.com/aweme/100x100/aweme-avatar/mosaic-legacy_26d80000359f4f28efc0a.jpeg?from=4010531038",
+                "score": 0,
+                "lordSkinId": 0,
+                "petId": 0,
+                "petEvo": 0,
+                "defeated": true,
+                "failCnt": 0,
+                "challengeCnt": 5,
+                "mirror": false
+              },
+              "8": {
+                "roleId": 706101413,
+                "name": "8936-2",
+                "headImg": "https://thirdwx.qlogo.cn/mmopen/vi_32/JROBWMWVIfhkcfwD7UFC6lvbVdbJ4Pibmbzc0YzmPDUPQWw69coiaYTE88ibjdRPCchpBh198VGVJCAiauUJ7sLPh5CL1EslGBOfPkFwib6DiaibKE/132",
+                "score": 0,
+                "lordSkinId": 0,
+                "petId": 603,
+                "petEvo": 0,
+                "defeated": true,
+                "failCnt": 0,
+                "challengeCnt": 5,
+                "mirror": false
+              },
+              "9": {
+                "roleId": 235109815,
+                "name": "小号7",
+                "headImg": "",
+                "score": 0,
+                "lordSkinId": 0,
+                "petId": 0,
+                "petEvo": 0,
+                "defeated": true,
+                "failCnt": 0,
+                "challengeCnt": 5,
+                "mirror": false
+              },
+              "10": {
+                "roleId": 235212499,
+                "name": "柔管来了",
+                "headImg": "",
+                "score": 0,
+                "lordSkinId": 0,
+                "petId": 0,
+                "petEvo": 0,
+                "defeated": true,
+                "failCnt": 0,
+                "challengeCnt": 5,
+                "mirror": false
+              },
+              "11": {
+                "roleId": 673766912,
+                "name": "刨地3",
+                "headImg": "",
+                "score": 0,
+                "lordSkinId": 0,
+                "petId": 0,
+                "petEvo": 0,
+                "defeated": true,
+                "failCnt": 0,
+                "challengeCnt": 5,
+                "mirror": false
+              },
+              "12": {
+                "roleId": 706101692,
+                "name": "8954-2",
+                "headImg": "https://thirdwx.qlogo.cn/mmopen/vi_32/JROBWMWVIfhkcfwD7UFC6lvbVdbJ4Pibmbzc0YzmPDUPQWw69coiaYTE88ibjdRPCchpBh198VGVJCAiauUJ7sLPh5CL1EslGBOfPkFwib6DiaibKE/132",
+                "score": 0,
+                "lordSkinId": 0,
+                "petId": 602,
+                "petEvo": 0,
+                "defeated": true,
+                "failCnt": 0,
+                "challengeCnt": 5,
+                "mirror": false
+              },
+              "13": {
+                "roleId": 706101957,
+                "name": "8984-1",
+                "headImg": "https://thirdwx.qlogo.cn/mmopen/vi_32/JROBWMWVIfhkcfwD7UFC6lvbVdbJ4Pibmbzc0YzmPDUPQWw69coiaYTE88ibjdRPCchpBh198VGVJCAiauUJ7sLPh5CL1EslGBOfPkFwib6DiaibKE/132",
+                "score": 0,
+                "lordSkinId": 0,
+                "petId": 503,
+                "petEvo": 0,
+                "defeated": true,
+                "failCnt": 0,
+                "challengeCnt": 5,
+                "mirror": false
+              },
+              "14": {
+                "roleId": 706100524,
+                "name": "⑧⑨①⑧-1",
+                "headImg": "https://mars-face.hortorgames.com/xxz-xyzw-head-img/release/706100524/1788159727.jpg",
+                "score": 0,
+                "lordSkinId": 0,
+                "petId": 601,
+                "petEvo": 0,
+                "defeated": true,
+                "failCnt": 0,
+                "challengeCnt": 5,
+                "mirror": false
+              },
+              "15": {
+                "roleId": 236470480,
+                "name": "年管⁸⁹¹⁷",
+                "headImg": "",
+                "score": 0,
+                "lordSkinId": 0,
+                "petId": 0,
+                "petEvo": 0,
+                "defeated": true,
+                "failCnt": 0,
+                "challengeCnt": 5,
+                "mirror": false
+              },
+              "16": {
+                "roleId": 380961950,
+                "name": "非责",
+                "headImg": "https://thirdwx.qlogo.cn/mmopen/vi_32/MOeLTUxryxtuUnmgf5WpJ0Jd8niclmLKGg3O4WnYN5pPZqrHDDyJ0YVwZa0oHhAqTXrxqiaJZhte3obZe5rWNPEA/132",
+                "score": 0,
+                "lordSkinId": 0,
+                "petId": 0,
+                "petEvo": 0,
+                "defeated": true,
+                "failCnt": 0,
+                "challengeCnt": 5,
+                "mirror": false
+              },
+              "17": {
+                "roleId": 455385270,
+                "name": "佘",
+                "headImg": "https://thirdwx.qlogo.cn/mmopen/vi_32/mxZFWkOAV3SSicQElnICx4CjqRoNuPEwk0gywFVSibfFy1OIe8IewkETZDseiaicoZicSQ7LENzuvUgYialz0IvgKMQQ/132",
+                "score": 0,
+                "lordSkinId": 0,
+                "petId": 0,
+                "petEvo": 0,
+                "defeated": false,
+                "failCnt": 0,
+                "challengeCnt": 4,
+                "mirror": false
+              },
+              "18": {
+                "roleId": 672493417,
+                "name": "8954",
+                "headImg": "https://thirdwx.qlogo.cn/mmopen/vi_32/DYAIOgq83eqWqRRibDGHpLXdzT7bK1dQVPws0bVUZYvBYxthHuiaian2b94fVWuiaqHEsbwhNfRQksNTTia6C21wl5g/132",
+                "score": 0,
+                "lordSkinId": 0,
+                "petId": 604,
+                "petEvo": 0,
+                "defeated": false,
+                "failCnt": 0,
+                "challengeCnt": 4,
+                "mirror": false
+              },
+              "19": {
+                "roleId": 656214022,
+                "name": "小超",
+                "headImg": "https://thirdwx.qlogo.cn/mmopen/vi_32/DYAIOgq83eqWGSiax2EddjjMds5egV7ToRsPIibtQBjibZtMmdGSLPnxOsziaO01j4oWNkcqHia5Vg612RD7Od4sQHg/132",
+                "score": 0,
+                "lordSkinId": 2,
+                "petId": 0,
+                "petEvo": 0,
+                "defeated": false,
+                "failCnt": 0,
+                "challengeCnt": 2,
+                "mirror": true
+              },
+              "20": {
+                "roleId": 706099240,
+                "name": "⑧⑨①②-2",
+                "headImg": "https://thirdwx.qlogo.cn/mmopen/vi_32/JROBWMWVIfhkcfwD7UFC6lvbVdbJ4Pibmbzc0YzmPDUPQWw69coiaYTE88ibjdRPCchpBh198VGVJCAiauUJ7sLPh5CL1EslGBOfPkFwib6DiaibKE/132",
+                "score": 0,
+                "lordSkinId": 0,
+                "petId": 604,
+                "petEvo": 0,
+                "defeated": false,
+                "failCnt": 0,
+                "challengeCnt": 0,
+                "mirror": true
+              },
+              "21": {
+                "roleId": 706099064,
+                "name": "⑧⑨①②-1",
+                "headImg": "https://thirdwx.qlogo.cn/mmopen/vi_32/JROBWMWVIfhkcfwD7UFC6lvbVdbJ4Pibmbzc0YzmPDUPQWw69coiaYTE88ibjdRPCchpBh198VGVJCAiauUJ7sLPh5CL1EslGBOfPkFwib6DiaibKE/132",
+                "score": 0,
+                "lordSkinId": 0,
+                "petId": 602,
+                "petEvo": 0,
+                "defeated": false,
+                "failCnt": 0,
+                "challengeCnt": 0,
+                "mirror": true
+              },
+              "22": {
+                "roleId": 706100583,
+                "name": "⑧⑨①⑧-2",
+                "headImg": "https://mars-face.hortorgames.com/xxz-xyzw-head-img/release/706100583/1788159801.jpg",
+                "score": 0,
+                "lordSkinId": 0,
+                "petId": 602,
+                "petEvo": 0,
+                "defeated": false,
+                "failCnt": 0,
+                "challengeCnt": 0,
+                "mirror": false
+              },
+              "23": {
+                "roleId": 706101774,
+                "name": "8970-2",
+                "headImg": "https://thirdwx.qlogo.cn/mmopen/vi_32/JROBWMWVIfhkcfwD7UFC6lvbVdbJ4Pibmbzc0YzmPDUPQWw69coiaYTE88ibjdRPCchpBh198VGVJCAiauUJ7sLPh5CL1EslGBOfPkFwib6DiaibKE/132",
+                "score": 0,
+                "lordSkinId": 0,
+                "petId": 601,
+                "petEvo": 0,
+                "defeated": false,
+                "failCnt": 0,
+                "challengeCnt": 0,
+                "mirror": false
+              },
+              "24": {
+                "roleId": 706097334,
+                "name": "8906-2",
+                "headImg": "https://thirdwx.qlogo.cn/mmopen/vi_32/JROBWMWVIfhkcfwD7UFC6lvbVdbJ4Pibmbzc0YzmPDUPQWw69coiaYTE88ibjdRPCchpBh198VGVJCAiauUJ7sLPh5CL1EslGBOfPkFwib6DiaibKE/132",
+                "score": 0,
+                "lordSkinId": 0,
+                "petId": 501,
+                "petEvo": 0,
+                "defeated": false,
+                "failCnt": 0,
+                "challengeCnt": 0,
+                "mirror": false
+              },
+              "25": {
+                "roleId": 674119018,
+                "name": "工具人2",
+                "headImg": "https://p11.douyinpic.com/aweme/100x100/aweme-avatar/mosaic-legacy_26d80000359f4f28efc0a.jpeg?from=4010531038",
+                "score": 0,
+                "lordSkinId": 0,
+                "petId": 0,
+                "petEvo": 0,
+                "defeated": false,
+                "failCnt": 0,
+                "challengeCnt": 0,
+                "mirror": true
+              },
+              "26": {
+                "roleId": 235109815,
+                "name": "小号7",
+                "headImg": "",
+                "score": 0,
+                "lordSkinId": 0,
+                "petId": 0,
+                "petEvo": 0,
+                "defeated": false,
+                "failCnt": 0,
+                "challengeCnt": 0,
+                "mirror": true
+              },
+              "27": {
+                "roleId": 235212499,
+                "name": "柔管来了",
+                "headImg": "",
+                "score": 0,
+                "lordSkinId": 0,
+                "petId": 0,
+                "petEvo": 0,
+                "defeated": false,
+                "failCnt": 0,
+                "challengeCnt": 0,
+                "mirror": true
+              },
+              "28": {
+                "roleId": 706100322,
+                "name": "⑧⑨①⑦-1",
+                "headImg": "https://thirdwx.qlogo.cn/mmopen/vi_32/JROBWMWVIfhkcfwD7UFC6lvbVdbJ4Pibmbzc0YzmPDUPQWw69coiaYTE88ibjdRPCchpBh198VGVJCAiauUJ7sLPh5CL1EslGBOfPkFwib6DiaibKE/132",
+                "score": 0,
+                "lordSkinId": 0,
+                "petId": 504,
+                "petEvo": 0,
+                "defeated": false,
+                "failCnt": 0,
+                "challengeCnt": 0,
+                "mirror": false
+              },
+              "29": {
+                "roleId": 673766912,
+                "name": "刨地3",
+                "headImg": "",
+                "score": 0,
+                "lordSkinId": 0,
+                "petId": 0,
+                "petEvo": 0,
+                "defeated": false,
+                "failCnt": 0,
+                "challengeCnt": 0,
+                "mirror": true
+              },
+              "30": {
+                "roleId": 236470480,
+                "name": "年管⁸⁹¹⁷",
+                "headImg": "",
+                "score": 0,
+                "lordSkinId": 0,
+                "petId": 0,
+                "petEvo": 0,
+                "defeated": false,
+                "failCnt": 0,
+                "challengeCnt": 0,
+                "mirror": true
+              }
+            },
+            "scoreMap": {
+              "2": 66,
+              "3": 96,
+              "4": 108
+            }
+          },
+          "3": {
+            "legionId": 291149,
+            "viewId": 3813,
+            "logo": "https://mars-face.hortorgames.com/xxz-xyzw-head-img/release/517647441/1736128373.jpg",
+            "name": "☁️山河永安",
+            "power": 316071649407,
+            "mirror": false,
+            "dayScore": 0,
+            "defenders": {
+              "1": {
+                "roleId": 513867180,
+                "name": "倚楼听风雨",
+                "headImg": "https://mars-face.hortorgames.com/xxz-xyzw-head-img/release/513867180/1773466700.jpg",
+                "score": 0,
+                "lordSkinId": 2,
+                "petId": 604,
+                "petEvo": 0,
+                "defeated": false,
+                "failCnt": 2,
+                "challengeCnt": 4,
+                "mirror": false
+              },
+              "2": {
+                "roleId": 618724861,
+                "name": "将军",
+                "headImg": "https://mars-face.hortorgames.com/xxz-xyzw-head-img/release/618724861/1773452749.jpg",
+                "score": 0,
+                "lordSkinId": 2,
+                "petId": 501,
+                "petEvo": 0,
+                "defeated": false,
+                "failCnt": 2,
+                "challengeCnt": 2,
+                "mirror": false
+              },
+              "3": {
+                "roleId": 43201105,
+                "name": "沉淀十年",
+                "headImg": "https://mars-face.hortorgames.com/xxz-xyzw-head-img/release/43201105/1773454316.jpg",
+                "score": 0,
+                "lordSkinId": 1,
+                "petId": 601,
+                "petEvo": 0,
+                "defeated": false,
+                "failCnt": 2,
+                "challengeCnt": 4,
+                "mirror": false
+              },
+              "4": {
+                "roleId": 515129712,
+                "name": "麦克逢",
+                "headImg": "https://mars-face.hortorgames.com/xxz-xyzw-head-img/release/515129712/1773452834.jpg",
+                "score": 0,
+                "lordSkinId": 0,
+                "petId": 601,
+                "petEvo": 0,
+                "defeated": false,
+                "failCnt": 2,
+                "challengeCnt": 3,
+                "mirror": false
+              },
+              "5": {
+                "roleId": 43202586,
+                "name": "橙罐吸",
+                "headImg": "https://thirdwx.qlogo.cn/mmopen/vi_32/PiajxSqBRaEJl2XjdwuNjucNK6DSI1o0G44HZPc2OmoDuYZOAknjIHV0T5vLp49iaPGia1dKCCAGtjblQX5L8U4yhskjF69kUCYazmtUNDGQhH3iaNzuuibdq0A/132",
+                "score": 0,
+                "lordSkinId": 5120,
+                "petId": 702,
+                "petEvo": 0,
+                "defeated": false,
+                "failCnt": 2,
+                "challengeCnt": 2,
+                "mirror": false
+              },
+              "6": {
+                "roleId": 446718602,
+                "name": "72.",
+                "headImg": "https://thirdwx.qlogo.cn/mmopen/vi_32/PiajxSqBRaELibicUz0NVLuWYP9guO9Gr2bMlWrbXwH1Ghtia8qY9fS6DC11xOd8gxVwriblUwLMlS53OAvgPoSNEZxGniawhaREIA04V47kuLEzA14rnQjGZTug/132",
+                "score": 0,
+                "lordSkinId": 2,
+                "petId": 602,
+                "petEvo": 0,
+                "defeated": false,
+                "failCnt": 1,
+                "challengeCnt": 5,
+                "mirror": false
+              },
+              "7": {
+                "roleId": 43733510,
+                "name": "㞀.",
+                "headImg": "https://thirdqq.qlogo.cn/qqapp/1112173744/7D0C51237D39014EDB35E1206B3A5D06/100",
+                "score": 0,
+                "lordSkinId": 1,
+                "petId": 603,
+                "petEvo": 0,
+                "defeated": false,
+                "failCnt": 1,
+                "challengeCnt": 5,
+                "mirror": false
+              },
+              "8": {
+                "roleId": 551486243,
+                "name": "姜月初",
+                "headImg": "https://thirdwx.qlogo.cn/mmopen/vi_32/PiajxSqBRaEJEnsTqjXZbocLzhz1rXgF4JTZQHfpJTUfRVAuxRN1vRNrm9exY5jLwXDMXLibBFDKNdXerR8iaxIErCZRZe4XCsq5LiaD5KYiaW6gtRHkgmlAsyA/132",
+                "score": 0,
+                "lordSkinId": 2,
+                "petId": 601,
+                "petEvo": 0,
+                "defeated": false,
+                "failCnt": 2,
+                "challengeCnt": 3,
+                "mirror": false
+              },
+              "9": {
+                "roleId": 518440945,
+                "name": "断情斩仇",
+                "headImg": "https://mars-face.hortorgames.com/xxz-xyzw-head-img/release/518440945/1773452998.jpg",
+                "score": 0,
+                "lordSkinId": 2,
+                "petId": 604,
+                "petEvo": 0,
+                "defeated": false,
+                "failCnt": 2,
+                "challengeCnt": 5,
+                "mirror": false
+              },
+              "10": {
+                "roleId": 43198709,
+                "name": "ㅤ",
+                "headImg": "https://thirdwx.qlogo.cn/mmopen/vi_32/Q0j4TwGTfTIP175Jne10UMcjx6G8twzhztibH4Mew4ZFR77g2yl9RFalUQv9OzviczvupgpEoktj0HhYdwM0U0Zg/132",
+                "score": 0,
+                "lordSkinId": 0,
+                "petId": 604,
+                "petEvo": 0,
+                "defeated": false,
+                "failCnt": 2,
+                "challengeCnt": 3,
+                "mirror": false
+              },
+              "11": {
+                "roleId": 43696647,
+                "name": "沉淀到礼拜天",
+                "headImg": "https://thirdwx.qlogo.cn/mmopen/vi_32/ZmwQVoia1EJU663su0lMG4veFWlGoXYUNUWibvtJLsoszcDRicY2VAu7VkxE6fV3Kg6Ne10pVo6GWp7PNYsLiaCiaCW7SMXmLXJ40Aux4Z5dK1Ok/132",
+                "score": 0,
+                "lordSkinId": 1,
+                "petId": 602,
+                "petEvo": 0,
+                "defeated": false,
+                "failCnt": 2,
+                "challengeCnt": 2,
+                "mirror": false
+              },
+              "12": {
+                "roleId": 485893604,
+                "name": "百亿合力☁️",
+                "headImg": "https://mars-face.hortorgames.com/xxz-xyzw-head-img/release/485893604/1783391616.jpg",
+                "score": 0,
+                "lordSkinId": 2,
+                "petId": 602,
+                "petEvo": 0,
+                "defeated": false,
+                "failCnt": 2,
+                "challengeCnt": 2,
+                "mirror": false
+              },
+              "13": {
+                "roleId": 61674851,
+                "name": "呜啦啦",
+                "headImg": "https://mars-face.hortorgames.com/xxz-xyzw-head-img/release/61674851/1773457767.jpg",
+                "score": 0,
+                "lordSkinId": 1,
+                "petId": 0,
+                "petEvo": 0,
+                "defeated": false,
+                "failCnt": 2,
+                "challengeCnt": 3,
+                "mirror": false
+              },
+              "14": {
+                "roleId": 43195748,
+                "name": "还不给红宠？",
+                "headImg": "https://thirdwx.qlogo.cn/mmopen/vi_32/PiajxSqBRaEIQPTRkeB4H6V7mAqrC84APQA9ic4VhjN5X9ZYwykvYMShpXeQTfNYtl59vG296AtSNibFuQGhQ9dWoQXibG4RJhMaNayGNiacfpO6tnef3yGkAeA/132",
+                "score": 0,
+                "lordSkinId": 2,
+                "petId": 503,
+                "petEvo": 0,
+                "defeated": true,
+                "failCnt": 0,
+                "challengeCnt": 5,
+                "mirror": false
+              },
+              "15": {
+                "roleId": 504584117,
+                "name": "来条暴击",
+                "headImg": "https://mars-face.hortorgames.com/xxz-xyzw-head-img/release/504584117/1773452611.jpg",
+                "score": 0,
+                "lordSkinId": 2,
+                "petId": 604,
+                "petEvo": 0,
+                "defeated": false,
+                "failCnt": 2,
+                "challengeCnt": 2,
+                "mirror": false
+              },
+              "16": {
+                "roleId": 333226378,
+                "name": "七秒记忆☁️",
+                "headImg": "https://mars-face.hortorgames.com/xxz-xyzw-head-img/release/333226378/1773459983.jpg",
+                "score": 0,
+                "lordSkinId": 2,
+                "petId": 0,
+                "petEvo": 0,
+                "defeated": true,
+                "failCnt": 0,
+                "challengeCnt": 5,
+                "mirror": false
+              },
+              "17": {
+                "roleId": 253410650,
+                "name": "不予",
+                "headImg": "https://thirdwx.qlogo.cn/mmopen/vi_32/PiajxSqBRaELSoha9ibjk3PHnnpcvhYv8JicQbib3ticVWdeQHr1Pm96mz3iaM2lwicuO8PIOTMrs6ahsQcMULvDiacXgsTtRbAvnXkYxvTZAucHiacnAHk2Uu8XgEw/132",
+                "score": 0,
+                "lordSkinId": 0,
+                "petId": 602,
+                "petEvo": 0,
+                "defeated": true,
+                "failCnt": 0,
+                "challengeCnt": 5,
+                "mirror": false
+              },
+              "18": {
+                "roleId": 43135789,
+                "name": "关羽严父☁️",
+                "headImg": "https://mars-face.hortorgames.com/xxz-xyzw-head-img/release/43135789/1784548622.jpg",
+                "score": 0,
+                "lordSkinId": 2,
+                "petId": 0,
+                "petEvo": 0,
+                "defeated": false,
+                "failCnt": 2,
+                "challengeCnt": 2,
+                "mirror": false
+              },
+              "19": {
+                "roleId": 518532723,
+                "name": "琅琊太守",
+                "headImg": "https://thirdwx.qlogo.cn/mmopen/vi_32/PiajxSqBRaEJxWgbxl9IxsEOTSkwhiaopiaVM7thGxGMY1JeWWoF5NyF9nz1cdE27E4icAWpjRJZsqzxNC7d4fRuoMiayuJjchOTp0Fcm7TV5UWbAnulVyuqiaIw/132",
+                "score": 0,
+                "lordSkinId": 0,
+                "petId": 501,
+                "petEvo": 0,
+                "defeated": false,
+                "failCnt": 1,
+                "challengeCnt": 5,
+                "mirror": false
+              },
+              "20": {
+                "roleId": 688979141,
+                "name": "未来车头☁️",
+                "headImg": "https://mars-face.hortorgames.com/xxz-xyzw-head-img/release/688979141/1791966526.jpg",
+                "score": 0,
+                "lordSkinId": 0,
+                "petId": 0,
+                "petEvo": 0,
+                "defeated": true,
+                "failCnt": 0,
+                "challengeCnt": 5,
+                "mirror": false
+              },
+              "21": {
+                "roleId": 715621713,
+                "name": "随遇而安",
+                "headImg": "https://thirdwx.qlogo.cn/mmopen/vi_32/Q3auHgzwzM6c8Uo36YpQh3fic4uuZBUTL3zAm47ibW8o73JeaPB9vWEQHXiaQtZCiawCQ9tb5kTohAQrRGMicHXalEA/132",
+                "score": 0,
+                "lordSkinId": 0,
+                "petId": 503,
+                "petEvo": 0,
+                "defeated": true,
+                "failCnt": 0,
+                "challengeCnt": 5,
+                "mirror": false
+              },
+              "22": {
+                "roleId": 43769171,
+                "name": "长青",
+                "headImg": "https://thirdqq.qlogo.cn/qqapp/1112173744/F71005E1ECF161F23E9EB8A3080023A1/100",
+                "score": 0,
+                "lordSkinId": 2,
+                "petId": 601,
+                "petEvo": 0,
+                "defeated": false,
+                "failCnt": 2,
+                "challengeCnt": 4,
+                "mirror": false
+              },
+              "23": {
+                "roleId": 43745698,
+                "name": "菜的抠鼻",
+                "headImg": "https://thirdqq.qlogo.cn/qqapp/1112173744/1E5F712727E877F579A5C0725DA0341F/100",
+                "score": 0,
+                "lordSkinId": 2,
+                "petId": 604,
+                "petEvo": 0,
+                "defeated": false,
+                "failCnt": 1,
+                "challengeCnt": 5,
+                "mirror": false
+              },
+              "24": {
+                "roleId": 43155618,
+                "name": "来条减伤",
+                "headImg": "https://mars-face.hortorgames.com/xxz-xyzw-head-img/release/43155618/1773454702.jpg",
+                "score": 0,
+                "lordSkinId": 1,
+                "petId": 602,
+                "petEvo": 0,
+                "defeated": true,
+                "failCnt": 0,
+                "challengeCnt": 5,
+                "mirror": false
+              },
+              "25": {
+                "roleId": 43193743,
+                "name": "3813花1",
+                "headImg": "https://thirdwx.qlogo.cn/mmopen/vi_32/Q0j4TwGTfTK84xyzRypsXoNjtiacicwLVImUD2j0icTntQcgdH0VerNWhnTZJuHD2TkBvc9h7a3xmQHvOI6dUicEiaQ/132",
+                "score": 0,
+                "lordSkinId": 1,
+                "petId": 0,
+                "petEvo": 0,
+                "defeated": true,
+                "failCnt": 0,
+                "challengeCnt": 5,
+                "mirror": false
+              },
+              "26": {
+                "roleId": 270794011,
+                "name": "还不给金宠？",
+                "headImg": "https://thirdwx.qlogo.cn/mmopen/vi_32/PiajxSqBRaELSoha9ibjk3PHnnpcvhYv8JicQbib3ticVWdeQHr1Pm96mz3iaM2lwicuO8PZLNgA1CCzOvLlK4GLIzRLfHuLpeyBibofGu28hmqh0gtppdwtbPicolQ/132",
+                "score": 0,
+                "lordSkinId": 0,
+                "petId": 603,
+                "petEvo": 0,
+                "defeated": true,
+                "failCnt": 0,
+                "challengeCnt": 5,
+                "mirror": false
+              },
+              "27": {
+                "roleId": 517647441,
+                "name": "放坏的屁屁屁",
+                "headImg": "https://mars-face.hortorgames.com/xxz-xyzw-head-img/release/517647441/1773467368.jpg",
+                "score": 0,
+                "lordSkinId": 0,
+                "petId": 0,
+                "petEvo": 0,
+                "defeated": true,
+                "failCnt": 0,
+                "challengeCnt": 5,
+                "mirror": false
+              },
+              "28": {
+                "roleId": 504429533,
+                "name": "爆的就是车头",
+                "headImg": "https://thirdwx.qlogo.cn/mmopen/vi_32/nhS861gosl3CLiaJiag56ZGBb35WboygFeNzHrOZcZ8SFn3icemOBROmhNzODTz4YoRIQ1Zb6dMMsRvfEWKX1I6K68zvlBz5M7c7Ku9CAMlwlo/132",
+                "score": 0,
+                "lordSkinId": 2,
+                "petId": 601,
+                "petEvo": 0,
+                "defeated": false,
+                "failCnt": 1,
+                "challengeCnt": 4,
+                "mirror": false
+              },
+              "29": {
+                "roleId": 703393449,
+                "name": "专业车夫☁️",
+                "headImg": "https://mars-face.hortorgames.com/xxz-xyzw-head-img/release/703393449/1791966263.jpg",
+                "score": 0,
+                "lordSkinId": 0,
+                "petId": 0,
+                "petEvo": 0,
+                "defeated": true,
+                "failCnt": 0,
+                "challengeCnt": 5,
+                "mirror": false
+              },
+              "30": {
+                "roleId": 714546003,
+                "name": "刨克逢",
+                "headImg": "https://thirdwx.qlogo.cn/mmopen/vi_32/PiajxSqBRaEJsOmmWp6cXy84heQVlN4s6fLTqibK1tuXhwsYibYt652LXka245tW8ib0jibWpKP0IXcjiag5a6df4qsqXjBBHL8gyiaEEQwBXljKh5ia2nicexDdKXQ/132",
+                "score": 0,
+                "lordSkinId": 0,
+                "petId": 0,
+                "petEvo": 0,
+                "defeated": true,
+                "failCnt": 0,
+                "challengeCnt": 5,
+                "mirror": false
+              }
+            },
+            "scoreMap": {
+              "2": 258,
+              "3": 232,
+              "4": 34
+            }
+          },
+          "4": {
+            "legionId": 7343144,
+            "viewId": 11051,
+            "logo": "https://thirdwx.qlogo.cn/mmopen/vi_32/jxJVZ8LkudR3teuqoJrJd8dKYdGtJef2fmqOzZp3Jpc3Mk5uicuWdV3THrXFnAK3VibfXfLdV1PwIGR3a4M4xG1VTHjNP49pBic9mjM6hSCPjk/132",
+            "name": "壹　串　叁",
+            "power": 301476623676,
+            "mirror": false,
+            "dayScore": 117,
+            "defenders": {
+              "1": {
+                "roleId": 177063738,
+                "name": "『壹』冷风",
+                "headImg": "https://thirdwx.qlogo.cn/mmopen/vi_32/uZqVGedgPiaSribibK53iaxOvwiaVIRauMcQ4MmzwsnU3AnJDsAib8csrgwX6riaLSNGqvlOj0OjpcqsLZPhjX7YByibibA/132",
+                "score": 0,
+                "lordSkinId": 1,
+                "petId": 602,
+                "petEvo": 0,
+                "defeated": false,
+                "failCnt": 0,
+                "challengeCnt": 0,
+                "mirror": false
+              },
+              "2": {
+                "roleId": 164358821,
+                "name": "好多好多山",
+                "headImg": "https://thirdwx.qlogo.cn/mmopen/vi_32/DYAIOgq83er4jWAWwIUfJwo0EWDlmiccpq3eP19ZygxYJfBXzf4nztPI6ibyuWbsL3GxTDJ7Zzan7fxHfyoQyoyw/132",
+                "score": 0,
+                "lordSkinId": 2,
+                "petId": 601,
+                "petEvo": 0,
+                "defeated": false,
+                "failCnt": 0,
+                "challengeCnt": 0,
+                "mirror": false
+              },
+              "3": {
+                "roleId": 177067072,
+                "name": "流浪猫ᦗ荔枝",
+                "headImg": "https://thirdwx.qlogo.cn/mmopen/vi_32/PiajxSqBRaEJNEyiaUDzQnzz0mxwqY25u5WFEfvjsia0PiaDgGhkEZVYvK51dCiagqx7EDZ9kg2AUxZLibYeicY4DWibu6EE6CscQoXrJe4lGevQs9qKWXPGeI9u1w/132",
+                "score": 0,
+                "lordSkinId": 2,
+                "petId": 601,
+                "petEvo": 0,
+                "defeated": false,
+                "failCnt": 0,
+                "challengeCnt": 0,
+                "mirror": false
+              },
+              "4": {
+                "roleId": 548791937,
+                "name": "流浪猫ᦗ脉动",
+                "headImg": "https://thirdwx.qlogo.cn/mmopen/vi_32/fomxnzTicSo6088jZrN1dr616cIxKbEt27icPLs5h69GRPJBiaKszG0QmAmTeeShTiasibURapdYgiaqcta5qssqtzYmiafictonw2C1RK05BJ4phYU/132",
+                "score": 0,
+                "lordSkinId": 2,
+                "petId": 604,
+                "petEvo": 0,
+                "defeated": false,
+                "failCnt": 0,
+                "challengeCnt": 0,
+                "mirror": false
+              },
+              "5": {
+                "roleId": 298944058,
+                "name": "「財」博衍",
+                "headImg": "https://mars-face.hortorgames.com/xxz-xyzw-head-img/release/298944058/1790658656.jpg",
+                "score": 0,
+                "lordSkinId": 2,
+                "petId": 501,
+                "petEvo": 0,
+                "defeated": false,
+                "failCnt": 0,
+                "challengeCnt": 0,
+                "mirror": false
+              },
+              "6": {
+                "roleId": 167700975,
+                "name": "武壹丨燚",
+                "headImg": "https://thirdwx.qlogo.cn/mmopen/vi_32/PiajxSqBRaELs1XJAsIf9jdgjU4fZ7j3JxTmHbaK4DtYgibBVUEws6XEsvKfWfHmSf1OfxPjxxN08YIl9A5jyYtxribuX1WCzVJgHqNUrHRQXsUcryF4t7a0A/132",
+                "score": 0,
+                "lordSkinId": 1,
+                "petId": 602,
+                "petEvo": 0,
+                "defeated": false,
+                "failCnt": 0,
+                "challengeCnt": 0,
+                "mirror": false
+              },
+              "7": {
+                "roleId": 548249000,
+                "name": "晚风轻抚发",
+                "headImg": "https://thirdwx.qlogo.cn/mmopen/vi_32/uKo8NYAN7FSFZFFS1VWKd7ibdno6yAUjr954fKCa1qfzv8eppuxVlImPWAQrgbgSafpnxM8uAo322Ccvaxic2HLzQm3iazZrKlJB5hQwREcBTI/132",
+                "score": 0,
+                "lordSkinId": 1,
+                "petId": 603,
+                "petEvo": 0,
+                "defeated": false,
+                "failCnt": 0,
+                "challengeCnt": 0,
+                "mirror": false
+              },
+              "8": {
+                "roleId": 326443308,
+                "name": "『壹』枪",
+                "headImg": "https://mars-face.hortorgames.com/xxz-xyzw-head-img/release/326443308/1782889949.jpg",
+                "score": 0,
+                "lordSkinId": 2,
+                "petId": 602,
+                "petEvo": 0,
+                "defeated": false,
+                "failCnt": 0,
+                "challengeCnt": 0,
+                "mirror": false
+              },
+              "9": {
+                "roleId": 166023160,
+                "name": "『壹』库巴",
+                "headImg": "https://mars-face.hortorgames.com/xxz-xyzw-head-img/release/166023160/1782885065.jpg",
+                "score": 0,
+                "lordSkinId": 1,
+                "petId": 503,
+                "petEvo": 0,
+                "defeated": false,
+                "failCnt": 0,
+                "challengeCnt": 0,
+                "mirror": false
+              },
+              "10": {
+                "roleId": 475373451,
+                "name": "℘全活⁵¹",
+                "headImg": "https://thirdwx.qlogo.cn/mmopen/vi_32/tUJa4yicv8cJwHgWSyWUPOQ7u4Fca8wr6WBFc3TLRtRNVO7DSjeQWdBRWjhOgk1OBk8sOupFvFNicNKpRxkSVUQFVOmORDmR8381XS5EzW9ag/132",
+                "score": 0,
+                "lordSkinId": 2,
+                "petId": 601,
+                "petEvo": 0,
+                "defeated": false,
+                "failCnt": 0,
+                "challengeCnt": 0,
+                "mirror": false
+              },
+              "11": {
+                "roleId": 177053652,
+                "name": "『壹』战神凱",
+                "headImg": "https://thirdwx.qlogo.cn/mmopen/vi_32/PiajxSqBRaEIK6R6d8j2tIQc1bSVL1x9XOku55ibyPKqwFm8FXXNqXMFU2WRObDtZGflbC7HgWia6Geia48RszjYhRTlib4rhJhdkw66JDK6CWo046kpsRqibMPw/132",
+                "score": 0,
+                "lordSkinId": 2,
+                "petId": 502,
+                "petEvo": 0,
+                "defeated": false,
+                "failCnt": 7,
+                "challengeCnt": 7,
+                "mirror": false
+              },
+              "12": {
+                "roleId": 177063165,
+                "name": "厮守丶无赖",
+                "headImg": "https://thirdwx.qlogo.cn/mmopen/vi_32/Q0j4TwGTfTKS9m6TajsJY2RsUjWV0ibQzDYYZU9mhqZyBz2LpfMUFkeMrQSuTPcar76icps9mwUCibjv2NogoKo2w/132",
+                "score": 0,
+                "lordSkinId": 2,
+                "petId": 604,
+                "petEvo": 0,
+                "defeated": false,
+                "failCnt": 0,
+                "challengeCnt": 0,
+                "mirror": false
+              },
+              "13": {
+                "roleId": 172965682,
+                "name": "双子座ii",
+                "headImg": "https://thirdwx.qlogo.cn/mmopen/vi_32/B9eDDgEoS93u4hMqvibVtgMxZfOgHBfTyb3f1pwM5Su1UYib3623KMpxYTmTcBvqzLIXvzWbDHWoHYiaLa1fDC971zjH4GJAldPicalG86NvCRI/132",
+                "score": 0,
+                "lordSkinId": 1,
+                "petId": 601,
+                "petEvo": 0,
+                "defeated": false,
+                "failCnt": 0,
+                "challengeCnt": 0,
+                "mirror": false
+              },
+              "14": {
+                "roleId": 177055866,
+                "name": "仙境",
+                "headImg": "https://thirdwx.qlogo.cn/mmopen/vi_32/sa5QVuNDtJrnvSIiaC81hMziblm1tKicdCrIHt0zK2KNsjd70NY2CwCWKjFhHFxtexKeMTM6oniaLt0VxBTfWKeq2MUrET1YU7KumicAauicibykSw/132",
+                "score": 0,
+                "lordSkinId": 2,
+                "petId": 104,
+                "petEvo": 0,
+                "defeated": false,
+                "failCnt": 0,
+                "challengeCnt": 0,
+                "mirror": false
+              },
+              "15": {
+                "roleId": 441204128,
+                "name": "帝一༒凹凸凶",
+                "headImg": "https://mars-face.hortorgames.com/xxz-xyzw-head-img/release/441204128/1751098881.jpg",
+                "score": 0,
+                "lordSkinId": 2,
+                "petId": 504,
+                "petEvo": 0,
+                "defeated": false,
+                "failCnt": 0,
+                "challengeCnt": 0,
+                "mirror": false
+              },
+              "16": {
+                "roleId": 440080910,
+                "name": "壹加壹",
+                "headImg": "https://mars-face.hortorgames.com/xxz-xyzw-head-img/release/440080910/1755396493.jpg",
+                "score": 0,
+                "lordSkinId": 0,
+                "petId": 602,
+                "petEvo": 0,
+                "defeated": false,
+                "failCnt": 0,
+                "challengeCnt": 0,
+                "mirror": false
+              },
+              "17": {
+                "roleId": 171893074,
+                "name": "『壹』帅虞",
+                "headImg": "https://thirdwx.qlogo.cn/mmopen/vi_32/jxJVZ8LkudR3teuqoJrJd8dKYdGtJef2fmqOzZp3Jpc3Mk5uicuWdV3THrXFnAK3VibfXfLdV1PwIGR3a4M4xG1VTHjNP49pBic9mjM6hSCPjk/132",
+                "score": 0,
+                "lordSkinId": 0,
+                "petId": 602,
+                "petEvo": 0,
+                "defeated": false,
+                "failCnt": 0,
+                "challengeCnt": 0,
+                "mirror": false
+              },
+              "18": {
+                "roleId": 177081984,
+                "name": "帝壹༒癞子",
+                "headImg": "https://thirdwx.qlogo.cn/mmopen/vi_32/EyiavrAbAbbt1dK3FlfGGiauo7cTh2OrHxNGkRObIxwZw4LicQQiaJrwpeck2PxXpYyw7ySBOtM2zfMv8gZRHuv5khm5RLV4a0X7zbZxU9m3MBs/132",
+                "score": 0,
+                "lordSkinId": 2,
+                "petId": 603,
+                "petEvo": 0,
+                "defeated": false,
+                "failCnt": 0,
+                "challengeCnt": 0,
+                "mirror": false
+              },
+              "19": {
+                "roleId": 690701139,
+                "name": "帝一༒凹凸",
+                "headImg": "https://mars-face.hortorgames.com/xxz-xyzw-head-img/release/690701139/1751080522.jpg",
+                "score": 0,
+                "lordSkinId": 0,
+                "petId": 601,
+                "petEvo": 0,
+                "defeated": false,
+                "failCnt": 0,
+                "challengeCnt": 0,
+                "mirror": false
+              },
+              "20": {
+                "roleId": 176993239,
+                "name": "萝卜卜卜卜",
+                "headImg": "https://thirdwx.qlogo.cn/mmopen/vi_32/Q0j4TwGTfTLFThaVOOga8TDIZlK5bOPPL6ibcxPOnLy7wHdnj5jYh3Uqzj4MMPhuWgOnBAIVUaTtSyGPWTHNQ5Q/132",
+                "score": 0,
+                "lordSkinId": 0,
+                "petId": 0,
+                "petEvo": 0,
+                "defeated": false,
+                "failCnt": 0,
+                "challengeCnt": 0,
+                "mirror": false
+              },
+              "21": {
+                "roleId": 175725356,
+                "name": "快手搜仙笠",
+                "headImg": "https://thirdwx.qlogo.cn/mmopen/vi_32/nOK35X2hbB9ITVNZ87FlkYPSMUg487ZmFkIiavaH9jPVSsGNYBOkPwu38csI5iadqxXzkwloUH1rRFaUTrCOA1ZnW4uhibl4bO6NLY42LiaPCcM/132",
+                "score": 0,
+                "lordSkinId": 1,
+                "petId": 504,
+                "petEvo": 0,
+                "defeated": true,
+                "failCnt": 0,
+                "challengeCnt": 5,
+                "mirror": false
+              },
+              "22": {
+                "roleId": 177059263,
+                "name": "『壹』情书",
+                "headImg": "https://mars-face.hortorgames.com/xxz-xyzw-head-img/release/177059263/1782891408.jpg",
+                "score": 0,
+                "lordSkinId": 2,
+                "petId": 702,
+                "petEvo": 0,
+                "defeated": false,
+                "failCnt": 2,
+                "challengeCnt": 3,
+                "mirror": false
+              },
+              "23": {
+                "roleId": 165192829,
+                "name": "休闲散人",
+                "headImg": "https://thirdwx.qlogo.cn/mmopen/vi_32/Q0j4TwGTfTI4D3bQjfXwJvzDqjiaN6oqO9nJHoPGOu7POicXMR9VoMfAh8uniazk3vBYqUQUQRvVG6O5a4Rhy0SMA/132",
+                "score": 0,
+                "lordSkinId": 2,
+                "petId": 601,
+                "petEvo": 0,
+                "defeated": false,
+                "failCnt": 0,
+                "challengeCnt": 0,
+                "mirror": false
+              },
+              "24": {
+                "roleId": 175286864,
+                "name": "『壹』只鱼",
+                "headImg": "https://thirdwx.qlogo.cn/mmopen/vi_32/jxJVZ8LkudR3teuqoJrJd8dKYdGtJef2fmqOzZp3Jpc3Mk5uicuWdV3THrXFnAK3VibfXfLdV1PwIGR3a4M4xG1VTHjNP49pBic9mjM6hSCPjk/132",
+                "score": 0,
+                "lordSkinId": 1,
+                "petId": 504,
+                "petEvo": 0,
+                "defeated": false,
+                "failCnt": 0,
+                "challengeCnt": 0,
+                "mirror": false
+              },
+              "25": {
+                "roleId": 394838631,
+                "name": "流浪猫ᦗ风语",
+                "headImg": "https://thirdwx.qlogo.cn/mmopen/vi_32/DYAIOgq83erODqgwuRWtSlg6UXga3cZicHoPT8nRW8njAdRWVIxW9HNicZz9RS51KJhKBq1OEDCiawn09iceH9oE6w/132",
+                "score": 0,
+                "lordSkinId": 1,
+                "petId": 0,
+                "petEvo": 0,
+                "defeated": false,
+                "failCnt": 0,
+                "challengeCnt": 2,
+                "mirror": false
+              },
+              "26": {
+                "roleId": 177063738,
+                "name": "『壹』冷风",
+                "headImg": "https://thirdwx.qlogo.cn/mmopen/vi_32/uZqVGedgPiaSribibK53iaxOvwiaVIRauMcQ4MmzwsnU3AnJDsAib8csrgwX6riaLSNGqvlOj0OjpcqsLZPhjX7YByibibA/132",
+                "score": 0,
+                "lordSkinId": 1,
+                "petId": 602,
+                "petEvo": 0,
+                "defeated": false,
+                "failCnt": 0,
+                "challengeCnt": 0,
+                "mirror": true
+              },
+              "27": {
+                "roleId": 298944058,
+                "name": "「財」博衍",
+                "headImg": "https://mars-face.hortorgames.com/xxz-xyzw-head-img/release/298944058/1790658656.jpg",
+                "score": 0,
+                "lordSkinId": 2,
+                "petId": 501,
+                "petEvo": 0,
+                "defeated": false,
+                "failCnt": 0,
+                "challengeCnt": 0,
+                "mirror": true
+              },
+              "28": {
+                "roleId": 166038373,
+                "name": "『壹』Tiger",
+                "headImg": "https://thirdwx.qlogo.cn/mmopen/vi_32/bVDdAKBrKxv7ich0ADvHVgOoWgvwLQesKg7AHWr9Uk8NgJ0z9Nv6H7zVO4iaO8ic9THtj5NIiankesScfmT60JzeyibSjR21g13OdEEzCebAOawE/132",
+                "score": 0,
+                "lordSkinId": 2,
+                "petId": 504,
+                "petEvo": 0,
+                "defeated": false,
+                "failCnt": 0,
+                "challengeCnt": 0,
+                "mirror": false
+              },
+              "29": {
+                "roleId": 167700975,
+                "name": "武壹丨燚",
+                "headImg": "https://thirdwx.qlogo.cn/mmopen/vi_32/PiajxSqBRaELs1XJAsIf9jdgjU4fZ7j3JxTmHbaK4DtYgibBVUEws6XEsvKfWfHmSf1OfxPjxxN08YIl9A5jyYtxribuX1WCzVJgHqNUrHRQXsUcryF4t7a0A/132",
+                "score": 0,
+                "lordSkinId": 1,
+                "petId": 602,
+                "petEvo": 0,
+                "defeated": false,
+                "failCnt": 0,
+                "challengeCnt": 0,
+                "mirror": true
+              },
+              "30": {
+                "roleId": 548249000,
+                "name": "晚风轻抚发",
+                "headImg": "https://thirdwx.qlogo.cn/mmopen/vi_32/uKo8NYAN7FSFZFFS1VWKd7ibdno6yAUjr954fKCa1qfzv8eppuxVlImPWAQrgbgSafpnxM8uAo322Ccvaxic2HLzQm3iazZrKlJB5hQwREcBTI/132",
+                "score": 0,
+                "lordSkinId": 1,
+                "petId": 603,
+                "petEvo": 0,
+                "defeated": false,
+                "failCnt": 0,
+                "challengeCnt": 0,
+                "mirror": true
+              }
+            },
+            "scoreMap": {
+              "2": 211,
+              "3": 221,
+              "4": 117
+            }
+          }
+        },
+        "groupId": 5502,
+        "settleTime": 0,
+        "danUpdateAt": 1795968013
+      },
+      "siege": {
+        "roleId": 586291010,
+        "seasonId": 4,
+        "level": 0,
+        "exp": 0,
+        "score": 42,
+        "levelReward": {},
+        "attackMap": {
+          "261124": {
+            "attackCnt": 7,
+            "aSuccessCnt": 3,
+            "buyCnt": 0
+          },
+          "261125": {
+            "attackCnt": 4,
+            "aSuccessCnt": 3,
+            "buyCnt": 0
+          },
+          "261126": {
+            "attackCnt": 4,
+            "aSuccessCnt": 3,
+            "buyCnt": 0
+          },
+          "261201": {
+            "attackCnt": 3,
+            "aSuccessCnt": 3,
+            "buyCnt": 0
+          },
+          "261202": {
+            "attackCnt": 7,
+            "aSuccessCnt": 3,
+            "buyCnt": 0
+          },
+          "261203": {
+            "attackCnt": 6,
+            "aSuccessCnt": 2,
+            "buyCnt": 0
+          }
+        },
+        "settleTime": 0,
+        "boxId": 28,
+        "poolRewards": [
+          {
+            "type": 3,
+            "itemId": 3008,
+            "value": 15,
+            "ext": 0
+          },
+          {
+            "type": 3,
+            "itemId": 3009,
+            "value": 16,
+            "ext": 0
+          },
+          {
+            "type": 3,
+            "itemId": 3010,
+            "value": 16,
+            "ext": 0
+          },
+          {
+            "type": 3,
+            "itemId": 3012,
+            "value": 10,
+            "ext": 0
+          },
+          {
+            "type": 3,
+            "itemId": 1001,
+            "value": 12,
+            "ext": 0
+          },
+          {
+            "type": 3,
+            "itemId": 1022,
+            "value": 6000,
+            "ext": 0
+          },
+          {
+            "type": 3,
+            "itemId": 1023,
+            "value": 10,
+            "ext": 0
+          },
+          {
+            "type": 3,
+            "itemId": 1013,
+            "value": 5,
+            "ext": 0
+          }
+        ],
+        "talentResetTime": 1795104000,
+        "taskProgress": {
+          "4": 6,
+          "5": 0,
+          "6": 0,
+          "7": 0,
+          "8": 0,
+          "9": 0,
+          "10": 0,
+          "11": 0,
+          "12": 0,
+          "13": 0
+        },
+        "taskClaimedMap": {},
+        "taskResetTime": 1796227200,
+        "signUpMap": {
+          "261005": 6482066,
+          "261012": 6482066,
+          "261019": 6482066,
+          "261026": 6482066,
+          "261102": 6482066,
+          "261109": 6482066,
+          "261116": 6482066,
+          "261123": 6482066,
+          "261130": 6482066
+        }
+      }
+    },
+    "_note": "body已使用rawData解码"
+  },
+  "_rawData": "[循环引用]",
+  "rtt": 38
+}
+异步: 是
+调用ID: call_1796265979066_9lpoof9gs
+
+记录 #6:
+----------------------------------------
+时间: 2026/12/3 10:46:16
+服务: ClubService
+方法: attack
+参数: [{"nodeId":25,"targetId":394838631,"targetIsMirror":false,"challengeCnt":1,"failCnt":0,"useItem":false,"teamSetParams":{"lordWeaponId":3,"petUId":"470-Jto","battleTeam":{"0":107,"1":116,"2":102,"3":118,"4":106}},"useDiamond":0}]
+结果:
+{
+  "_raw": {
+    "seq": 82,
+    "ack": 0,
+    "time": 1796265977910,
+    "resp": 80,
+    "cmd": "club_attackresp",
+    "body": {
+      "role": {
+        "diamond": 312076,
+        "freeDiamond": 311738,
+        "items": {
+          "1014": {
+            "quantity": 561538
+          },
+          "41003": {
+            "quantity": 760
+          },
+          "41004": {
+            "quantity": 20
+          }
+        }
+      },
+      "reward": [
+        {
+          "type": 3,
+          "itemId": 41004,
+          "value": 2,
+          "ext": 0
+        },
+        {
+          "type": 3,
+          "itemId": 41003,
+          "value": 40,
+          "ext": 0
+        },
+        {
+          "type": 2,
+          "itemId": 0,
+          "value": 350,
+          "ext": 0
+        },
+        {
+          "type": 3,
+          "itemId": 1014,
+          "value": 50,
+          "ext": 0
+        }
+      ],
+      "club": {
+        "weekScore": 526,
+        "dayScore": 20,
+        "scoreMap": {
+          "4": 20
+        },
+        "members": {
+          "21": {
+            "score": 19
+          }
+        },
+        "oppoMap": {
+          "4": {
+            "defenders": {
+              "25": {
+                "challengeCnt": 2
+              }
+            }
+          }
+        }
+      },
+      "siege": {
+        "score": 42,
+        "attackMap": {
+          "261203": {
+            "attackCnt": 6,
+            "aSuccessCnt": 2
+          }
+        }
+      },
+      "battleData": {
+        "id": 1796265977797,
+        "mode": 41,
+        "randomSeed": 8850,
+        "version": 240525,
+        "maxRound": 30,
+        "leftTeam": {
+          "roleId": 586291010,
+          "power": 10453954164,
+          "tapAttack": 77885,
+          "team": {
+            "0": {
+              "id": 107,
+              "type": 0,
+              "index": 0,
+              "level": 6000,
+              "attack": 899611471,
+              "defense": 145362753,
+              "curHp": 5022620318,
+              "hp": 5022620318,
+              "curEnergy": -1,
+              "speed": 0,
+              "color": 3,
+              "star": 30,
+              "order": 19,
+              "skin": 10702,
+              "skinName": "",
+              "activeSkill": 205,
+              "attribute": {},
+              "enchantMap": {},
+              "skill": [
+                206,
+                207,
+                208,
+                1033014
+              ],
+              "recordFlag": false,
+              "redQuenchCnt": 0,
+              "power": 0,
+              "enchantGroupCnt": 0
+            },
+            "1": {
+              "id": 116,
+              "type": 0,
+              "index": 1,
+              "level": 6000,
+              "attack": 758328768,
+              "defense": 147624394,
+              "curHp": 5251870741,
+              "hp": 5251870741,
+              "curEnergy": -1,
+              "speed": 0,
+              "color": 3,
+              "star": 30,
+              "order": 19,
+              "skin": 11604,
+              "skinName": "",
+              "activeSkill": 1165,
+              "attribute": {},
+              "enchantMap": {},
+              "skill": [
+                1166,
+                1167,
+                1168,
+                1033014,
+                11105
+              ],
+              "recordFlag": false,
+              "redQuenchCnt": 0,
+              "power": 0,
+              "enchantGroupCnt": 0
+            },
+            "2": {
+              "id": 102,
+              "type": 0,
+              "index": 2,
+              "level": 6000,
+              "attack": 371423116,
+              "defense": 154569002,
+              "curHp": 6577256423,
+              "hp": 6577256423,
+              "curEnergy": -1,
+              "speed": 0,
+              "color": 3,
+              "star": 30,
+              "order": 19,
+              "skin": 10206,
+              "skinName": "",
+              "activeSkill": 1025,
+              "attribute": {},
+              "enchantMap": {},
+              "skill": [
+                1026,
+                1027,
+                1028,
+                11064
+              ],
+              "recordFlag": false,
+              "redQuenchCnt": 0,
+              "power": 0,
+              "enchantGroupCnt": 0
+            },
+            "3": {
+              "id": 118,
+              "type": 0,
+              "index": 3,
+              "level": 6000,
+              "attack": 685495047,
+              "defense": 153779873,
+              "curHp": 8296875964,
+              "hp": 8296875964,
+              "curEnergy": -1,
+              "speed": 0,
+              "color": 3,
+              "star": 30,
+              "order": 19,
+              "skin": 11808,
+              "skinName": "",
+              "activeSkill": 1185,
+              "attribute": {},
+              "enchantMap": {},
+              "skill": [
+                1186,
+                1187,
+                1188,
+                1033015,
+                111350
+              ],
+              "recordFlag": false,
+              "redQuenchCnt": 0,
+              "power": 0,
+              "enchantGroupCnt": 0
+            },
+            "4": {
+              "id": 106,
+              "type": 0,
+              "index": 4,
+              "level": 6000,
+              "attack": 461364233,
+              "defense": 149284686,
+              "curHp": 6790709917,
+              "hp": 6790709917,
+              "curEnergy": -1,
+              "speed": 0,
+              "color": 3,
+              "star": 30,
+              "order": 19,
+              "skin": 10603,
+              "skinName": "",
+              "activeSkill": 8000005,
+              "attribute": {},
+              "enchantMap": {},
+              "skill": [
+                8000006,
+                8000007,
+                8000008,
+                111850
+              ],
+              "recordFlag": false,
+              "redQuenchCnt": 0,
+              "power": 0,
+              "enchantGroupCnt": 0
+            }
+          },
+          "name": "☁️微相符",
+          "headImg": "https://thirdwx.qlogo.cn/mmopen/vi_32/a5398mWDbeS5f20YyML7Kib6xTI3pDNcvlgVSzpnlnG1x5dxwmWMytGNBvHJrGbFznpXXNrjwyfH1IrfIIOaOIDnY8cZiawibEmtcdic7Bu2R4I/132",
+          "weaponId": 3,
+          "weaponActiveLevelId": 450,
+          "lordSkill": [
+            193
+          ],
+          "levelWeaponSkillId": [],
+          "petId": 604,
+          "petUId": "470-Jto",
+          "petActiveSkillId": 60403,
+          "petPassiveSkillIds": [
+            6040103,
+            6040203
+          ]
+        },
+        "rightTeam": {
+          "roleId": 394838631,
+          "power": 5405605189,
+          "tapAttack": 77885,
+          "team": {
+            "0": {
+              "id": 116,
+              "type": 0,
+              "index": 0,
+              "level": 750,
+              "attack": 54819434,
+              "defense": 3068989,
+              "curHp": 1011804753,
+              "hp": 1011804753,
+              "curEnergy": -1,
+              "speed": 0,
+              "color": 3,
+              "star": 24,
+              "order": 5,
+              "skin": -1,
+              "skinName": "",
+              "activeSkill": 1165,
+              "attribute": {},
+              "enchantMap": {},
+              "skill": [
+                1162,
+                1163,
+                1164
+              ],
+              "recordFlag": false,
+              "redQuenchCnt": 0,
+              "power": 269630858,
+              "enchantGroupCnt": 0
+            },
+            "1": {
+              "id": 108,
+              "type": 0,
+              "index": 1,
+              "level": 6000,
+              "attack": 146685929,
+              "defense": 63248815,
+              "curHp": 2797611469,
+              "hp": 2797611469,
+              "curEnergy": -1,
+              "speed": 0,
+              "color": 3,
+              "star": 24,
+              "order": 19,
+              "skin": 10801,
+              "skinName": "",
+              "activeSkill": 1085,
+              "attribute": {},
+              "enchantMap": {},
+              "skill": [
+                1082,
+                1083,
+                1084,
+                111550
+              ],
+              "recordFlag": false,
+              "redQuenchCnt": 0,
+              "power": 782253419,
+              "enchantGroupCnt": 0
+            },
+            "2": {
+              "id": 104,
+              "type": 0,
+              "index": 2,
+              "level": 6000,
+              "attack": 280843066,
+              "defense": 149243613,
+              "curHp": 3973420935,
+              "hp": 3973420935,
+              "curEnergy": -1,
+              "speed": 0,
+              "color": 3,
+              "star": 30,
+              "order": 19,
+              "skin": 10401,
+              "skinName": "",
+              "activeSkill": 7005,
+              "attribute": {},
+              "enchantMap": {},
+              "skill": [
+                7006,
+                7007,
+                7008,
+                111850
+              ],
+              "recordFlag": false,
+              "redQuenchCnt": 0,
+              "power": 1228686581,
+              "enchantGroupCnt": 0
+            },
+            "3": {
+              "id": 107,
+              "type": 0,
+              "index": 3,
+              "level": 6000,
+              "attack": 681237642,
+              "defense": 146106650,
+              "curHp": 4907223031,
+              "hp": 4907223031,
+              "curEnergy": -1,
+              "speed": 0,
+              "color": 3,
+              "star": 30,
+              "order": 19,
+              "skin": 10701,
+              "skinName": "",
+              "activeSkill": 205,
+              "attribute": {},
+              "enchantMap": {},
+              "skill": [
+                206,
+                207,
+                208,
+                111350
+              ],
+              "recordFlag": false,
+              "redQuenchCnt": 5,
+              "power": 1822795500,
+              "enchantGroupCnt": 0
+            },
+            "4": {
+              "id": 106,
+              "type": 0,
+              "index": 4,
+              "level": 6000,
+              "attack": 248332545,
+              "defense": 165070008,
+              "curHp": 4421205284,
+              "hp": 4421205284,
+              "curEnergy": -1,
+              "speed": 0,
+              "color": 3,
+              "star": 30,
+              "order": 19,
+              "skin": 10601,
+              "skinName": "",
+              "activeSkill": 8000005,
+              "attribute": {},
+              "enchantMap": {},
+              "skill": [
+                8000006,
+                8000007,
+                8000008
+              ],
+              "recordFlag": false,
+              "redQuenchCnt": 3,
+              "power": 1302238831,
+              "enchantGroupCnt": 0
+            }
+          },
+          "name": "流浪猫ᦗ风语",
+          "headImg": "https://thirdwx.qlogo.cn/mmopen/vi_32/DYAIOgq83erODqgwuRWtSlg6UXga3cZicHoPT8nRW8njAdRWVIxW9HNicZz9RS51KJhKBq1OEDCiawn09iceH9oE6w/132",
+          "weaponId": 3,
+          "weaponActiveLevelId": 440,
+          "lordSkinId": 1,
+          "lordSkill": [
+            193
+          ],
+          "levelWeaponSkillId": [],
+          "petPassiveSkillIds": []
+        },
+        "result": {
+          "id": 1796265977797,
+          "isWin": true,
+          "seed": 8850,
+          "totalFrame": 862,
+          "version": 240525,
+          "battleVersion": "1f19ff1214",
+          "memoMode": 1,
+          "inputCode": "788de423b03781b4b45542460f00d133",
+          "outputCode": "912ff57203e2a71bd51d34583dd87c32",
+          "sponsor": {
+            "roleId": 586291010,
+            "name": "%E2%98%81%EF%B8%8F%E5%BE%AE%E7%9B%B8%E7%AC%A6",
+            "headImg": "https%3A%2F%2Fthirdwx.qlogo.cn%2Fmmopen%2Fvi_32%2Fa5398mWDbeS5f20YyML7Kib6xTI3pDNcvlgVSzpnlnG1x5dxwmWMytGNBvHJrGbFznpXXNrjwyfH1IrfIIOaOIDnY8cZiawibEmtcdic7Bu2R4I%2F132",
+            "power": 10453954164,
+            "teamInfo": [
+              {
+                "heroId": 107,
+                "color": 3,
+                "level": 6000,
+                "order": 19,
+                "index": 0,
+                "rage": 0,
+                "club": 4,
+                "slot": 0,
+                "star": 30,
+                "damage": 18546709531,
+                "takeDamage": 737279880,
+                "treatment": 0,
+                "hp": 4285340439,
+                "energy": 0,
+                "skin": 10702,
+                "skinName": "",
+                "type": 0,
+                "maxAttr": {
+                  "2": 17396341234,
+                  "3": 9185804581,
+                  "4": 18546709531
+                },
+                "statistic": {},
+                "skillDamage": {},
+                "skillTreatment": {},
+                "enchantMap": {}
+              },
+              {
+                "heroId": 116,
+                "color": 3,
+                "level": 6000,
+                "order": 19,
+                "index": 1,
+                "rage": 0,
+                "club": 4,
+                "slot": 1,
+                "star": 30,
+                "damage": 941061740,
+                "takeDamage": 28560048643,
+                "treatment": 0,
+                "hp": 0,
+                "energy": 0,
+                "skin": 11604,
+                "skinName": "",
+                "type": 0,
+                "maxAttr": {
+                  "2": 941061740,
+                  "3": 322227696,
+                  "4": 941061740
+                },
+                "statistic": {},
+                "skillDamage": {},
+                "skillTreatment": {},
+                "enchantMap": {}
+              },
+              {
+                "heroId": 102,
+                "color": 3,
+                "level": 6000,
+                "order": 19,
+                "index": 2,
+                "rage": 0,
+                "club": 1,
+                "slot": 2,
+                "star": 30,
+                "damage": 3913006815,
+                "takeDamage": 19150259275,
+                "treatment": 715208787,
+                "hp": 6577256423,
+                "energy": 0,
+                "skin": 10206,
+                "skinName": "",
+                "type": 0,
+                "maxAttr": {
+                  "2": 1336439095,
+                  "3": 1178567096,
+                  "4": 3913006815
+                },
+                "statistic": {},
+                "skillDamage": {},
+                "skillTreatment": {},
+                "enchantMap": {}
+              },
+              {
+                "heroId": 118,
+                "color": 3,
+                "level": 6000,
+                "order": 19,
+                "index": 3,
+                "rage": 0,
+                "club": 2,
+                "slot": 3,
+                "star": 30,
+                "damage": 30377828917,
+                "takeDamage": 392527933,
+                "treatment": 10987663010,
+                "hp": 8296875964,
+                "energy": 0,
+                "skin": 11808,
+                "skinName": "",
+                "type": 0,
+                "maxAttr": {
+                  "2": 9211145014,
+                  "3": 9211145014,
+                  "4": 30377828917
+                },
+                "statistic": {},
+                "skillDamage": {},
+                "skillTreatment": {},
+                "enchantMap": {}
+              },
+              {
+                "heroId": 106,
+                "color": 3,
+                "level": 6000,
+                "order": 19,
+                "index": 4,
+                "rage": 0,
+                "club": 3,
+                "slot": 4,
+                "star": 30,
+                "damage": 680626255,
+                "takeDamage": 14815148758,
+                "treatment": 1101248956,
+                "hp": 0,
+                "energy": 0,
+                "skin": 10603,
+                "skinName": "",
+                "type": 0,
+                "maxAttr": {
+                  "2": 680626255,
+                  "3": 302207237,
+                  "4": 680626255
+                },
+                "statistic": {},
+                "skillDamage": {},
+                "skillTreatment": {},
+                "enchantMap": {}
+              }
+            ],
+            "ext": {
+              "curHP": 19159472826
+            }
+          },
+          "accept": {
+            "roleId": 394838631,
+            "name": "%E6%B5%81%E6%B5%AA%E7%8C%AB%E1%A6%97%E9%A3%8E%E8%AF%AD",
+            "headImg": "https%3A%2F%2Fthirdwx.qlogo.cn%2Fmmopen%2Fvi_32%2FDYAIOgq83erODqgwuRWtSlg6UXga3cZicHoPT8nRW8njAdRWVIxW9HNicZz9RS51KJhKBq1OEDCiawn09iceH9oE6w%2F132",
+            "power": 5405605189,
+            "teamInfo": [
+              {
+                "heroId": 116,
+                "color": 3,
+                "level": 750,
+                "order": 5,
+                "index": 0,
+                "rage": 0,
+                "club": 4,
+                "slot": 0,
+                "star": 24,
+                "damage": 125787266,
+                "takeDamage": 11315280212,
+                "treatment": 0,
+                "hp": 0,
+                "energy": 0,
+                "skin": -1,
+                "skinName": "",
+                "type": 0,
+                "maxAttr": {
+                  "2": 125787266,
+                  "3": 63179964,
+                  "4": 125787266
+                },
+                "statistic": {},
+                "skillDamage": {},
+                "skillTreatment": {},
+                "enchantMap": {}
+              },
+              {
+                "heroId": 108,
+                "color": 3,
+                "level": 6000,
+                "order": 19,
+                "index": 1,
+                "rage": 0,
+                "club": 4,
+                "slot": 1,
+                "star": 24,
+                "damage": 377341925,
+                "takeDamage": 9387869366,
+                "treatment": 532469923,
+                "hp": 0,
+                "energy": 0,
+                "skin": 10801,
+                "skinName": "",
+                "type": 0,
+                "maxAttr": {
+                  "2": 327046767,
+                  "3": 233756440,
+                  "4": 377341925
+                },
+                "statistic": {},
+                "skillDamage": {},
+                "skillTreatment": {},
+                "enchantMap": {}
+              },
+              {
+                "heroId": 104,
+                "color": 3,
+                "level": 6000,
+                "order": 19,
+                "index": 2,
+                "rage": 0,
+                "club": 2,
+                "slot": 2,
+                "star": 30,
+                "damage": 913235594,
+                "takeDamage": 10689607832,
+                "treatment": 0,
+                "hp": 0,
+                "energy": 0,
+                "skin": 10401,
+                "skinName": "",
+                "type": 0,
+                "maxAttr": {
+                  "2": 871613809,
+                  "3": 319192113,
+                  "4": 913235594
+                },
+                "statistic": {},
+                "skillDamage": {},
+                "skillTreatment": {},
+                "enchantMap": {}
+              },
+              {
+                "heroId": 107,
+                "color": 3,
+                "level": 6000,
+                "order": 19,
+                "index": 3,
+                "rage": 0,
+                "club": 4,
+                "slot": 3,
+                "star": 30,
+                "damage": 61930067925,
+                "takeDamage": 12818521073,
+                "treatment": 3439875282,
+                "hp": 0,
+                "energy": 0,
+                "skin": 10701,
+                "skinName": "",
+                "type": 0,
+                "maxAttr": {
+                  "2": 60672561305,
+                  "3": 28154241438,
+                  "4": 61930067925
+                },
+                "statistic": {},
+                "skillDamage": {},
+                "skillTreatment": {},
+                "enchantMap": {}
+              },
+              {
+                "heroId": 106,
+                "color": 3,
+                "level": 6000,
+                "order": 19,
+                "index": 4,
+                "rage": 0,
+                "club": 3,
+                "slot": 4,
+                "star": 30,
+                "damage": 308831779,
+                "takeDamage": 10247954776,
+                "treatment": 160006721,
+                "hp": 0,
+                "energy": 0,
+                "skin": 10601,
+                "skinName": "",
+                "type": 0,
+                "maxAttr": {
+                  "2": 308831779,
+                  "3": 141646468,
+                  "4": 308831779
+                },
+                "statistic": {},
+                "skillDamage": {},
+                "skillTreatment": {},
+                "enchantMap": {}
+              }
+            ],
+            "ext": {
+              "curHP": 0
+            }
+          },
+          "type": 41,
+          "round": 2,
+          "memos": [
+            "eJwtijEOgDAMAz/kIU7bENTXsCAxlIn/C0fq5NOdGWlzxFzX84KBEN9fh8G0A44ocUo0rUu0EiQG6Iew7XNUqxNN1LPId0sQ5A/bKRrn",
+            "eJytlwty3DgMRE+0LADEhyjd/177OEnKMxZn43WSqdiSh8If3S25QszSZOp6vpQrLHSVlOvzpVwZVRbpNp8v5VrWuSo6/fmS89VS0q31fBlyqar1CrM15uuNXFOqZllq",
+            "jH69kcsnoeQUjsbrDUHPrvaY04e+3vDcyjktltrw1xs5fCrWtFW5Lr2Uh6+4+jLivMh7/0Xt4jtRjxXZoxa/y+6W8K2XNcXwRXJmEu7Wt4MYljZq7Dk802mEZp6C0x39",
+            "EqUuo0k+KCgVOp48pTZLaZkqaUSt0u41WohuroO7R/xKgUVDeoTl6mkqQjlUYmVOGzMkQg/Z72cfVsx//uApnwyZCHkyPWvdn5k1fYeWQ7PtnMbuKf+tKIFStP7pyiq9",
+            "GOFaw1ZjKu5hfdXBzTiJt1G8xjZevBmjOOTMArT0Eh9V2dEzT/02/u2vh0rSweMZbTyyHEO8mr7Zqcw4tHSxiB5tGeHkVofCXh67T7EovbTQULN7z0/lYAKSAdEckz3V",
+            "Ej+F+9rrPZbLJXX4klqLzh+TTKaBlhSrqKkzPEwfe79YCDZ/MKkM3TblVDTpy1TApxnHS11ZFs8a0j7nkr672E5WdoqWD4BEsHxv2yOBFAazTMajnthdV07FVc5hs/ZA",
+            "MRJfKplPYcAxhddJuVrZF8mZIwHaIJs8zc6nGjZB1NKxGit/u3gblGqGDdALQOBbvUiVqXcmbgcLNF8RQBEwOzZoErXFrifD38tjlO+c9oOxUcVsKBfLcm7sLEmbkRzb",
+            "fh97pNNYIiaJ8SuQ7COdsVeRYFtYsrHKTPPTtyDHDgHAjfZ97xzHCQDcANl+froKGypU+X5LpUgVcKhJh3/syJh7P8fPxWJJDABulmSBbgT4Y1Y+n7IJtqQ/TFdn6cyK",
+            "lx7cmxVpJZRjuPNoS/7m/Gfs/PyB/YDv0gGcsV6/9X9kNTjNXljNZSXoVUyIPjj5jiQvLEI5IyH2GMs82uj93fkbwHbkhkx+0hAncoTA8Rx/BrkWcAUSPuXxEUau8A5g",
+            "8nJqsFXJ5Nu116BrcK5MX+bpKTDioM2wGd1UYIShoVXvzhILbef0XhGW5E1rfgUGaTjDv5hZmu+bNU5P/BAK0lMmOwnMMk6QFJ8Pt98oAXqDXwHHB1rB2ZJ3IkWuzTQI",
+            "GvAECdL6N5kT5gCfscmQIDbI8bvM/xChutww2YxNzCLR74UKaDHh8DT/Qfwl4CJrfDy5ttyZYDZEgHvdY3umGlbSZFMSHfdje56UMygHDJrtBQCJwwCSb5cdhGHMWVgg",
+            "3fC2QfLAuF+3Bk6TSxu6j9lAhMuBOL9uD0WwJxAWRj7+xw0KCw4A12QL/2Ql64Aov1Z3bT2piboWagoFQd1vT09sw4sr2AcQHW6NOLXx107ckl0zaSHw4KMXHFB6ks07",
+            "WTQuA0PrByROjYjyOYt/IKyT4zef/wsoZzA5FebDsu13CWga7Sx7yFEwp8R4u8stGAYamMLPmPh/VhzwP1oM3VMvcuPumiUO6BY8LWQSstL6IKgf6xeykDopgJ/BXA5h",
+            "BcT1RGkv+IguZCR9G0e3QI2O+XOf9r6AkPvtxqf6FqtfyYa3TpMy9ByukCWZ797XkJ7Taqs4lpstR2Ai/YgJETKhEbhWtog6YvODJH1DM8uh25Lwpqnn19YvfMZxN/7g",
+            "2fC1OZOS/wsQal6weJwBHgDh///D74XtDkDQuKGCRSz2txvtAdwN+781tgb9A8/bARN+EIM="
+          ]
+        }
+      },
+      "addScore": 2
+    },
+    "_note": "body已使用rawData解码"
+  },
+  "_rawData": "[循环引用]",
+  "rtt": 168
+}
+异步: 是
+调用ID: call_1796265976543_ypmsopx9i
+
+记录 #7:
+----------------------------------------
+时间: 2026/12/3 10:46:15
+服务: HeroService
+方法: calcPowerByTeam
+参数: [{"battleTeam":{},"lordWeaponId":3,"petUId":"470-Jto"}]
+结果:
+{
+  "_raw": {
+    "seq": 81,
+    "ack": 78,
+    "time": 1796265976699,
+    "resp": 79,
+    "cmd": "hero_calcpowerbyteamresp",
+    "body": {
+      "power": 10453954164
+    },
+    "_note": "body已使用rawData解码"
+  },
+  "_rawData": "[循环引用]",
+  "rtt": 27
+}
+异步: 是
+调用ID: call_1796265975473_koa8aa7b8
+
+记录 #8:
+----------------------------------------
+时间: 2026/12/3 10:46:15
+服务: ClubService
+方法: getTargetTeam
+参数: [{"targetId":394838631}]
+结果:
+{
+  "_raw": {
+    "seq": 80,
+    "ack": 77,
+    "time": 1796265976668,
+    "resp": 78,
+    "cmd": "club_gettargetteamresp",
+    "body": {
+      "roleBattleTeam": {
+        "role": {
+          "roleId": 394838631,
+          "name": "流浪猫ᦗ风语",
+          "headImg": "https://thirdwx.qlogo.cn/mmopen/vi_32/DYAIOgq83erODqgwuRWtSlg6UXga3cZicHoPT8nRW8njAdRWVIxW9HNicZz9RS51KJhKBq1OEDCiawn09iceH9oE6w/132",
+          "power": 5405605189
+        },
+        "battleTeam": {
+          "0": {
+            "heroId": 116,
+            "level": 750,
+            "star": 24,
+            "power": 269630858,
+            "useSkin": -1,
+            "hp": 1011804753,
+            "redQuenchCnt": 0,
+            "enchantCnt": 0,
+            "enchantGroupCnt": 0
+          },
+          "1": {
+            "heroId": 108,
+            "level": 6000,
+            "star": 24,
+            "power": 782253419,
+            "useSkin": 10801,
+            "hp": 2797611469,
+            "redQuenchCnt": 0,
+            "enchantCnt": 0,
+            "enchantGroupCnt": 0
+          },
+          "2": {
+            "heroId": 104,
+            "level": 6000,
+            "star": 30,
+            "power": 1228686581,
+            "useSkin": 10401,
+            "hp": 3973420935,
+            "redQuenchCnt": 0,
+            "enchantCnt": 0,
+            "enchantGroupCnt": 0
+          },
+          "3": {
+            "heroId": 107,
+            "level": 6000,
+            "star": 30,
+            "power": 1822795500,
+            "useSkin": 10701,
+            "hp": 4907223031,
+            "redQuenchCnt": 5,
+            "enchantCnt": 0,
+            "enchantGroupCnt": 0
+          },
+          "4": {
+            "heroId": 106,
+            "level": 6000,
+            "star": 30,
+            "power": 1302238831,
+            "useSkin": 10601,
+            "hp": 4421205284,
+            "redQuenchCnt": 3,
+            "enchantCnt": 0,
+            "enchantGroupCnt": 0
+          }
+        }
+      }
+    },
+    "_note": "body已使用rawData解码"
+  },
+  "_rawData": "[循环引用]",
+  "rtt": 29
+}
+异步: 是
+调用ID: call_1796265975440_rbj4x8fbv
+
+记录 #9:
+----------------------------------------
+时间: 2026/12/3 10:46:14
+服务: ClubService
+方法: getTargetTeam
+参数: [{"targetId":394838631}]
+结果:
+{
+  "_raw": {
+    "seq": 79,
+    "ack": 0,
+    "time": 1796265975583,
+    "resp": 77,
+    "cmd": "club_gettargetteamresp",
+    "body": {
+      "roleBattleTeam": {
+        "role": {
+          "roleId": 394838631,
+          "name": "流浪猫ᦗ风语",
+          "headImg": "https://thirdwx.qlogo.cn/mmopen/vi_32/DYAIOgq83erODqgwuRWtSlg6UXga3cZicHoPT8nRW8njAdRWVIxW9HNicZz9RS51KJhKBq1OEDCiawn09iceH9oE6w/132",
+          "power": 5405605189
+        },
+        "battleTeam": {
+          "0": {
+            "heroId": 116,
+            "level": 750,
+            "star": 24,
+            "power": 269630858,
+            "useSkin": -1,
+            "hp": 1011804753,
+            "redQuenchCnt": 0,
+            "enchantCnt": 0,
+            "enchantGroupCnt": 0
+          },
+          "1": {
+            "heroId": 108,
+            "level": 6000,
+            "star": 24,
+            "power": 782253419,
+            "useSkin": 10801,
+            "hp": 2797611469,
+            "redQuenchCnt": 0,
+            "enchantCnt": 0,
+            "enchantGroupCnt": 0
+          },
+          "2": {
+            "heroId": 104,
+            "level": 6000,
+            "star": 30,
+            "power": 1228686581,
+            "useSkin": 10401,
+            "hp": 3973420935,
+            "redQuenchCnt": 0,
+            "enchantCnt": 0,
+            "enchantGroupCnt": 0
+          },
+          "3": {
+            "heroId": 107,
+            "level": 6000,
+            "star": 30,
+            "power": 1822795500,
+            "useSkin": 10701,
+            "hp": 4907223031,
+            "redQuenchCnt": 5,
+            "enchantCnt": 0,
+            "enchantGroupCnt": 0
+          },
+          "4": {
+            "heroId": 106,
+            "level": 6000,
+            "star": 30,
+            "power": 1302238831,
+            "useSkin": 10601,
+            "hp": 4421205284,
+            "redQuenchCnt": 3,
+            "enchantCnt": 0,
+            "enchantGroupCnt": 0
+          }
+        }
+      }
+    },
+    "_note": "body已使用rawData解码"
+  },
+  "_rawData": "[循环引用]",
+  "rtt": 31
+}
+异步: 是
+调用ID: call_1796265974352_7f7bt0mx0
+
+
+======================================================================
+导出完成 - 由API调用记录工具 v2.4 生成
+注：_raw.body字段的二进制数据已被过滤
+======================================================================
